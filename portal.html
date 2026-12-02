@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
       --musa-navy: #1b365d;
@@ -48,7 +49,7 @@
     .login-card h1 { font-size: 2rem; color: var(--musa-navy); margin-bottom: 0.25rem; }
     .login-sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.4rem; }
 
-    /* TOPBAR ESTÁTICO (NO FIJO) */
+    /* TOPBAR ESTÁTICO */
     .topbar {
       background: #ffffff;
       border-bottom: 2px solid var(--musa-pastel-blue);
@@ -61,7 +62,7 @@
       position: relative;
       z-index: 30;
     }
-    .topbar-left { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .topbar-left { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
     .topbar-brand { font-family: 'Anton', sans-serif; font-size: 1.4rem; color: var(--musa-navy); text-decoration: none; }
     .user-chip {
       display: inline-flex; align-items: center; gap: 0.45rem;
@@ -78,7 +79,7 @@
     .admin-menu-panel {
       position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
       border: 2px solid var(--musa-pastel-blue); border-radius: 16px; padding: 0.5rem;
-      min-width: 245px; display: none; flex-direction: column; gap: 0.25rem;
+      min-width: 255px; display: none; flex-direction: column; gap: 0.25rem;
       box-shadow: 0 12px 28px rgba(27, 54, 93, 0.16); z-index: 80;
     }
     .admin-menu-dropdown.open .admin-menu-panel { display: flex; }
@@ -96,12 +97,12 @@
       background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
       color: #ffffff;
       border-radius: 20px;
-      padding: 1.75rem 1.5rem;
+      padding: 1.65rem 1.5rem;
       margin-bottom: 1.5rem;
       box-shadow: 0 8px 24px rgba(27, 54, 93, 0.12);
     }
-    .welcome-banner h1 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); margin-bottom: 0.35rem; }
-    .welcome-banner p { color: var(--musa-sky); font-size: 0.94rem; }
+    .welcome-banner h1 { font-size: clamp(1.75rem, 4.5vw, 2.4rem); margin-bottom: 0.3rem; }
+    .welcome-banner p { color: var(--musa-sky); font-size: 0.93rem; }
 
     .panel-section { display: none; }
     .panel-section.is-active { display: block; }
@@ -120,15 +121,15 @@
     }
     details.card-collapsible > summary::-webkit-details-marker { display: none; }
     .summary-title {
-      font-family: 'Anton', Impact, sans-serif; font-size: clamp(1.15rem, 3.5vw, 1.35rem);
+      font-family: 'Anton', Impact, sans-serif; font-size: clamp(1.12rem, 3.5vw, 1.32rem);
       color: var(--musa-navy); letter-spacing: 0.02em;
     }
     .summary-chevron { font-size: 1.15rem; color: var(--musa-navy); transition: transform 0.2s ease; }
     details.card-collapsible[open] > summary .summary-chevron { transform: rotate(180deg); }
     .card-body { padding: 0 1.35rem 1.35rem; }
-    .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.1rem; }
+    .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
 
-    /* TARJETAS DE CONTENIDO */
+    /* TARJETAS FEED Y COMUNIDAD */
     .feed-card {
       border: 1.5px solid var(--musa-pastel-blue);
       border-radius: 14px;
@@ -137,22 +138,140 @@
       margin-bottom: 0.95rem;
     }
     .feed-card.importante { border-color: var(--danger); background: #fff5f6; }
+    .feed-card.clickable { cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
+    .feed-card.clickable:hover { transform: translateY(-2px); border-color: var(--musa-navy); }
     .feed-card h3 { font-size: 1.05rem; color: var(--musa-navy); margin: 0.3rem 0; }
     .feed-meta { font-size: 0.78rem; font-weight: 700; color: var(--musa-blue); margin-bottom: 0.4rem; }
     .pill-tag {
       display: inline-block; background: var(--musa-navy); color: #ffffff;
       font-size: 0.68rem; font-weight: 800; padding: 0.18rem 0.6rem; border-radius: 999px;
-      text-transform: uppercase; margin-right: 0.35rem;
+      text-transform: uppercase; margin-right: 0.35rem; margin-bottom: 0.2rem;
     }
     .pill-tag.ok { background: var(--success); }
     .pill-tag.warn { background: var(--warning); }
     .pill-tag.chapter { background: var(--musa-lilac-soft); color: #4a145c; }
 
+    /* INTERACCIONES MURO COMUNIDAD */
+    .post-actions-bar {
+      display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+      margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(27, 54, 93, 0.12);
+    }
+    .like-btn {
+      background: #ffffff; color: var(--musa-navy); border: 1.5px solid var(--musa-pastel-blue);
+      padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .like-btn.liked { background: var(--musa-navy); color: #ffffff; border-color: var(--musa-navy); }
+    .comments-wrap { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--musa-pastel-blue); }
+    .comment-item {
+      background: #ffffff; border: 1px solid var(--musa-sky); border-radius: 10px;
+      padding: 0.55rem 0.8rem; margin-bottom: 0.45rem; font-size: 0.84rem;
+    }
+    .comment-author { font-size: 0.74rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.15rem; }
+    .comment-form { display: flex; gap: 0.45rem; margin-top: 0.55rem; flex-wrap: wrap; }
+    .comment-form input {
+      flex: 1 1 180px; min-width: 0; padding: 0.5rem 0.85rem; border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 999px; font-size: 16px; background: #ffffff; font-family: inherit;
+    }
+
+    /* CHAT DE LA RED */
+    .chat-layout { display: grid; grid-template-columns: 270px 1fr; gap: 1.15rem; min-height: 480px; }
+    @media (max-width: 780px) { .chat-layout { grid-template-columns: 1fr; } }
+    .chat-sidebar-wrap {
+      border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-sky-soft);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.55rem; max-height: 480px;
+    }
+    .chat-search {
+      width: 100%; padding: 0.52rem 0.85rem; border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 999px; font-size: 0.85rem; background: #ffffff; font-family: inherit;
+    }
+    .chat-sidebar { display: flex; flex-direction: column; gap: 0.35rem; overflow-y: auto; flex: 1; }
+    .chat-section-lbl { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--musa-blue); margin: 0.4rem 0 0.15rem 0.35rem; }
+    .chat-contact-btn {
+      width: 100%; text-align: left; background: #ffffff; border: 1.5px solid transparent;
+      border-radius: 12px; padding: 0.58rem 0.75rem; cursor: pointer; font-family: inherit;
+    }
+    .chat-contact-btn:hover { border-color: var(--musa-pastel-blue); }
+    .chat-contact-btn.is-active { background: var(--musa-navy); color: #ffffff; }
+    .chat-contact-name { font-size: 0.86rem; font-weight: 700; display: block; }
+    .chat-contact-sub { font-size: 0.72rem; opacity: 0.8; display: block; }
+
+    .chat-window {
+      border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-cream);
+      display: flex; flex-direction: column; height: 480px; overflow: hidden;
+    }
+    .chat-header {
+      background: #ffffff; border-bottom: 1.5px solid var(--musa-sky);
+      padding: 0.8rem 1rem; font-weight: 800; color: var(--musa-navy); font-size: 0.94rem;
+    }
+    .chat-messages { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.55rem; }
+    .chat-bubble {
+      max-width: 82%; padding: 0.6rem 0.9rem; border-radius: 14px; font-size: 0.87rem;
+      line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; align-self: flex-start;
+      background: #ffffff; border: 1px solid var(--musa-pastel-blue);
+    }
+    .chat-bubble.mine { align-self: flex-end; background: var(--musa-navy); color: #ffffff; border-color: var(--musa-navy); }
+    .chat-bubble-meta { font-size: 0.69rem; opacity: 0.78; margin-bottom: 0.18rem; font-weight: 700; }
+    .chat-input-bar { display: flex; gap: 0.5rem; padding: 0.7rem; background: #ffffff; border-top: 1.5px solid var(--musa-sky); }
+    .chat-input-bar input { flex: 1; min-width: 0; padding: 0.58rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue); border-radius: 999px; font-size: 16px; font-family: inherit; }
+
+    /* PERFIL Y CREDENCIAL MUSA */
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 780px) { .profile-grid { grid-template-columns: 1fr; } }
+
+    .id-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .musa-id-card {
+      width: 100%; max-width: 340px; border-radius: 18px; overflow: hidden;
+      background: #ffffff; border: 2px solid var(--musa-navy);
+      box-shadow: 0 10px 26px rgba(27, 54, 93, 0.14); text-align: center;
+    }
+    .id-card-top {
+      background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
+      color: #ffffff; padding: 1.1rem 1rem 2.4rem;
+    }
+    .id-card-top h3 { font-family: 'Anton', sans-serif; font-size: 1.35rem; letter-spacing: 0.04em; margin: 0; }
+    .id-card-top p { font-size: 0.7rem; color: var(--musa-sky); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.15rem; }
+
+    .id-card-photo {
+      width: 104px; height: 104px; border-radius: 50%; border: 4px solid #ffffff;
+      margin: -52px auto 0.65rem; overflow: hidden; background: var(--musa-sky);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 800; color: var(--musa-navy);
+      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.18);
+    }
+    .id-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+    .id-card-body { padding: 0 1.25rem 1.25rem; }
+    .id-card-name { font-size: 1.12rem; font-weight: 800; color: var(--musa-navy); line-height: 1.2; }
+    .id-card-role {
+      display: inline-block; margin: 0.4rem 0; background: var(--musa-sky); color: var(--musa-navy);
+      font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.75rem; border-radius: 999px; text-transform: uppercase;
+    }
+    .id-card-sede { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.75rem; }
+    .id-card-matricula {
+      background: var(--musa-sky-soft); border: 1.5px dashed var(--musa-blue); border-radius: 10px;
+      padding: 0.45rem; font-family: monospace; font-size: 1rem; font-weight: 800;
+      color: var(--musa-navy); letter-spacing: 0.06em; margin-bottom: 0.85rem;
+    }
+    .id-card-qr { width: 96px; height: 96px; margin: 0 auto; display: block; border-radius: 8px; }
+    .id-card-foot {
+      background: var(--musa-navy); color: var(--musa-pastel-blue);
+      font-size: 0.68rem; font-weight: 700; padding: 0.5rem; letter-spacing: 0.03em;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #credencial-imprimible, #credencial-imprimible * { visibility: visible; }
+      #credencial-imprimible {
+        position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+    }
+
     /* FORMULARIOS Y BOTONES */
-    .form-group { margin-bottom: 0.95rem; }
+    .form-group { margin-bottom: 0.9rem; }
     .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--musa-navy); margin-bottom: 0.3rem; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue);
+      width: 100%; padding: 0.68rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue);
       border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 16px; background: var(--musa-cream);
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -160,7 +279,7 @@
 
     .btn {
       background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy);
-      padding: 0.6rem 1.25rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+      padding: 0.58rem 1.2rem; border-radius: 999px; font-weight: 700; font-size: 0.84rem;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit;
     }
     .btn.outline { background: transparent; color: var(--musa-navy); }
@@ -168,15 +287,53 @@
     .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
     .btn.small { padding: 0.4rem 0.85rem; font-size: 0.78rem; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status-msg { margin-top: 0.75rem; font-size: 0.86rem; font-weight: 700; }
+    .status-msg { margin-top: 0.7rem; font-size: 0.85rem; font-weight: 700; }
     .status-msg.ok { color: var(--success); }
     .status-msg.err { color: var(--danger); }
+
+    /* MODALES (BLOG Y VIDEOCONFERENCIA CON CHAT + PASE DE LISTA) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(22, 34, 53, 0.78);
+      z-index: 120; display: none; align-items: center; justify-content: center; padding: 0.75rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff; border: 2px solid var(--musa-pastel-blue); border-radius: 20px;
+      max-width: 840px; width: 100%; padding: 1.5rem; max-height: 94vh; overflow-y: auto;
+    }
+    .modal-box.video-modal { max-width: 1200px; padding: 1rem; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.75rem; flex-wrap: wrap; }
+    .modal-close {
+      background: var(--musa-sky); color: var(--musa-navy); border: none;
+      width: 34px; height: 34px; border-radius: 50%; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .blog-modal-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
+    .blog-modal-body p { margin-bottom: 0.85rem; }
+    .blog-modal-body h1, .blog-modal-body h2, .blog-modal-body h3 { color: var(--musa-navy); margin: 1rem 0 0.5rem; }
+
+    .live-room-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 0.9rem; align-items: stretch; }
+    @media (max-width: 900px) { .live-room-grid { grid-template-columns: 1fr; } }
+    .video-frame { width: 100%; height: 66vh; min-height: 360px; border: none; border-radius: 14px; background: #101828; }
+    .live-side-panel {
+      border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-sky-soft);
+      display: flex; flex-direction: column; height: 66vh; min-height: 360px; overflow: hidden;
+    }
+    .attendance-banner {
+      background: #ffffff; border-bottom: 1.5px solid var(--musa-pastel-blue);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .attendance-active-box {
+      background: #ecfdf3; border: 1.5px solid var(--success); border-radius: 10px;
+      padding: 0.6rem; text-align: center;
+    }
+    .master-att-controls { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
     @media (max-width: 640px) {
       .topbar { padding: 0.75rem 1rem; }
       .admin-menu-dropdown, #admin-menu-trigger { width: 100%; justify-content: center; }
       .admin-menu-panel { left: 0; right: 0; width: 100%; }
       .card-body { padding: 0 1rem 1.1rem; }
+      .modal-box { padding: 1.1rem; }
     }
   </style>
 </head>
@@ -216,8 +373,10 @@
       <div class="admin-menu-dropdown" id="admin-menu-dropdown">
         <button type="button" class="btn small" id="admin-menu-trigger">Menú del Portal ▾</button>
         <div class="admin-menu-panel">
-          <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro MUSA</button>
-          <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Capacitaciones y Congresos</button>
+          <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro Comunidad</button>
+          <button type="button" class="menu-nav-btn" data-tab="chat">Chat de la Red</button>
+          <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Salas y Congresos en Línea</button>
+          <button type="button" class="menu-nav-btn" data-tab="perfil">Mi Perfil y Credencial</button>
           <button type="button" class="menu-nav-btn" data-tab="solicitudes" id="nav-btn-solicitudes" style="display:none;">Solicitudes por Ciudad</button>
           <button type="button" class="menu-nav-btn" data-tab="master" id="nav-btn-master" style="display:none;">Gestión Nacional (Master)</button>
           <hr style="border:none; border-top:1px solid var(--musa-sky); margin:0.2rem 0;">
@@ -231,87 +390,194 @@
     <main class="portal-main">
       <div class="welcome-banner">
         <h1 class="display-title">BIENVENIDO A PORTAL MUSA</h1>
-        <p id="welcome-sub">Espacio interno de la Red Nacional de Enfermería y Arteterapia para avisos, formación en línea y coordinación de sedes.</p>
+        <p id="welcome-sub">Comunidad interna de la Red Nacional MUSA: comparte ideas, conéctate con otros capítulos/clubes y participa en capacitaciones en vivo.</p>
       </div>
 
-      <!-- PESTAÑA 1: MURO INTERNO -->
+      <!-- PESTAÑA 1: MURO INTERNO TIPO RED SOCIAL -->
       <section id="tab-muro" class="panel-section is-active">
-        <details class="card-collapsible" id="crear-aviso-box" style="display:none;">
-          <summary><span class="summary-title">PUBLICAR AVISO NACIONAL</span><span class="summary-chevron">▾</span></summary>
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">COMPARTIR EN LA COMUNIDAD MUSA</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <form id="aviso-nacional-form">
+            <form id="comunidad-form">
               <div class="form-row">
-                <div class="form-group"><label for="av-titulo">Título</label><input type="text" id="av-titulo" required placeholder="Ej. Convocatoria Congreso Nacional MUSA" /></div>
                 <div class="form-group">
-                  <label for="av-tipo">Prioridad</label>
-                  <select id="av-tipo">
-                    <option value="normal">Aviso general</option>
-                    <option value="importante">Importante (resaltado)</option>
+                  <label for="com-categoria">Categoría</label>
+                  <select id="com-categoria">
+                    <option value="Idea / Propuesta">Idea / Propuesta</option>
+                    <option value="Busco apoyo">Busco apoyo</option>
+                    <option value="Experiencia / Brigada">Experiencia / Brigada</option>
+                    <option value="Pregunta a la Red">Pregunta a la Red</option>
                   </select>
                 </div>
+                <div class="form-group">
+                  <label for="com-titulo">Asunto breve (opcional)</label>
+                  <input type="text" id="com-titulo" placeholder="Ej. Ideas para taller de salud mental" />
+                </div>
               </div>
-              <div class="form-group"><label for="av-texto">Mensaje</label><textarea id="av-texto" rows="3" required placeholder="Escribe el comunicado para toda la Red..."></textarea></div>
-              <button type="submit" class="btn">Publicar en el Muro</button>
-              <p id="av-status" class="status-msg"></p>
+              <div class="form-group">
+                <textarea id="com-texto" rows="2" required placeholder="¿Qué quieres compartir, preguntar o proponer a la Red MUSA?"></textarea>
+              </div>
+              <button type="submit" class="btn small">Publicar en el muro</button>
+              <span id="com-status" class="status-msg" style="margin-left:0.6rem;"></span>
             </form>
           </div>
         </details>
 
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">AVISOS Y COMUNICADOS DE LA RED</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">AVISOS OFICIALES DE DIRECCIÓN NACIONAL</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body"><div id="muro-avisos-list">Cargando avisos...</div></div>
         </details>
 
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">PUBLICACIONES DESTACADAS DEL BLOG</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">MURO DE IDEAS Y APOYO ENTRE SEDES</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body"><div id="muro-comunidad-list">Cargando publicaciones...</div></div>
+        </details>
+
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">PUBLICACIONES DEL BLOG (HAZ CLIC PARA LEER)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body"><div id="muro-blog-list">Cargando publicaciones...</div></div>
         </details>
       </section>
 
-      <!-- PESTAÑA 2: CAPACITACIONES Y CONGRESOS -->
+      <!-- PESTAÑA 2: CHAT DE LA RED -->
+      <section id="tab-chat" class="panel-section">
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">CHAT INTERNO · CAPÍTULOS Y CLUBES</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Conecta en tiempo real con toda la Red MUSA, en el canal de Líderes o por mensaje directo.</p>
+            <div class="chat-layout">
+              <div class="chat-sidebar-wrap">
+                <input type="search" id="chat-search-input" class="chat-search" placeholder="Buscar persona o sede..." autocomplete="off" />
+                <div class="chat-sidebar" id="chat-contacts-list">Cargando canales...</div>
+              </div>
+              <div class="chat-window">
+                <div class="chat-header" id="chat-active-header">Selecciona un canal o integrante</div>
+                <div class="chat-messages" id="chat-messages-box">
+                  <p style="color:var(--text-muted); font-size:0.88rem; margin:auto; text-align:center;">Elige un canal grupal o a un integrante para iniciar la conversación.</p>
+                </div>
+                <form class="chat-input-bar" id="chat-send-form" style="display:none;">
+                  <input type="text" id="chat-message-input" required maxlength="600" placeholder="Escribe un mensaje..." />
+                  <button type="submit" class="btn small">Enviar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- PESTAÑA 3: SALAS DE CONFERENCIAS Y CAPACITACIONES -->
       <section id="tab-capacitaciones" class="panel-section">
         <details class="card-collapsible" id="crear-cap-box" style="display:none;">
-          <summary><span class="summary-title">PROGRAMAR CAPACITACIÓN O CONGRESO EN LÍNEA</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">CREAR SALA DE CONFERENCIA O CAPACITACIÓN</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
+            <p class="card-desc">Los asistentes deberán registrarse antes de entrar. Si dejas el enlace vacío, se creará automáticamente una sala privada de <strong>Jitsi Meet</strong> con chat en vivo y pase de lista.</p>
             <form id="cap-sesion-form">
               <div class="form-row">
-                <div class="form-group"><label for="ses-titulo">Nombre de la sesión</label><input type="text" id="ses-titulo" required placeholder="Ej. Taller de Arteterapia Clínica" /></div>
+                <div class="form-group"><label for="ses-titulo">Nombre del congreso o capacitación</label><input type="text" id="ses-titulo" required placeholder="Ej. Congreso Nacional de Arteterapia" /></div>
                 <div class="form-group"><label for="ses-fecha">Fecha y hora</label><input type="text" id="ses-fecha" required placeholder="Ej. 15 de diciembre · 18:00 hrs" /></div>
               </div>
-              <div class="form-group"><label for="ses-link">Enlace de la sala (Jitsi, Meet, Zoom o Teams)</label><input type="url" id="ses-link" required placeholder="https://meet.jit.si/RedMUSA-Sesion1" /></div>
-              <div class="form-group"><label for="ses-desc">Descripción / Ponente</label><textarea id="ses-desc" rows="2" required placeholder="Breve descripción y requisitos..."></textarea></div>
-              <button type="submit" class="btn">Publicar sesión</button>
+              <div class="form-group"><label for="ses-link">Enlace externo (Opcional — vacío = sala automática en Portal MUSA)</label><input type="url" id="ses-link" placeholder="https://..." /></div>
+              <div class="form-group"><label for="ses-desc">Ponente y descripción</label><textarea id="ses-desc" rows="2" required placeholder="Detalles de la sesión..."></textarea></div>
+              <button type="submit" class="btn">Publicar sala</button>
               <p id="ses-status" class="status-msg"></p>
             </form>
           </div>
         </details>
 
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">SALAS EN LÍNEA Y AGENDA DE FORMACIÓN</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">SALAS EN VIVO Y AGENDA DE FORMACIÓN</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Conéctate directamente a las capacitaciones y congresos de Red MUSA.</p>
-            <div id="capacitaciones-list">Cargando agenda...</div>
+            <p class="card-desc">Regístrate con un clic para desbloquear el acceso a la sala. Asegúrate de tener tu <strong>Matrícula MUSA</strong> generada en <em>Mi Perfil</em> para tus constancias.</p>
+            <div id="capacitaciones-list">Cargando salas...</div>
           </div>
         </details>
       </section>
 
-      <!-- PESTAÑA 3: SOLICITUDES INSTITUCIONALES POR CIUDAD (LÍDERES Y MASTER) -->
+      <!-- PESTAÑA 4: MI PERFIL Y CREDENCIAL -->
+      <section id="tab-perfil" class="panel-section">
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">MI PERFIL, MATRÍCULA Y CREDENCIAL MUSA</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Completa tu fecha de nacimiento y sube tu fotografía para generar automáticamente tu <strong>Matrícula Interna MUSA</strong> y tu <strong>Credencial Oficial</strong>.</p>
+            <div class="profile-grid">
+              <form id="perfil-nacional-form">
+                <div class="form-group">
+                  <label for="perf-nombre">Nombre completo (como saldrá en credencial y constancias)</label>
+                  <input type="text" id="perf-nombre" required />
+                </div>
+                <div class="form-group">
+                  <label for="perf-nacimiento">Fecha de nacimiento (genera tu matrícula)</label>
+                  <input type="date" id="perf-nacimiento" required />
+                </div>
+                <div class="form-group">
+                  <label for="perf-sede">Capítulo / Club / Sede</label>
+                  <input type="text" id="perf-sede" required placeholder="Ej. MUSA La Salle Bajío / Red Nacional" />
+                </div>
+                <div class="form-group">
+                  <label for="perf-foto-file">Fotografía de perfil (se comprime automáticamente)</label>
+                  <input type="file" id="perf-foto-file" accept="image/*" />
+                </div>
+                <button type="submit" class="btn" id="perf-save-btn">Guardar perfil y actualizar credencial</button>
+                <p id="perf-status" class="status-msg"></p>
+              </form>
+
+              <div class="id-card-wrap">
+                <div class="musa-id-card" id="credencial-imprimible">
+                  <div class="id-card-top">
+                    <h3>RED NACIONAL MUSA</h3>
+                    <p>Enfermería · Promoción de la Salud · Arteterapia</p>
+                  </div>
+                  <div class="id-card-photo" id="cred-foto">M</div>
+                  <div class="id-card-body">
+                    <div class="id-card-name" id="cred-nombre">Nombre del Integrante</div>
+                    <div class="id-card-role" id="cred-rol">MIEMBRO</div>
+                    <div class="id-card-sede" id="cred-sede">Red Nacional MUSA</div>
+                    <div class="id-card-matricula" id="cred-matricula">PENDIENTE</div>
+                    <img id="cred-qr" class="id-card-qr" alt="QR de validación MUSA" style="display:none;" />
+                  </div>
+                  <div class="id-card-foot">EL ARTE NUESTRO LENGUAJE, LA SALUD NUESTRO MENSAJE</div>
+                </div>
+                <button type="button" class="btn outline small" onclick="window.print()">Imprimir / Guardar Credencial (PDF)</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- PESTAÑA 5: SOLICITUDES POR CIUDAD (LÍDERES Y MASTER) -->
       <section id="tab-solicitudes" class="panel-section">
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">SOLICITUDES DE INSTITUCIONES POR CIUDAD</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">SOLICITUDES INSTITUCIONALES POR CIUDAD</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Revisa las solicitudes enviadas desde <strong>somosmusa.com.mx</strong>. Si tu Capítulo o Club tiene disponibilidad en esa ciudad, acéptala para darle seguimiento.</p>
+            <p class="card-desc">Acepta solicitudes cercanas a tu Capítulo o Club según tu disponibilidad.</p>
             <div id="solicitudes-colab-list">Cargando solicitudes...</div>
           </div>
         </details>
       </section>
 
-      <!-- PESTAÑA 4: GESTIÓN NACIONAL (SOLO MASTER) -->
+      <!-- PESTAÑA 6: GESTIÓN NACIONAL (SOLO MASTER) -->
       <section id="tab-master" class="panel-section">
         <details class="card-collapsible">
-          <summary><span class="summary-title">EDITOR DEL SITIO PÚBLICO (REEMPLAZA PAGES CMS)</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">PUBLICAR AVISO OFICIAL EN EL MURO</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Los cambios que guardes aquí se reflejan al instante en <strong>somosmusa.com.mx</strong>.</p>
+            <form id="aviso-nacional-form">
+              <div class="form-row">
+                <div class="form-group"><label for="av-titulo">Título</label><input type="text" id="av-titulo" required /></div>
+                <div class="form-group">
+                  <label for="av-tipo">Prioridad</label>
+                  <select id="av-tipo"><option value="normal">Aviso general</option><option value="importante">Importante (resaltado)</option></select>
+                </div>
+              </div>
+              <div class="form-group"><label for="av-texto">Mensaje</label><textarea id="av-texto" rows="3" required></textarea></div>
+              <button type="submit" class="btn">Publicar aviso oficial</button>
+              <p id="av-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="card-collapsible">
+          <summary><span class="summary-title">EDITOR DEL SITIO PÚBLICO (SOMOSMUSA.COM.MX)</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
             <form id="cms-form">
               <div class="form-row">
                 <div class="form-group"><label for="cms-lema1">Lema (parte 1)</label><input type="text" id="cms-lema1" required /></div>
@@ -335,7 +601,7 @@
                 <div class="form-group"><label for="bn-fecha">Fecha visible</label><input type="text" id="bn-fecha" required placeholder="Ej. 2 de diciembre 2026" /></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label for="bn-tags">Etiquetas (separadas por coma)</label><input type="text" id="bn-tags" value="destacado, ENFERMERÍA" /></div>
+                <div class="form-group"><label for="bn-tags">Etiquetas (coma)</label><input type="text" id="bn-tags" value="destacado, ENFERMERÍA" /></div>
                 <div class="form-group"><label for="bn-img">URL de imagen (opcional)</label><input type="url" id="bn-img" placeholder="https://..." /></div>
               </div>
               <div class="form-group"><label for="bn-resumen">Resumen breve</label><textarea id="bn-resumen" rows="2" required></textarea></div>
@@ -347,21 +613,18 @@
         </details>
 
         <details class="card-collapsible">
-          <summary><span class="summary-title">REGISTRAR NUEVO CAPÍTULO O CLUB EN EL DIRECTORIO</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">REGISTRAR NUEVO CAPÍTULO O CLUB</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
             <form id="alta-sede-form">
               <div class="form-row">
-                <div class="form-group"><label for="sede-nombre">Nombre oficial</label><input type="text" id="sede-nombre" required placeholder="Ej. Capítulo UNAM / Club MUSA Bajío" /></div>
-                <div class="form-group"><label for="sede-ciudad">Ciudad y estado</label><input type="text" id="sede-ciudad" required placeholder="Ej. León, Guanajuato" /></div>
+                <div class="form-group"><label for="sede-nombre">Nombre oficial</label><input type="text" id="sede-nombre" required /></div>
+                <div class="form-group"><label for="sede-ciudad">Ciudad y estado</label><input type="text" id="sede-ciudad" required /></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label for="sede-subdominio">Subdominio o URL</label><input type="text" id="sede-subdominio" required placeholder="ej. unam.somosmusa.com.mx" /></div>
+                <div class="form-group"><label for="sede-subdominio">Subdominio o URL</label><input type="text" id="sede-subdominio" required /></div>
                 <div class="form-group">
-                  <label for="sede-estado">Tipo / Estado</label>
-                  <select id="sede-estado">
-                    <option value="Capítulo Activo">Capítulo Estudiantil Activo</option>
-                    <option value="Club MUSA Activo">Club MUSA Activo</option>
-                  </select>
+                  <label for="sede-estado">Tipo</label>
+                  <select id="sede-estado"><option value="Capítulo Activo">Capítulo Estudiantil Activo</option><option value="Club MUSA Activo">Club MUSA Activo</option></select>
                 </div>
               </div>
               <div class="form-group"><label for="sede-resumen">Resumen breve</label><textarea id="sede-resumen" rows="2" required></textarea></div>
@@ -384,18 +647,93 @@
     </main>
   </div>
 
+  <!-- MODAL LECTURA DE BLOG -->
+  <div id="blog-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="display-title" id="bm-title" style="font-size:1.4rem; color:var(--musa-navy);">PUBLICACIÓN</h2>
+        <button type="button" class="modal-close" onclick="cerrarModalBlog()">✕</button>
+      </div>
+      <div id="bm-meta" class="feed-meta" style="margin-bottom:0.75rem;"></div>
+      <img id="bm-img" class="blog-modal-img" style="display:none;" alt="" />
+      <div id="bm-body" class="blog-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL SALA EN VIVO (VIDEO + CHAT EN VIVO + PASE DE LISTA 5 MIN) -->
+  <div id="video-modal" class="modal-backdrop">
+    <div class="modal-box video-modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="display-title" id="vm-title" style="font-size:1.3rem; color:var(--musa-navy);">SALA EN VIVO</h2>
+          <a id="vm-external" href="#" target="_blank" rel="noopener" style="font-size:0.8rem; color:var(--musa-blue); font-weight:700;">Abrir video en pestaña nueva ↗</a>
+        </div>
+        <button type="button" class="modal-close" onclick="cerrarSalaVideo()">✕</button>
+      </div>
+      <div class="live-room-grid">
+        <iframe id="vm-iframe" class="video-frame" allow="camera; microphone; fullscreen; display-capture; autoplay"></iframe>
+        <div class="live-side-panel">
+          <div class="attendance-banner">
+            <div id="master-att-controls" class="master-att-controls" style="display:none;">
+              <button type="button" class="btn small" onclick="activarPaseLista('inicio')">Activar INICIO (5m)</button>
+              <button type="button" class="btn small outline" onclick="activarPaseLista('cierre')">Activar CIERRE (5m)</button>
+              <button type="button" class="btn small success" onclick="descargarAsistenciaCSV()">CSV Constancias</button>
+            </div>
+            <div id="attendee-att-box" style="display:none;" class="attendance-active-box">
+              <div id="att-label" style="font-size:0.8rem; font-weight:800; color:var(--success); margin-bottom:0.35rem;">PASE DE LISTA ACTIVO</div>
+              <button type="button" class="btn success small" id="btn-marcar-presente" onclick="marcarPresente()">MARCAR PRESENTE</button>
+            </div>
+            <div id="att-status-note" style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Pase de lista en espera de activación por Dirección Nacional.</div>
+          </div>
+
+          <div class="chat-messages" id="live-chat-messages" style="background:var(--musa-cream);">
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:auto;">Chat en vivo de la sesión.</p>
+          </div>
+          <form class="chat-input-bar" id="live-chat-form">
+            <input type="text" id="live-chat-input" required maxlength="400" placeholder="Escribe en el chat en vivo..." />
+            <button type="submit" class="btn small">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove, collection, getDocs, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { firebaseConfig } from "./config.js";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const MASTER_EMAILS = ["lasallebjx@somosmusa.com.mx", "contacto@somosmusa.com.mx"];
+    const MASTER_EMAILS = [
+      "direccion@somosmusa.com.mx",
+      "enfermeria@somosmusa.com.mx",
+      "alectexeira@somosmusa.com.mx",
+      "ctejeda@somosmusa.com.mx"
+    ];
+
+    const SEDE_MASTER_EMAILS = [
+      "lasallebjx@somosmusa.com.mx"
+    ];
+
     let currentUserData = null;
+    let cachedBlogPosts = [];
+    let allNetworkUsers = [];
+    let fotoPerfilBase64 = "";
+
+    let activeChatRoomId = null;
+    let unsubscribeChat = null;
+
+    // Variables de Sala en Vivo
+    let activeLiveSessionId = null;
+    let activeLiveSessionTitle = "";
+    let unsubLiveSession = null;
+    let unsubLiveChat = null;
+    let attTimerInterval = null;
+    let currentAttendancePhase = null;
 
     // Menú desplegable
     const menuDrop = document.getElementById("admin-menu-dropdown");
@@ -431,7 +769,11 @@
       } finally { btn.disabled = false; }
     });
 
-    document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      if (unsubscribeChat) unsubscribeChat();
+      window.cerrarSalaVideo();
+      signOut(auth);
+    });
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -441,24 +783,37 @@
       }
 
       const email = (user.email || "").toLowerCase();
-      let rol = MASTER_EMAILS.includes(email) ? "master" : "miembro";
+      let rol = MASTER_EMAILS.includes(email)
+        ? "master"
+        : (SEDE_MASTER_EMAILS.includes(email) ? "lider" : "miembro");
       let nombre = email.split("@")[0];
-      let sede = "Red Nacional MUSA";
+      let sede = SEDE_MASTER_EMAILS.includes(email) ? "MUSA La Salle Bajío" : "Red Nacional MUSA";
 
-      // Buscar perfil en la colección usuarios / equipo si existe
+      allNetworkUsers = [];
       try {
         const uSnap = await getDocs(collection(db, "usuarios"));
         uSnap.forEach(d => {
           const u = d.data();
-          if ((u.correo || "").toLowerCase() === email) {
+          const uMail = (u.correo || "").toLowerCase();
+          if (uMail) {
+            allNetworkUsers.push({
+              correo: uMail,
+              nombre: u.apodo || u.nombre || uMail.split("@")[0],
+              rol: (u.rol || "miembro").toLowerCase(),
+              sede: u.sede || u.capitulo || "MUSA La Salle Bajío"
+            });
+          }
+          if (uMail === email) {
             nombre = u.apodo || u.nombre || nombre;
-            if (!MASTER_EMAILS.includes(email) && u.rol) rol = u.rol.toLowerCase();
+            if (!MASTER_EMAILS.includes(email) && !SEDE_MASTER_EMAILS.includes(email) && u.rol) {
+              rol = u.rol.toLowerCase();
+            }
             if (u.sede || u.capitulo) sede = u.sede || u.capitulo;
           }
         });
       } catch (e) {}
 
-      currentUserData = { email, nombre, rol, sede };
+      currentUserData = { email, nombre, rol, sede, matricula: "SIN MATRÍCULA", fechaNacimiento: "" };
 
       document.getElementById("login-view").style.display = "none";
       document.getElementById("portal-view").style.display = "block";
@@ -470,15 +825,18 @@
 
       document.getElementById("nav-btn-solicitudes").style.display = esLiderOMaster ? "flex" : "none";
       document.getElementById("nav-btn-master").style.display = esMaster ? "flex" : "none";
-      document.getElementById("crear-aviso-box").style.display = esMaster ? "block" : "none";
       document.getElementById("crear-cap-box").style.display = esMaster ? "block" : "none";
 
+      await cargarPerfilNacional();
       cargarMuro();
+      cargarComunidad();
+      renderChatSidebar("");
       cargarCapacitaciones();
       if (esLiderOMaster) cargarSolicitudesColab();
       if (esMaster) cargarDatosMaster();
     });
 
+    // ================= 1. MURO, AVISOS Y BLOGS CLICABLES =================
     async function cargarMuro() {
       const avList = document.getElementById("muro-avisos-list");
       try {
@@ -488,35 +846,239 @@
         items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
         avList.innerHTML = items.length ? items.map(a => `
           <div class="feed-card ${a.prioridad === "importante" ? "importante" : ""}">
-            <span class="pill-tag ${a.prioridad === "importante" ? "warn" : ""}">${a.prioridad === "importante" ? "Importante" : "Aviso Nacional"}</span>
+            <span class="pill-tag ${a.prioridad === "importante" ? "warn" : ""}">${a.prioridad === "importante" ? "Importante" : "Aviso Oficial"}</span>
             <h3>${a.titulo}</h3>
             <p style="font-size:0.9rem; white-space:pre-wrap;">${a.texto}</p>
           </div>`).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay avisos nacionales publicados aún.</p>`;
       } catch (e) { avList.innerHTML = "Error al cargar avisos."; }
 
       const blList = document.getElementById("muro-blog-list");
-      const posts = [];
+      cachedBlogPosts = [];
       try {
         const s1 = await getDocs(collection(db, "nacional_blog"));
-        s1.forEach(d => posts.push({ origen: "Red Nacional", ...d.data() }));
+        s1.forEach(d => cachedBlogPosts.push({ origen: "Red Nacional", ...d.data() }));
       } catch (e) {}
       try {
         const s2 = await getDocs(collection(db, "sitio"));
         s2.forEach(d => {
           const x = d.data();
-          if (d.id.startsWith("post_") || x.tipo === "post") posts.push({ origen: "MUSA La Salle Bajío", ...x });
+          if (d.id.startsWith("post_") || x.tipo === "post") cachedBlogPosts.push({ origen: "MUSA La Salle Bajío", ...x });
         });
       } catch (e) {}
-      posts.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
-      blList.innerHTML = posts.slice(0, 5).map(p => `
-        <div class="feed-card">
+      cachedBlogPosts.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+
+      blList.innerHTML = cachedBlogPosts.slice(0, 6).map((p, idx) => `
+        <div class="feed-card clickable" onclick="abrirModalBlog(${idx})">
           <span class="pill-tag chapter">${p.origen}</span>
           <div class="feed-meta">${p.fecha || ""}</div>
           <h3>${p.titulo || ""}</h3>
-          <p style="font-size:0.88rem; color:var(--text-muted);">${p.resumen || ""}</p>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.5rem;">${p.resumen || ""}</p>
+          <span style="font-size:0.8rem; font-weight:800; color:var(--musa-blue);">Leer artículo completo →</span>
         </div>`).join("") || `<p style="color:var(--text-muted); font-size:0.9rem;">Sin publicaciones recientes.</p>`;
     }
 
+    window.abrirModalBlog = (idx) => {
+      const p = cachedBlogPosts[idx];
+      if (!p) return;
+      document.getElementById("bm-title").textContent = p.titulo || "Publicación";
+      document.getElementById("bm-meta").textContent = `${p.origen || ""} · ${p.fecha || ""}`;
+      const img = document.getElementById("bm-img");
+      const src = (Array.isArray(p.imagenes) && p.imagenes[0]) || p.imagen || "";
+      if (src) { img.src = src; img.style.display = "block"; } else { img.style.display = "none"; }
+      document.getElementById("bm-body").innerHTML = marked.parse(p.contenido || p.resumen || "");
+      document.getElementById("blog-modal").classList.add("open");
+    };
+    window.cerrarModalBlog = () => document.getElementById("blog-modal").classList.remove("open");
+
+    // ================= 2. COMUNIDAD TIPO FACEBOOK =================
+    async function cargarComunidad() {
+      const box = document.getElementById("muro-comunidad-list");
+      try {
+        const snap = await getDocs(collection(db, "nacional_comunidad"));
+        const posts = [];
+        snap.forEach(d => posts.push({ id: d.id, ...d.data() }));
+        posts.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+
+        if (!posts.length) {
+          box.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Sé la primera persona en compartir una idea o pregunta con la Red.</p>`;
+          return;
+        }
+
+        box.innerHTML = posts.map(p => {
+          const likes = Array.isArray(p.likes) ? p.likes : [];
+          const yaDioLike = likes.includes(currentUserData.email);
+          const comentarios = Array.isArray(p.comentarios) ? p.comentarios : [];
+          return `
+            <div class="feed-card">
+              <span class="pill-tag">${p.categoria || "Comunidad"}</span>
+              <span class="pill-tag chapter">${p.autorSede || "Red MUSA"}</span>
+              <div class="feed-meta">${p.autorNombre || "Integrante"} · ${new Date(p.creadoEn || Date.now()).toLocaleDateString("es-MX")}</div>
+              ${p.titulo ? `<h3>${p.titulo}</h3>` : ""}
+              <p style="font-size:0.92rem; white-space:pre-wrap;">${p.texto}</p>
+              <div class="post-actions-bar">
+                <button type="button" class="like-btn ${yaDioLike ? "liked" : ""}" onclick="toggleLikeComunidad('${p.id}', ${yaDioLike})">
+                  ♥ Apoyar (${likes.length})
+                </button>
+                <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${comentarios.length} comentarios</span>
+              </div>
+              <div class="comments-wrap">
+                ${comentarios.map(c => `
+                  <div class="comment-item">
+                    <div class="comment-author">${c.autor} (${c.sede || "MUSA"})</div>
+                    <div>${c.texto}</div>
+                  </div>`).join("")}
+                <form class="comment-form" onsubmit="enviarComentario(event, '${p.id}')">
+                  <input type="text" required placeholder="Escribe un comentario o idea..." />
+                  <button type="submit" class="btn outline small">Comentar</button>
+                </form>
+              </div>
+            </div>`;
+        }).join("");
+      } catch (e) { box.innerHTML = "Error al cargar el muro de comunidad."; }
+    }
+
+    document.getElementById("comunidad-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("com-status");
+      st.textContent = "Publicando...";
+      try {
+        await addDoc(collection(db, "nacional_comunidad"), {
+          categoria: document.getElementById("com-categoria").value,
+          titulo: document.getElementById("com-titulo").value.trim(),
+          texto: document.getElementById("com-texto").value.trim(),
+          autorNombre: currentUserData.nombre,
+          autorCorreo: currentUserData.email,
+          autorSede: currentUserData.sede,
+          likes: [],
+          comentarios: [],
+          creadoEn: Date.now()
+        });
+        st.textContent = "¡Publicado!"; st.className = "status-msg ok";
+        e.target.reset();
+        cargarComunidad();
+      } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
+    });
+
+    window.toggleLikeComunidad = async (postId, yaDioLike) => {
+      try {
+        await updateDoc(doc(db, "nacional_comunidad", postId), {
+          likes: yaDioLike ? arrayRemove(currentUserData.email) : arrayUnion(currentUserData.email)
+        });
+        cargarComunidad();
+      } catch (e) {}
+    };
+
+    window.enviarComentario = async (e, postId) => {
+      e.preventDefault();
+      const input = e.target.querySelector("input");
+      const texto = input.value.trim();
+      if (!texto) return;
+      try {
+        await updateDoc(doc(db, "nacional_comunidad", postId), {
+          comentarios: arrayUnion({
+            autor: currentUserData.nombre,
+            sede: currentUserData.sede,
+            texto,
+            creadoEn: Date.now()
+          })
+        });
+        input.value = "";
+        cargarComunidad();
+      } catch (err) { alert("No se pudo enviar el comentario."); }
+    };
+
+    // ================= 3. CHAT INTERNO DE LA RED =================
+    document.getElementById("chat-search-input").addEventListener("input", (e) => {
+      renderChatSidebar(e.target.value.trim().toLowerCase());
+    });
+
+    function renderChatSidebar(filtro) {
+      const box = document.getElementById("chat-contacts-list");
+      const esLiderOMaster = currentUserData.rol === "master" || currentUserData.rol === "lider" || currentUserData.rol === "sublider";
+
+      let html = `<div class="chat-section-lbl">Canales de la Red</div>`;
+      html += `
+        <button type="button" class="chat-contact-btn ${activeChatRoomId === "canal_general" ? "is-active" : ""}" onclick="abrirSalaChat('canal_general', '#General Red MUSA')">
+          <span class="chat-contact-name">#General Red MUSA</span>
+          <span class="chat-contact-sub">Todos los capítulos y clubes</span>
+        </button>`;
+      if (esLiderOMaster) {
+        html += `
+          <button type="button" class="chat-contact-btn ${activeChatRoomId === "canal_lideres" ? "is-active" : ""}" onclick="abrirSalaChat('canal_lideres', '#Líderes de Sedes')">
+            <span class="chat-contact-name">#Líderes de Sedes</span>
+            <span class="chat-contact-sub">Coordinación de líderes y Dirección</span>
+          </button>`;
+      }
+
+      const contactos = allNetworkUsers.filter(u =>
+        u.correo !== currentUserData.email &&
+        (!filtro || u.nombre.toLowerCase().includes(filtro) || u.sede.toLowerCase().includes(filtro))
+      );
+
+      html += `<div class="chat-section-lbl">Mensajes Directos</div>`;
+      if (!contactos.length) {
+        html += `<p style="font-size:0.78rem; color:var(--text-muted); padding:0.4rem;">Sin coincidencias.</p>`;
+      } else {
+        html += contactos.map(u => {
+          const dmId = "dm_" + [currentUserData.email, u.correo].sort().join("__").replace(/[^a-z0-9_]/gi, "_");
+          return `
+            <button type="button" class="chat-contact-btn ${activeChatRoomId === dmId ? "is-active" : ""}" onclick="abrirSalaChat('${dmId}', '${u.nombre} (${u.sede})')">
+              <span class="chat-contact-name">${u.nombre}</span>
+              <span class="chat-contact-sub">${u.sede} · ${u.rol}</span>
+            </button>`;
+        }).join("");
+      }
+      box.innerHTML = html;
+    }
+
+    window.abrirSalaChat = (roomId, titulo) => {
+      activeChatRoomId = roomId;
+      document.getElementById("chat-active-header").textContent = titulo;
+      document.getElementById("chat-send-form").style.display = "flex";
+      renderChatSidebar(document.getElementById("chat-search-input").value.trim().toLowerCase());
+
+      if (unsubscribeChat) unsubscribeChat();
+      const msgBox = document.getElementById("chat-messages-box");
+      msgBox.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); margin:auto;">Cargando mensajes...</p>`;
+
+      const q = query(collection(db, "nacional_chats", roomId, "mensajes"), orderBy("creadoEn", "asc"));
+      unsubscribeChat = onSnapshot(q, (snap) => {
+        if (snap.empty) {
+          msgBox.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); margin:auto;">Inicia la conversación en ${titulo}.</p>`;
+          return;
+        }
+        msgBox.innerHTML = snap.docs.map(d => {
+          const m = d.data();
+          const mine = m.correo === currentUserData.email;
+          return `
+            <div class="chat-bubble ${mine ? "mine" : ""}">
+              <div class="chat-bubble-meta">${m.autor} · ${m.sede || "MUSA"}</div>
+              <div>${m.texto}</div>
+            </div>`;
+        }).join("");
+        msgBox.scrollTop = msgBox.scrollHeight;
+      });
+    };
+
+    document.getElementById("chat-send-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeChatRoomId) return;
+      const input = document.getElementById("chat-message-input");
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = "";
+      try {
+        await addDoc(collection(db, "nacional_chats", activeChatRoomId, "mensajes"), {
+          autor: currentUserData.nombre,
+          correo: currentUserData.email,
+          sede: currentUserData.sede,
+          texto,
+          creadoEn: Date.now()
+        });
+      } catch (err) { alert("Error al enviar mensaje."); }
+    });
+
+    // ================= 4. SALAS DE CONFERENCIA (REGISTRO + CHAT EN VIVO + PASE DE LISTA 5 MIN) =================
     async function cargarCapacitaciones() {
       const box = document.getElementById("capacitaciones-list");
       try {
@@ -524,17 +1086,356 @@
         const items = [];
         snap.forEach(d => items.push({ id: d.id, ...d.data() }));
         items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
-        box.innerHTML = items.length ? items.map(c => `
-          <div class="feed-card">
-            <span class="pill-tag ok">En línea</span>
-            <div class="feed-meta">${c.fecha}</div>
-            <h3>${c.titulo}</h3>
-            <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;">${c.descripcion}</p>
-            <a href="${c.link}" target="_blank" rel="noopener" class="btn small">Entrar a la sala ↗</a>
-          </div>`).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay sesiones programadas por el momento.</p>`;
+
+        if (!items.length) {
+          box.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No hay salas programadas por el momento.</p>`;
+          return;
+        }
+
+        const esMaster = currentUserData.rol === "master";
+        box.innerHTML = items.map(c => {
+          const inscritos = Array.isArray(c.inscritosCorreos) ? c.inscritosCorreos : [];
+          const yaRegistrado = inscritos.includes(currentUserData.email);
+          const puedeEntrar = yaRegistrado || esMaster;
+          const safeTitle = (c.titulo || "").replace(/'/g, "");
+          return `
+            <div class="feed-card">
+              <span class="pill-tag ok">Sala en vivo</span>
+              <span class="pill-tag chapter">${inscritos.length} registrados</span>
+              <div class="feed-meta">${c.fecha}</div>
+              <h3>${c.titulo}</h3>
+              <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.85rem;">${c.descripcion}</p>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                ${!yaRegistrado
+                  ? `<button type="button" class="btn outline small" onclick="registrarEnSesion('${c.id}')">Registrarme a esta sesión</button>`
+                  : `<span class="pill-tag ok" style="padding:0.4rem 0.8rem;">✓ Registrado</span>`}
+                ${puedeEntrar
+                  ? `<button type="button" class="btn small" onclick="abrirSalaVideo('${c.id}', '${safeTitle}', '${c.link}')">Entrar a la sala</button>`
+                  : `<button type="button" class="btn small" disabled>Regístrate para entrar</button>`}
+              </div>
+            </div>`;
+        }).join("");
       } catch (e) { box.innerHTML = "Error al cargar agenda."; }
     }
 
+    window.registrarEnSesion = async (sessionId) => {
+      try {
+        await setDoc(doc(db, "nacional_capacitaciones", sessionId, "asistencia", currentUserData.email), {
+          nombre: currentUserData.nombre,
+          correo: currentUserData.email,
+          sede: currentUserData.sede,
+          matricula: currentUserData.matricula || "SIN MATRÍCULA",
+          registradoEn: Date.now(),
+          asistenciaInicio: false,
+          asistenciaCierre: false
+        }, { merge: true });
+
+        await updateDoc(doc(db, "nacional_capacitaciones", sessionId), {
+          inscritosCorreos: arrayUnion(currentUserData.email)
+        });
+        alert("¡Registro exitoso! Ya puedes entrar a la sala.");
+        cargarCapacitaciones();
+      } catch (e) {
+        alert("No se pudo completar el registro. Verifica las reglas de Firestore.");
+      }
+    };
+
+    window.abrirSalaVideo = (sessionId, titulo, url) => {
+      activeLiveSessionId = sessionId;
+      activeLiveSessionTitle = titulo;
+      document.getElementById("vm-title").textContent = titulo;
+      document.getElementById("vm-external").href = url;
+      document.getElementById("vm-iframe").src = url;
+      document.getElementById("master-att-controls").style.display = currentUserData.rol === "master" ? "flex" : "none";
+      document.getElementById("video-modal").classList.add("open");
+
+      // Escuchar estado del pase de lista en tiempo real
+      if (unsubLiveSession) unsubLiveSession();
+      unsubLiveSession = onSnapshot(doc(db, "nacional_capacitaciones", sessionId), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        actualizarEstadoPaseListaUI(data.paseListaFase || null, data.paseListaExpira || 0);
+      });
+
+      // Escuchar chat en vivo de la sesión
+      if (unsubLiveChat) unsubLiveChat();
+      const chatBox = document.getElementById("live-chat-messages");
+      const q = query(collection(db, "nacional_capacitaciones", sessionId, "chat"), orderBy("creadoEn", "asc"));
+      unsubLiveChat = onSnapshot(q, (snap) => {
+        if (snap.empty) {
+          chatBox.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); margin:auto;">Bienvenido al chat en vivo de la sesión.</p>`;
+          return;
+        }
+        chatBox.innerHTML = snap.docs.map(d => {
+          const m = d.data();
+          const mine = m.correo === currentUserData.email;
+          return `
+            <div class="chat-bubble ${mine ? "mine" : ""}">
+              <div class="chat-bubble-meta">${m.autor} (${m.sede || "MUSA"})</div>
+              <div>${m.texto}</div>
+            </div>`;
+        }).join("");
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+    };
+
+    function actualizarEstadoPaseListaUI(fase, expira) {
+      if (attTimerInterval) clearInterval(attTimerInterval);
+      const box = document.getElementById("attendee-att-box");
+      const note = document.getElementById("att-status-note");
+      const lbl = document.getElementById("att-label");
+      const btn = document.getElementById("btn-marcar-presente");
+
+      const tick = () => {
+        const restante = Math.floor((expira - Date.now()) / 1000);
+        if (fase && restante > 0) {
+          currentAttendancePhase = fase;
+          const min = Math.floor(restante / 60);
+          const sec = String(restante % 60).padStart(2, "0");
+          box.style.display = "block";
+          note.style.display = "none";
+          lbl.textContent = `PASE DE LISTA (${fase.toUpperCase()}) · Quedan ${min}:${sec}`;
+          btn.disabled = false;
+        } else {
+          currentAttendancePhase = null;
+          box.style.display = "none";
+          note.style.display = "block";
+          note.textContent = "Pase de lista cerrado. Espera a que Dirección Nacional lo active.";
+          if (attTimerInterval) clearInterval(attTimerInterval);
+        }
+      };
+      tick();
+      attTimerInterval = setInterval(tick, 1000);
+    }
+
+    window.activarPaseLista = async (fase) => {
+      if (!activeLiveSessionId) return;
+      const expira = Date.now() + 5 * 60 * 1000; // 5 minutos exactos
+      try {
+        await updateDoc(doc(db, "nacional_capacitaciones", activeLiveSessionId), {
+          paseListaFase: fase,
+          paseListaExpira: expira
+        });
+      } catch (e) { alert("Error al activar pase de lista."); }
+    };
+
+    window.marcarPresente = async () => {
+      if (!activeLiveSessionId || !currentAttendancePhase) return;
+      const btn = document.getElementById("btn-marcar-presente");
+      btn.disabled = true;
+      const campo = currentAttendancePhase === "inicio" ? "asistenciaInicio" : "asistenciaCierre";
+      try {
+        await setDoc(doc(db, "nacional_capacitaciones", activeLiveSessionId, "asistencia", currentUserData.email), {
+          nombre: currentUserData.nombre,
+          correo: currentUserData.email,
+          sede: currentUserData.sede,
+          matricula: currentUserData.matricula || "SIN MATRÍCULA",
+          [campo]: true,
+          [`${campo}Hora`]: new Date().toLocaleTimeString("es-MX")
+        }, { merge: true });
+        btn.textContent = "✓ ASISTENCIA REGISTRADA";
+      } catch (e) {
+        alert("No se pudo registrar tu asistencia.");
+        btn.disabled = false;
+      }
+    };
+
+    window.descargarAsistenciaCSV = async () => {
+      if (!activeLiveSessionId) return;
+      try {
+        const snap = await getDocs(collection(db, "nacional_capacitaciones", activeLiveSessionId, "asistencia"));
+        let csv = "Nombre,Correo,Sede,Matricula,Asistencia Inicio,Asistencia Cierre,Apto Constancia\n";
+        snap.forEach(d => {
+          const x = d.data();
+          const inicio = x.asistenciaInicio ? "SI" : "NO";
+          const cierre = x.asistenciaCierre ? "SI" : "NO";
+          const apto = (x.asistenciaInicio && x.asistenciaCierre) ? "SI" : "NO";
+          csv += `"${x.nombre || ""}","${x.correo || ""}","${x.sede || ""}","${x.matricula || ""}","${inicio}","${cierre}","${apto}"\n`;
+        });
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Asistencia_${activeLiveSessionTitle.replace(/\s+/g, "_")}.csv`;
+        link.click();
+      } catch (e) { alert("Error al generar archivo CSV."); }
+    };
+
+    document.getElementById("live-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeLiveSessionId) return;
+      const input = document.getElementById("live-chat-input");
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = "";
+      try {
+        await addDoc(collection(db, "nacional_capacitaciones", activeLiveSessionId, "chat"), {
+          autor: currentUserData.nombre,
+          correo: currentUserData.email,
+          sede: currentUserData.sede,
+          texto,
+          creadoEn: Date.now()
+        });
+      } catch (e) {}
+    });
+
+    window.cerrarSalaVideo = () => {
+      document.getElementById("vm-iframe").src = "";
+      document.getElementById("video-modal").classList.remove("open");
+      if (unsubLiveSession) { unsubLiveSession(); unsubLiveSession = null; }
+      if (unsubLiveChat) { unsubLiveChat(); unsubLiveChat = null; }
+      if (attTimerInterval) { clearInterval(attTimerInterval); attTimerInterval = null; }
+      activeLiveSessionId = null;
+    };
+
+    document.getElementById("cap-sesion-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("ses-status");
+      const titulo = document.getElementById("ses-titulo").value.trim();
+      let link = document.getElementById("ses-link").value.trim();
+      if (!link) {
+        const slug = titulo.replace(/[^a-zA-Z0-9]/g, "").slice(0, 22) + "-" + Date.now().toString().slice(-4);
+        link = `https://meet.jit.si/RedMUSA-${slug}`;
+      }
+      try {
+        await addDoc(collection(db, "nacional_capacitaciones"), {
+          titulo,
+          fecha: document.getElementById("ses-fecha").value.trim(),
+          link,
+          descripcion: document.getElementById("ses-desc").value.trim(),
+          inscritosCorreos: [],
+          paseListaFase: null,
+          paseListaExpira: 0,
+          creadoEn: Date.now()
+        });
+        st.textContent = "Sala creada y publicada."; st.className = "status-msg ok";
+        e.target.reset(); cargarCapacitaciones();
+      } catch (err) { st.textContent = "Error al crear sala."; st.className = "status-msg err"; }
+    });
+
+    // ================= 5. MI PERFIL, MATRÍCULA MUSA Y CREDENCIAL =================
+    function generarMatriculaMUSA(rol, fechaNac) {
+      if (!fechaNac || !fechaNac.includes("-")) return "SIN FECHA";
+      const [yyyy, mm, dd] = fechaNac.split("-");
+      const yy = yyyy.slice(-2);
+      const r = (rol || "").toLowerCase();
+      let codRol = "05";
+      if (r === "master") codRol = "01";
+      else if (r === "miembro_nacional") codRol = "02";
+      else if (r === "alumni") codRol = "03";
+      else if (r === "lider" || r === "sublider") codRol = "04";
+      return `MUSA${codRol}${yy}${dd}${mm}`;
+    }
+
+    function renderCredencial() {
+      if (!currentUserData) return;
+      const nombre = currentUserData.nombre || "Integrante MUSA";
+      const rolTxt = currentUserData.rol === "master" ? "LÍDER NACIONAL" : currentUserData.rol.toUpperCase();
+      const sede = currentUserData.sede || "Red Nacional MUSA";
+      const matricula = currentUserData.matricula || "COMPLETA TU PERFIL";
+
+      document.getElementById("cred-nombre").textContent = nombre;
+      document.getElementById("cred-rol").textContent = rolTxt;
+      document.getElementById("cred-sede").textContent = sede;
+      document.getElementById("cred-matricula").textContent = matricula;
+
+      const fotoBox = document.getElementById("cred-foto");
+      if (fotoPerfilBase64) {
+        fotoBox.innerHTML = `<img src="${fotoPerfilBase64}" alt="Foto">`;
+      } else {
+        fotoBox.textContent = nombre.charAt(0).toUpperCase();
+      }
+
+      const qrImg = document.getElementById("cred-qr");
+      if (matricula.startsWith("MUSA")) {
+        const qrData = encodeURIComponent(`RED MUSA | ${matricula} | ${nombre} | ${sede}`);
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}`;
+        qrImg.style.display = "block";
+      } else {
+        qrImg.style.display = "none";
+      }
+    }
+
+    async function cargarPerfilNacional() {
+      if (!currentUserData) return;
+      try {
+        const snap = await getDoc(doc(db, "nacional_perfiles", currentUserData.email));
+        if (snap.exists()) {
+          const p = snap.data();
+          if (p.nombre) currentUserData.nombre = p.nombre;
+          if (p.sede) currentUserData.sede = p.sede;
+          if (p.fechaNacimiento) currentUserData.fechaNacimiento = p.fechaNacimiento;
+          if (p.matricula) currentUserData.matricula = p.matricula;
+          if (p.foto) fotoPerfilBase64 = p.foto;
+          document.getElementById("topbar-user-name").textContent = currentUserData.nombre;
+        }
+      } catch (e) {}
+
+      document.getElementById("perf-nombre").value = currentUserData.nombre || "";
+      document.getElementById("perf-sede").value = currentUserData.sede || "";
+      document.getElementById("perf-nacimiento").value = currentUserData.fechaNacimiento || "";
+      renderCredencial();
+    }
+
+    document.getElementById("perf-foto-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = 320;
+          const scale = Math.min(max / img.width, max / img.height, 1);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoPerfilBase64 = canvas.toDataURL("image/jpeg", 0.78);
+          renderCredencial();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("perfil-nacional-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("perf-status");
+      const btn = document.getElementById("perf-save-btn");
+      btn.disabled = true; st.textContent = "Guardando perfil..."; st.className = "status-msg";
+
+      const nombre = document.getElementById("perf-nombre").value.trim();
+      const fechaNacimiento = document.getElementById("perf-nacimiento").value;
+      const sede = document.getElementById("perf-sede").value.trim();
+      const matricula = generarMatriculaMUSA(currentUserData.rol, fechaNacimiento);
+
+      try {
+        await setDoc(doc(db, "nacional_perfiles", currentUserData.email), {
+          correo: currentUserData.email,
+          nombre,
+          sede,
+          rol: currentUserData.rol,
+          fechaNacimiento,
+          matricula,
+          foto: fotoPerfilBase64 || "",
+          actualizadoEn: Date.now()
+        }, { merge: true });
+
+        currentUserData.nombre = nombre;
+        currentUserData.sede = sede;
+        currentUserData.fechaNacimiento = fechaNacimiento;
+        currentUserData.matricula = matricula;
+        document.getElementById("topbar-user-name").textContent = nombre;
+        renderCredencial();
+
+        st.textContent = `¡Perfil guardado! Tu matrícula es ${matricula}`;
+        st.className = "status-msg ok";
+      } catch (err) {
+        st.textContent = "Error al guardar perfil. Verifica las reglas de Firestore.";
+        st.className = "status-msg err";
+      } finally { btn.disabled = false; }
+    });
+
+    // ================= 6. SOLICITUDES POR CIUDAD Y GESTIÓN MASTER =================
     async function cargarSolicitudesColab() {
       const box = document.getElementById("solicitudes-colab-list");
       try {
@@ -584,8 +1485,7 @@
       const sedesBox = document.getElementById("master-sedes-sol-list");
       try {
         const sSnap = await getDocs(collection(db, "solicitudes_sedes"));
-        const arr = [];
-        sSnap.forEach(d => arr.push(d.data()));
+        const arr = []; sSnap.forEach(d => arr.push(d.data()));
         sedesBox.innerHTML = arr.length ? arr.map(x => `
           <div class="feed-card"><span class="pill-tag">${x.tipoSede}</span> <span class="pill-tag chapter">${x.ciudad}</span>
           <h3>${x.institucion} — ${x.nombre}</h3><div class="feed-meta">${x.correo} · ${x.telefono}</div><p style="font-size:0.86rem;">${x.mensaje}</p></div>`).join("") : `<p style="font-size:0.88rem; color:var(--text-muted);">Sin postulaciones pendientes.</p>`;
@@ -594,15 +1494,13 @@
       const ingBox = document.getElementById("master-ingreso-list");
       try {
         const iSnap = await getDocs(collection(db, "solicitudes_ingreso"));
-        const arr = [];
-        iSnap.forEach(d => arr.push(d.data()));
+        const arr = []; iSnap.forEach(d => arr.push(d.data()));
         ingBox.innerHTML = arr.length ? arr.map(x => `
           <div class="feed-card"><span class="pill-tag ok">${x.modalidad}</span> <span class="pill-tag chapter">${x.ciudad}</span>
           <h3>${x.nombre}</h3><div class="feed-meta">${x.correo} · ${x.whatsapp} · ${x.institucion || "Independiente"}</div></div>`).join("") : `<p style="font-size:0.88rem; color:var(--text-muted);">Sin solicitudes de membresía.</p>`;
       } catch (e) {}
     }
 
-    // Formularios Master
     document.getElementById("aviso-nacional-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const st = document.getElementById("av-status");
@@ -618,22 +1516,6 @@
       } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
     });
 
-    document.getElementById("cap-sesion-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const st = document.getElementById("ses-status");
-      try {
-        await addDoc(collection(db, "nacional_capacitaciones"), {
-          titulo: document.getElementById("ses-titulo").value.trim(),
-          fecha: document.getElementById("ses-fecha").value.trim(),
-          link: document.getElementById("ses-link").value.trim(),
-          descripcion: document.getElementById("ses-desc").value.trim(),
-          creadoEn: Date.now()
-        });
-        st.textContent = "Sesión programada."; st.className = "status-msg ok";
-        e.target.reset(); cargarCapacitaciones();
-      } catch (err) { st.textContent = "Error al guardar."; st.className = "status-msg err"; }
-    });
-
     document.getElementById("cms-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const st = document.getElementById("cms-status");
@@ -645,12 +1527,10 @@
             subtitulo: document.getElementById("cms-subtitulo").value.trim(),
             bannerDerecho: document.getElementById("cms-banner").value.trim()
           },
-          identidad: {
-            quienesTexto: document.getElementById("cms-quienes").value.trim()
-          }
+          identidad: { quienesTexto: document.getElementById("cms-quienes").value.trim() }
         }, { merge: true });
         st.textContent = "¡Cambios guardados en somosmusa.com.mx!"; st.className = "status-msg ok";
-      } catch (err) { st.textContent = "Error al guardar cambios."; st.className = "status-msg err"; }
+      } catch (err) { st.textContent = "Error al guardar."; st.className = "status-msg err"; }
     });
 
     document.getElementById("blog-nac-form").addEventListener("submit", async (e) => {
@@ -667,7 +1547,7 @@
           contenido: document.getElementById("bn-contenido").value.trim(),
           creadoEn: Date.now()
         });
-        st.textContent = "Publicación agregada al Blog Nacional."; st.className = "status-msg ok";
+        st.textContent = "Publicado en Blog Nacional."; st.className = "status-msg ok";
         e.target.reset(); cargarMuro();
       } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
     });
