@@ -3,21 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MUSA | Red Nacional de Enfermería y Arteterapia</title>
+  <title>Red Nacional MUSA | Enfermería y Arteterapia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
-      --musa-deep-purple: #4a145c;
-      --musa-lilac: #c59cd9;
-      --musa-lilac-soft: #efe5f5;
-      --musa-blue: #7d93c8;
+      --musa-navy: #1b365d;
+      --musa-blue: #4a76b8;
+      --musa-pastel-blue: #a8c5eb;
       --musa-sky: #ebf3ff;
+      --musa-sky-soft: #f4f8ff;
+      --musa-lilac-accent: #c59cd9;
+      --musa-lilac-soft: #f3eaf8;
       --musa-cream: #fcfbf5;
-      --text-dark: #1f1627;
-      --text-muted: #4b3f54;
+      --text-dark: #162235;
+      --text-muted: #465872;
+      --success: #067647;
+      --danger: #b42318;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,340 +33,287 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
     .display-title {
       font-family: 'Anton', Impact, sans-serif;
       text-transform: uppercase;
       letter-spacing: 0.02em;
-      line-height: 1.05;
+      line-height: 1.06;
     }
 
-    .view-section {
-      display: none;
-      flex: 1;
-    }
-    .view-section.is-active {
-      display: block;
-      animation: fadeView 0.22s ease;
-    }
+    .view-section { display: none; flex: 1; }
+    .view-section.is-active { display: block; animation: fadeView 0.22s ease; }
     @keyframes fadeView {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* HEADER */
     .topbar {
       background: #ffffff;
       padding: 0.75rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid var(--musa-lilac);
+      border-bottom: 2px solid var(--musa-pastel-blue);
       position: sticky;
       top: 0;
-      z-index: 40;
-      transition: transform 0.3s ease-in-out;
-      will-change: transform;
+      z-index: 50;
+      transition: transform 0.28s ease-in-out;
     }
-    .topbar.menu-oculto {
-      transform: translateY(-100%);
-    }
+    .topbar.menu-oculto { transform: translateY(-100%); }
     .brand-nav {
       font-family: 'Anton', sans-serif;
       font-size: 1.45rem;
-      color: var(--musa-deep-purple);
+      color: var(--musa-navy);
       text-decoration: none;
       letter-spacing: 0.04em;
       cursor: pointer;
-    }
-    .nav-compact {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
-    .nav-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      right: 1rem;
-      margin-top: 0.45rem;
-      background: #ffffff;
-      border: 2px solid var(--musa-lilac);
-      border-radius: 16px;
-      padding: 0.75rem;
-      box-shadow: 0 12px 28px rgba(74, 20, 92, 0.14);
-      flex-direction: column;
-      gap: 0.4rem;
-      min-width: 245px;
-      z-index: 50;
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: var(--musa-sky);
+      color: var(--musa-blue);
+      border: 1px solid var(--musa-pastel-blue);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      text-transform: uppercase;
     }
-    .nav-dropdown.is-open {
-      display: flex;
-      animation: fadeView 0.16s ease;
-    }
+    .nav-compact { display: flex; align-items: center; gap: 0.5rem; }
     .nav-btn {
       background: transparent;
       border: none;
       font-family: 'Inter', sans-serif;
       font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--musa-deep-purple);
+      font-size: 0.84rem;
+      color: var(--musa-navy);
       cursor: pointer;
-      padding: 0.45rem 0.85rem;
+      padding: 0.48rem 0.9rem;
       border-radius: 999px;
+      text-decoration: none;
       transition: background 0.15s ease, color 0.15s ease;
     }
-    .nav-dropdown .nav-btn {
-      width: 100%;
-      text-align: left;
-      padding: 0.55rem 0.9rem;
+    .nav-btn:hover, .nav-btn.is-current {
+      background-color: var(--musa-sky);
+      color: var(--musa-navy);
     }
-    .nav-btn:hover,
-    .nav-btn.is-current {
-      background-color: var(--musa-lilac-soft);
-      color: var(--musa-deep-purple);
-    }
-    .nav-cta {
-      background-color: var(--musa-deep-purple);
+    .nav-member-btn {
+      background-color: var(--musa-navy);
       color: #ffffff !important;
+      border: 2px solid var(--musa-navy);
       padding: 0.45rem 1rem;
       border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      text-decoration: none;
+      white-space: nowrap;
     }
-    .nav-dropdown .nav-cta {
-      text-align: center;
-      margin-top: 0.25rem;
+    .nav-member-btn:hover { opacity: 0.92; }
+    .nav-menu-trigger {
+      background-color: var(--musa-sky);
+      color: var(--musa-navy);
+      border: 2px solid var(--musa-pastel-blue);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
-    .nav-cta:hover,
-    .nav-cta.is-current {
-      background-color: #2f0b3b;
-      color: #ffffff !important;
+    .nav-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.4rem);
+      right: 1rem;
+      background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue);
+      border-radius: 16px;
+      padding: 0.65rem;
+      box-shadow: 0 12px 28px rgba(27, 54, 93, 0.14);
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 245px;
+      z-index: 60;
     }
+    .nav-dropdown.is-open { display: flex; animation: fadeView 0.16s ease; }
+    .nav-dropdown .nav-btn { width: 100%; text-align: left; padding: 0.55rem 0.9rem; }
+    .nav-dropdown hr { border: none; border-top: 1px solid var(--musa-sky); margin: 0.25rem 0; }
 
-    .musa-hero {
-      background-color: var(--musa-cream);
-      border-bottom: 4px solid var(--musa-lilac);
+    /* BOTONES */
+    .musa-btn {
+      background-color: var(--musa-navy);
+      color: #ffffff;
+      border: 2px solid var(--musa-navy);
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      font-family: inherit;
+      text-align: center;
     }
+    .musa-btn:hover { opacity: 0.92; }
+    .musa-btn.outline { background-color: transparent; color: var(--musa-navy); }
+    .musa-btn.outline:hover { background-color: var(--musa-sky); opacity: 1; }
+    .musa-btn.light { background-color: #ffffff; color: var(--musa-navy); border-color: #ffffff; }
+
+    /* HERO */
+    .musa-hero { background-color: var(--musa-cream); border-bottom: 4px solid var(--musa-pastel-blue); }
     .musa-hero-grid {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
       align-items: stretch;
     }
-    @media (max-width: 780px) {
-      .musa-hero-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .musa-hero-grid { grid-template-columns: 1fr; } }
     .musa-hero-left {
-      padding: 3.5rem 2rem;
+      padding: 3.25rem 2rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
     }
-    .musa-logo-box img {
-      max-width: 280px;
-      width: 100%;
-      height: auto;
-      margin-bottom: 1.25rem;
-    }
+    .musa-logo-box img { max-width: 240px; width: 100%; height: auto; margin-bottom: 1.1rem; }
     .musa-motto {
       font-family: 'Anton', sans-serif;
-      font-size: 1.35rem;
-      color: var(--musa-lilac);
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      color: var(--musa-blue);
       line-height: 1.2;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
-    .musa-motto span { color: var(--musa-blue); }
+    .musa-motto span { color: var(--musa-navy); }
     .musa-official-sub {
       font-family: 'Anton', sans-serif;
-      font-size: 1.1rem;
-      color: var(--musa-deep-purple);
-      max-width: 440px;
-      line-height: 1.25;
+      font-size: 1.08rem;
+      color: var(--musa-navy);
+      max-width: 460px;
+      line-height: 1.3;
       margin-bottom: 1.5rem;
     }
-    .hero-btns {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
+    .hero-btns { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; }
     .musa-hero-right {
-      background-color: var(--musa-lilac);
+      background-color: var(--musa-pastel-blue);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .musa-hero-photo {
-      width: 100%;
-      height: 100%;
-      min-height: 320px;
-      object-fit: cover;
-      display: block;
-    }
+    .musa-hero-photo { width: 100%; height: 100%; min-height: 300px; object-fit: cover; display: block; }
     .musa-hero-photo-placeholder {
       flex: 1;
-      min-height: 280px;
+      min-height: 260px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2rem;
       text-align: center;
-      color: var(--musa-deep-purple);
+      color: var(--musa-navy);
       font-weight: 700;
     }
-    .musa-hero-banner-bottom {
-      background-color: var(--musa-lilac);
-      padding: 1.5rem 1.25rem;
-      text-align: center;
-    }
+    .musa-hero-banner-bottom { background-color: var(--musa-navy); padding: 1.25rem; text-align: center; }
     .musa-hero-banner-bottom span {
       display: block;
       font-family: 'Anton', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       color: #ffffff;
       letter-spacing: 0.04em;
     }
 
+    /* IDENTIDAD Y EJES */
     .split-identity {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 2.5rem auto;
       padding: 0 1.25rem;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.75rem;
+      gap: 1.5rem;
     }
-    @media (max-width: 780px) {
-      .split-identity { grid-template-columns: 1fr; }
-    }
-    .panel-lilac {
-      background-color: var(--musa-lilac);
-      color: var(--text-dark);
+    @media (max-width: 780px) { .split-identity { grid-template-columns: 1fr; } }
+    .panel-pastel {
+      background-color: var(--musa-sky);
+      border: 2px solid var(--musa-pastel-blue);
       border-radius: 20px;
-      padding: 2.25rem;
+      padding: 2rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .panel-lilac h2 {
-      font-size: 2.2rem;
-      color: var(--musa-deep-purple);
-      margin-bottom: 1rem;
-    }
-    .panel-lilac p { font-size: 1rem; margin-bottom: 1.25rem; }
-    .framed-photo {
-      width: 100%;
-      border-radius: 12px;
-      border: 6px solid var(--musa-deep-purple);
-      object-fit: cover;
-      max-height: 240px;
-    }
-
-    .panel-cream {
+    .panel-pastel h2 { font-size: clamp(1.8rem, 4vw, 2.2rem); color: var(--musa-navy); margin-bottom: 0.85rem; }
+    .panel-white {
       background-color: #ffffff;
       border: 2px solid var(--musa-blue);
       border-radius: 20px;
-      padding: 2.25rem;
+      padding: 2rem;
     }
-    .panel-cream h2 {
-      font-size: 2.1rem;
-      color: var(--musa-blue);
-      margin-bottom: 0.25rem;
+    .panel-white h2 { font-size: clamp(1.75rem, 4vw, 2.1rem); color: var(--musa-blue); margin-bottom: 0.25rem; }
+    .panel-white .kicker { font-family: 'Anton', sans-serif; font-size: 1.1rem; color: var(--musa-navy); margin-bottom: 0.9rem; }
+    .panel-white ul { margin-top: 0.8rem; padding-left: 1.25rem; font-weight: 600; font-size: 0.94rem; }
+    .panel-white li { margin-bottom: 0.4rem; }
+    .framed-photo {
+      width: 100%;
+      border-radius: 12px;
+      border: 5px solid var(--musa-navy);
+      object-fit: cover;
+      max-height: 230px;
+      margin-top: 1rem;
     }
-    .panel-cream .kicker {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.15rem;
-      color: var(--musa-blue);
-      margin-bottom: 1rem;
-    }
-    .panel-cream ul {
-      margin-top: 0.85rem;
-      padding-left: 1.25rem;
-      font-weight: 600;
-    }
-    .panel-cream li { margin-bottom: 0.45rem; }
 
-    .axes-section {
-      max-width: 1040px;
-      margin: 3rem auto;
-      padding: 0 1.25rem;
-    }
-    .axes-header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-    .axes-header h2 {
-      font-size: 2.5rem;
-      color: var(--musa-lilac);
-    }
+    .axes-section { max-width: 1060px; margin: 2.75rem auto; padding: 0 1.25rem; }
+    .axes-header { text-align: center; margin-bottom: 1.85rem; }
+    .axes-header h2 { font-size: clamp(2rem, 4.5vw, 2.5rem); color: var(--musa-navy); }
     .axes-header .sub {
       font-family: 'Anton', sans-serif;
-      font-size: 1.35rem;
-      color: var(--musa-lilac);
+      font-size: 1.25rem;
+      color: var(--musa-blue);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
     }
-    .dots-three span {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-    }
-    .axes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1.5rem;
-    }
+    .dots-three span { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+    .axes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.35rem; }
     .axis-card {
       background: #ffffff;
       border-radius: 20px;
-      padding: 1.75rem;
-      border-top: 6px solid var(--musa-deep-purple);
-      box-shadow: 0 6px 18px rgba(74, 20, 92, 0.06);
+      padding: 1.65rem;
+      border-top: 6px solid var(--musa-navy);
+      box-shadow: 0 6px 18px rgba(27, 54, 93, 0.06);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
     .axis-card.blue { border-top-color: var(--musa-blue); }
-    .axis-card.lilac { border-top-color: var(--musa-lilac); }
-    .axis-card h3 {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.4rem;
-      color: var(--musa-deep-purple);
-      margin-bottom: 0.25rem;
-    }
-    .axis-card.blue h3 { color: var(--musa-blue); }
-    .axis-card.lilac h3 { color: #9c6ade; }
-    .axis-card .axis-sub {
-      font-size: 0.82rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 0.75rem;
-    }
-    .axis-card img {
-      width: 100%;
-      height: 170px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-top: 1rem;
-    }
+    .axis-card.pastel { border-top-color: var(--musa-pastel-blue); }
+    .axis-card h3 { font-family: 'Anton', sans-serif; font-size: 1.35rem; color: var(--musa-navy); margin-bottom: 0.25rem; }
+    .axis-card .axis-sub { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--musa-blue); margin-bottom: 0.65rem; }
+    .axis-card img { width: 100%; height: 165px; object-fit: cover; border-radius: 12px; margin-top: 1rem; }
 
-    .featured-carousel-wrap {
-      max-width: 1040px;
-      margin: 2.5rem auto 3.5rem;
-      padding: 0 1.25rem;
+    /* BANNERS Y TARJETAS GENERALES */
+    .section-banner-header {
+      background: linear-gradient(135deg, var(--musa-sky) 0%, #dceaff 100%);
+      border-bottom: 3px solid var(--musa-pastel-blue);
+      padding: 2.75rem 1.25rem;
+      text-align: center;
     }
+    .section-banner-header h1 { font-size: clamp(2rem, 5vw, 3rem); color: var(--musa-navy); margin-bottom: 0.6rem; }
+    .section-banner-header p { max-width: 760px; margin: 0 auto; color: var(--text-muted); font-size: 0.98rem; }
+
+    .content-wrap { max-width: 1060px; margin: 2.25rem auto 3.5rem; padding: 0 1.25rem; }
     .featured-box {
       background: #ffffff;
-      border: 2px solid var(--musa-lilac);
+      border: 2px solid var(--musa-pastel-blue);
       border-radius: 22px;
-      padding: 2rem;
-      box-shadow: 0 8px 24px rgba(74, 20, 92, 0.06);
+      padding: 1.85rem;
+      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.06);
     }
     .featured-top {
       display: flex;
@@ -372,470 +323,183 @@
       gap: 0.75rem;
       margin-bottom: 1.25rem;
     }
-    .featured-top h2 {
-      font-size: 1.85rem;
-      color: var(--musa-deep-purple);
-    }
-    .carousel-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .carousel-slide {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 1.5rem;
-      align-items: center;
-    }
-    @media (max-width: 760px) {
-      .carousel-slide { grid-template-columns: 1fr; }
-    }
-    .carousel-img {
-      width: 100%;
-      height: 230px;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 2px solid var(--musa-lilac-soft);
-    }
+    .featured-top h2, .featured-top h3 { font-size: 1.7rem; color: var(--musa-navy); }
+    .carousel-controls { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .carousel-slide { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1.5rem; align-items: center; }
+    @media (max-width: 760px) { .carousel-slide { grid-template-columns: 1fr; } }
+    .carousel-img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; border: 2px solid var(--musa-sky); }
     .carousel-placeholder {
-      width: 100%;
-      height: 230px;
-      border-radius: 14px;
-      background: var(--musa-lilac-soft);
-      color: var(--musa-deep-purple);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      padding: 1rem;
-      text-align: center;
+      width: 100%; height: 220px; border-radius: 14px; background: var(--musa-sky);
+      color: var(--musa-navy); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; padding: 1rem; text-align: center;
     }
-    .carousel-dots {
-      display: flex;
-      gap: 0.45rem;
-      margin-top: 1.15rem;
-      justify-content: center;
-    }
-    .carousel-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: none;
-      background: var(--musa-lilac-soft);
-      cursor: pointer;
-    }
-    .carousel-dot.is-active {
-      background: var(--musa-deep-purple);
-      transform: scale(1.2);
-    }
+    .carousel-dots { display: flex; gap: 0.45rem; margin-top: 1.1rem; justify-content: center; }
+    .carousel-dot { width: 10px; height: 10px; border-radius: 50%; border: none; background: var(--musa-pastel-blue); cursor: pointer; opacity: 0.5; }
+    .carousel-dot.is-active { background: var(--musa-navy); opacity: 1; transform: scale(1.2); }
 
-    /* Encabezados y bloques de nuevas vistas */
-    .section-banner-header {
-      background: linear-gradient(135deg, var(--musa-lilac-soft) 0%, var(--musa-sky) 100%);
-      border-bottom: 3px solid var(--musa-lilac);
-      padding: 3rem 1.25rem;
-      text-align: center;
-    }
-    .section-banner-header h1 {
-      font-size: clamp(2.1rem, 4.5vw, 3rem);
-      color: var(--musa-deep-purple);
-      margin-bottom: 0.6rem;
-    }
-    .section-banner-header p {
-      max-width: 760px;
-      margin: 0 auto;
-      color: var(--text-muted);
-      font-size: 1rem;
-    }
-    .cta-banner-projects {
-      background: var(--musa-deep-purple);
-      color: #ffffff;
+    /* MEMBRESÍAS Y PASOS */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2.25rem; }
+    .price-card {
+      background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue);
       border-radius: 20px;
-      padding: 2rem;
-      text-align: center;
-      margin-bottom: 2.25rem;
-      box-shadow: 0 8px 24px rgba(74, 20, 92, 0.14);
-    }
-    .cta-banner-projects h3 {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.65rem;
-      letter-spacing: 0.02em;
-      margin-bottom: 0.6rem;
-    }
-    .cta-banner-projects p {
-      color: var(--musa-lilac-soft);
-      margin-bottom: 1.25rem;
-      font-size: 0.95rem;
-    }
-    .musa-btn-light {
-      background-color: #ffffff;
-      color: var(--musa-deep-purple);
-      border: 2px solid #ffffff;
-      padding: 0.7rem 1.5rem;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .musa-btn-light:hover {
-      background-color: var(--musa-lilac-soft);
-    }
-    .info-callout {
-      background: var(--musa-lilac-soft);
-      border-left: 5px solid var(--musa-deep-purple);
-      border-radius: 12px;
-      padding: 1.15rem 1.35rem;
-      margin-top: 1.25rem;
-      font-size: 0.93rem;
-      color: var(--text-dark);
-    }
-    .info-callout a {
-      color: var(--musa-deep-purple);
-      font-weight: 800;
-    }
-
-    .collab-section {
-      background-color: #ffffff;
-      border-bottom: 3px solid var(--musa-lilac);
-      padding: 3rem 1.25rem;
-    }
-    .collab-container {
-      max-width: 960px;
-      margin: 0 auto;
-      text-align: center;
-    }
-    .collab-container h2 {
-      font-size: 2.3rem;
-      color: var(--musa-deep-purple);
-      margin-bottom: 0.5rem;
-    }
-    .conviction {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.25rem;
-      color: var(--musa-deep-purple);
-      margin-bottom: 2rem;
-    }
-    .collab-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    .pill-header {
-      background-color: var(--musa-deep-purple);
-      color: #ffffff;
-      font-family: 'Anton', sans-serif;
-      font-size: 1.15rem;
-      letter-spacing: 0.04em;
-      padding: 0.65rem 1.25rem;
-      border-radius: 999px;
-      margin-bottom: 0.85rem;
-    }
-    .bridge-banner {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.65rem;
-      color: var(--musa-deep-purple);
-      margin-top: 1.5rem;
-    }
-    .bridge-banner span { color: var(--musa-blue); }
-
-    .gov-section {
-      background-color: var(--musa-sky);
-      padding: 3.5rem 1.25rem;
-    }
-    .gov-container {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-    .gov-kicker {
-      font-weight: 600;
-      font-size: 1rem;
-      color: var(--text-dark);
-    }
-    .gov-title {
-      font-size: clamp(2rem, 4.5vw, 3rem);
-      font-weight: 800;
-      color: #111111;
-      margin-bottom: 0.75rem;
-      line-height: 1.1;
-    }
-    .gov-title span { color: var(--musa-lilac); }
-    .gov-intro {
-      max-width: 760px;
-      color: var(--text-muted);
-      margin-bottom: 3rem;
-      font-size: 0.98rem;
-    }
-    .gov-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2.25rem;
-    }
-    .gov-card {
-      background-color: var(--musa-blue);
-      color: var(--musa-deep-purple);
-      border-radius: 24px;
-      padding: 2.6rem 1.25rem 1.6rem;
-      text-align: center;
-      position: relative;
-      margin-top: 1.75rem;
-    }
-    .gov-num {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background-color: var(--musa-blue);
-      color: var(--musa-deep-purple);
-      font-weight: 800;
-      font-size: 1.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: absolute;
-      top: -34px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    .gov-card h3 {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin-bottom: 0.4rem;
-    }
-    .gov-card p {
-      font-size: 0.9rem;
-      color: #241430;
-    }
-    .gov-requirements {
-      border: 2.5px dashed var(--musa-deep-purple);
-      border-radius: 8px;
       padding: 1.5rem;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.45);
-      margin-bottom: 2.5rem;
-    }
-    .gov-requirements strong {
-      display: block;
-      color: #9c6ade;
-      font-size: 1.05rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .chapters-carousel-box {
-      background: #ffffff;
-      border: 2px solid var(--musa-deep-purple);
-      border-radius: 22px;
-      padding: 2rem;
-      margin-bottom: 2.5rem;
-      box-shadow: 0 8px 24px rgba(74, 20, 92, 0.06);
-    }
-    .chapter-sub-badge {
-      display: inline-block;
-      background: var(--musa-sky);
-      color: var(--musa-deep-purple);
-      border: 1px solid var(--musa-blue);
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      margin-bottom: 0.6rem;
-    }
-
-    .hybrid-section {
-      max-width: 1040px;
-      margin: 2.5rem auto 3.5rem;
-      padding: 0 1.25rem;
-    }
-    .hybrid-header {
-      text-align: center;
-      max-width: 740px;
-      margin: 0 auto 2.25rem;
-    }
-    .hybrid-header h2 {
-      font-size: 2.3rem;
-      color: var(--musa-deep-purple);
-      margin-bottom: 0.5rem;
-    }
-    .hybrid-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 2.5rem;
-    }
-    @media (max-width: 780px) {
-      .hybrid-grid { grid-template-columns: 1fr; }
-    }
-    .hybrid-card {
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 2rem;
-      border: 2px solid var(--musa-lilac);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .hybrid-card.private { border-color: var(--musa-deep-purple); }
-    .hybrid-card h3 {
-      font-family: 'Anton', sans-serif;
-      font-size: 1.5rem;
-      color: var(--musa-deep-purple);
-      margin: 0.65rem 0;
-    }
-    .hybrid-card ul {
-      margin: 1rem 0 1.5rem 1.25rem;
-      font-size: 0.93rem;
-      color: var(--text-muted);
-    }
-    .hybrid-card li { margin-bottom: 0.45rem; }
+    .price-card.featured { border-color: var(--musa-navy); background: var(--musa-sky-soft); }
+    .price-amount { font-family: 'Anton', sans-serif; font-size: 2rem; color: var(--musa-navy); margin: 0.4rem 0; }
+    .price-amount small { font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .price-card ul { margin: 0.85rem 0 1.25rem 1.15rem; font-size: 0.88rem; color: var(--text-muted); }
+    .price-card li { margin-bottom: 0.35rem; }
 
-    .form-box {
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .step-card {
       background: #ffffff;
-      border: 2px solid var(--musa-lilac);
-      border-radius: 20px;
-      padding: 2.25rem;
-      max-width: 820px;
-      margin: 0 auto;
+      border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 16px;
+      padding: 1.25rem;
     }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
+    .step-num {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--musa-navy); color: #ffffff;
+      font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 0.6rem;
     }
-    @media (max-width: 640px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-    .form-group { margin-bottom: 1rem; }
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--musa-deep-purple);
-      margin-bottom: 0.35rem;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 0.75rem 0.95rem;
-      border: 1.5px solid var(--musa-lilac);
-      border-radius: 10px;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.94rem;
-      background: var(--musa-cream);
-    }
+    .step-card h4 { font-size: 0.96rem; color: var(--musa-navy); margin-bottom: 0.35rem; }
+    .step-card p { font-size: 0.85rem; color: var(--text-muted); }
 
-    .musa-blog-wrap {
-      max-width: 920px;
-      margin: 2.5rem auto 3.5rem;
-      padding: 0 1.25rem 3rem;
-    }
-    .musa-blog-wrap h2 {
-      font-size: 2.2rem;
-      color: var(--musa-deep-purple);
-      margin-bottom: 1rem;
+    .gov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+    .gov-card {
+      background: var(--musa-sky);
+      border: 2px solid var(--musa-pastel-blue);
+      border-radius: 20px;
+      padding: 1.5rem 1.2rem;
       text-align: center;
     }
-    .tag-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-    .tag-filter-btn {
+    .gov-num { font-family: 'Anton', sans-serif; font-size: 2.1rem; color: var(--musa-navy); }
+    .gov-card h3 { font-size: 1rem; color: var(--musa-navy); margin: 0.25rem 0 0.4rem; }
+    .gov-card p { font-size: 0.86rem; color: var(--text-muted); }
+
+    /* FORMULARIOS */
+    .form-box {
       background: #ffffff;
-      color: var(--musa-deep-purple);
-      border: 1.5px solid var(--musa-lilac);
-      padding: 0.4rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-transform: uppercase;
+      border: 2px solid var(--musa-pastel-blue);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 840px;
+      margin: 0 auto;
     }
-    .tag-filter-btn.is-active {
-      background: var(--musa-deep-purple);
-      color: #ffffff;
-      border-color: var(--musa-deep-purple);
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; gap: 0; } .form-box { padding: 1.35rem; } }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--musa-navy); margin-bottom: 0.35rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      background: var(--musa-cream);
     }
+    .privacy-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: var(--musa-sky-soft);
+      border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.84rem;
+      color: var(--text-dark);
+    }
+    .privacy-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--musa-navy); flex-shrink: 0; }
+    .privacy-check a { color: var(--musa-blue); font-weight: 700; }
+    .form-feedback { margin-top: 0.85rem; font-weight: 700; font-size: 0.9rem; }
+    .form-feedback.ok { color: var(--success); }
+    .form-feedback.err { color: var(--danger); }
+
+    /* BLOG Y PROYECTOS */
     .musa-post-card {
       background: #ffffff;
       border-radius: 18px;
-      padding: 1.75rem;
-      margin-bottom: 1.25rem;
-      border: 2px solid var(--musa-lilac);
+      padding: 1.65rem;
+      margin-bottom: 1.2rem;
+      border: 2px solid var(--musa-pastel-blue);
     }
-    .musa-post-cover {
-      width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-bottom: 1rem;
-    }
+    .musa-post-cover { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; display: block; }
     .musa-tag {
       display: inline-block;
-      background: var(--musa-lilac-soft);
-      color: var(--musa-deep-purple);
-      font-size: 0.75rem;
+      background: var(--musa-sky);
+      color: var(--musa-navy);
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 0.25rem 0.7rem;
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
       margin-right: 0.35rem;
       margin-bottom: 0.25rem;
       text-transform: uppercase;
     }
-    .musa-btn {
-      background-color: var(--musa-deep-purple);
-      color: #ffffff;
-      border: 2px solid var(--musa-deep-purple);
-      padding: 0.65rem 1.4rem;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
+    .musa-tag.chapter { background: var(--musa-lilac-soft); color: #4a145c; }
+    .tag-filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; margin-bottom: 1.5rem; }
+    .tag-filter-btn {
+      background: #ffffff; color: var(--musa-navy); border: 1.5px solid var(--musa-pastel-blue);
+      padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-transform: uppercase;
     }
-    .musa-btn.outline {
-      background-color: transparent;
-      color: var(--musa-deep-purple);
-    }
-    .musa-btn:hover { opacity: 0.92; }
+    .tag-filter-btn.is-active { background: var(--musa-navy); color: #ffffff; border-color: var(--musa-navy); }
 
-    #msp-body h1, #msp-body h2, #msp-body h3 { color: var(--musa-deep-purple); margin: 1.1rem 0 0.5rem; }
-    #msp-body p { margin-bottom: 0.9rem; }
-    #msp-body ul, #msp-body ol { margin: 0.5rem 0 1rem 1.4rem; }
+    .cta-banner {
+      background: var(--musa-navy);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 1.85rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .cta-banner h3 { font-family: 'Anton', sans-serif; font-size: 1.55rem; margin-bottom: 0.5rem; }
+    .cta-banner p { color: var(--musa-sky); margin-bottom: 1.15rem; font-size: 0.94rem; }
 
     footer {
-      background-color: var(--musa-deep-purple);
+      background-color: var(--musa-navy);
       color: #ffffff;
       text-align: center;
       padding: 2rem 1rem;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      margin-top: auto;
     }
-    footer a { color: var(--musa-lilac); font-weight: 700; text-decoration: none; }
+    footer a { color: var(--musa-pastel-blue); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0.65rem 0.9rem; }
+      .brand-nav { font-size: 1.25rem; }
+      .brand-badge { display: none; }
+      .nav-member-btn, .nav-menu-trigger { padding: 0.4rem 0.78rem; font-size: 0.78rem; }
+      .musa-hero-left { padding: 2.25rem 1.25rem; }
+      .panel-pastel, .panel-white, .featured-box, .musa-post-card { padding: 1.35rem; }
+    }
   </style>
 </head>
 <body>
 
- <header class="topbar">
-    <a class="brand-nav" data-view="inicio" onclick="mostrarVista('inicio')">MUSA</a>
+  <header class="topbar">
+    <a class="brand-nav" onclick="mostrarVista('inicio')">
+      MUSA <span class="brand-badge">Red Nacional</span>
+    </a>
     <div class="nav-compact">
-      <button type="button" class="nav-btn" data-view="blog" onclick="mostrarVista('blog')">Blog</button>
-      <a href="https://correo.somosmusa.com.mx" target="_blank" rel="noopener" class="nav-btn" style="text-decoration:none;">Correo MUSA</a>
-      <button type="button" class="nav-btn nav-cta" id="menu-toggle-btn" onclick="toggleMenu(event)" aria-expanded="false" aria-controls="menu-desplegable">Menú ▾</button>
+      <a href="portal.html" class="nav-member-btn">SOY MIEMBRO</a>
+      <button type="button" class="nav-menu-trigger" id="menu-toggle-btn" onclick="toggleMenu(event)" aria-expanded="false">Menú ▾</button>
     </div>
     <nav class="nav-dropdown" id="menu-desplegable">
       <button type="button" class="nav-btn is-current" data-view="inicio" onclick="mostrarVista('inicio')">Inicio</button>
       <button type="button" class="nav-btn" data-view="red-enfermeria" onclick="mostrarVista('red-enfermeria')">Red de Enfermería</button>
-      <button type="button" class="nav-btn" data-view="ser-parte" onclick="mostrarVista('ser-parte')">Ser Parte de MUSA</button>
-      <button type="button" class="nav-btn" data-view="proyectos" onclick="mostrarVista('proyectos')">Nuestros Proyectos</button>
-      <button type="button" class="nav-btn" data-view="colaboraciones" onclick="mostrarVista('colaboraciones')">Colaboraciones</button>
-      <button type="button" class="nav-btn" data-view="capitulos" onclick="mostrarVista('capitulos')">Crea un Capítulo Estudiantil</button>
-      <button type="button" class="nav-btn nav-cta" data-view="colaboraciones" onclick="mostrarVista('colaboraciones')">Solicitar Intervención</button>
+      <button type="button" class="nav-btn" data-view="unete" onclick="mostrarVista('unete')">Únete a MUSA</button>
+      <button type="button" class="nav-btn" data-view="capitulos" onclick="mostrarVista('capitulos')">Capítulos y Clubes</button>
+      <button type="button" class="nav-btn" data-view="proyectos" onclick="mostrarVista('proyectos')">Proyectos y Colaboraciones</button>
+      <button type="button" class="nav-btn" data-view="blog" onclick="mostrarVista('blog')">Blog MUSA</button>
+      <hr>
+      <a href="https://correo.somosmusa.com.mx" target="_blank" rel="noopener" class="nav-btn">Correo MUSA ↗</a>
+      <a href="aviso-privacidad.html" class="nav-btn">Aviso de Privacidad</a>
     </nav>
   </header>
 
@@ -848,13 +512,13 @@
           <p class="musa-motto" id="hero-lema">EL ARTE NUESTRO LENGUAJE,<br><span>LA SALUD NUESTRO MENSAJE.</span></p>
           <p class="musa-official-sub" id="hero-subtitulo">“RED NACIONAL DE ENFERMERÍA PARA LA PROMOCIÓN Y EDUCACIÓN EN SALUD A TRAVÉS DE LA ARTETERAPIA”</p>
           <div class="hero-btns">
-            <button type="button" class="musa-btn" onclick="mostrarVista('colaboraciones')">Colaboraciones</button>
-            <button type="button" class="musa-btn outline" onclick="mostrarVista('capitulos')">Crea un Capítulo Estudiantil</button>
+            <button type="button" class="musa-btn" onclick="mostrarVista('unete')">Únete a Red MUSA</button>
+            <button type="button" class="musa-btn outline" onclick="mostrarVista('capitulos')">Abre un Capítulo o Club</button>
           </div>
         </div>
         <div class="musa-hero-right">
           <div id="musa-cover-container" style="flex:1; display:flex;">
-            <div class="musa-hero-photo-placeholder">Espacio para fotografía principal de MUSA (editable en Pages CMS)</div>
+            <div class="musa-hero-photo-placeholder">Red Nacional MUSA · Enfermería y Arteterapia</div>
           </div>
           <div class="musa-hero-banner-bottom">
             <span id="hero-banner">CONOCE A MUSA · ARTE Y SALUD EN COMUNIDAD</span>
@@ -863,50 +527,48 @@
       </div>
     </section>
 
-    <section class="split-identity" id="identidad">
-      <div class="panel-lilac">
+    <section class="split-identity">
+      <div class="panel-pastel">
         <div>
           <h2 class="display-title" id="quienes-titulo">¿QUIÉNES SOMOS?</h2>
           <div id="quienes-texto"></div>
         </div>
         <div id="musa-quienes-img"></div>
       </div>
-
-      <div class="panel-cream">
+      <div class="panel-white">
         <h2 class="display-title" id="enfermeria-titulo">LIDERAZGO DESDE EL CUIDADO</h2>
         <div class="kicker" id="enfermeria-subtitulo">EL NÚCLEO DE ENFERMERÍA</div>
         <div id="enfermeria-texto-1"></div>
-        <div id="musa-enfermeria-img" style="margin: 1rem 0;"></div>
-        <div id="enfermeria-texto-2"></div>
+        <div id="musa-enfermeria-img"></div>
+        <div id="enfermeria-texto-2" style="margin-top:0.85rem;"></div>
         <ul id="enfermeria-lista"></ul>
       </div>
     </section>
 
-    <section class="axes-section" id="ejes">
+    <section class="axes-section">
       <div class="axes-header">
         <h2 class="display-title">¿QUÉ HACEMOS?</h2>
         <div class="sub">
           NUESTROS 3 EJES
           <div class="dots-three">
-            <span style="background:var(--musa-deep-purple);"></span>
+            <span style="background:var(--musa-navy);"></span>
             <span style="background:var(--musa-blue);"></span>
-            <span style="background:var(--musa-lilac);"></span>
+            <span style="background:var(--musa-pastel-blue);"></span>
           </div>
         </div>
         <p id="ejes-intro" style="max-width:620px; margin:0.5rem auto 0; color:var(--text-muted);"></p>
       </div>
-
       <div class="axes-grid" id="ejes-container"></div>
     </section>
 
-    <section class="featured-carousel-wrap" aria-label="Posts destacados del blog">
+    <section class="content-wrap">
       <div class="featured-box">
         <div class="featured-top">
           <h2 class="display-title">DESTACADOS DEL BLOG</h2>
           <div class="carousel-controls">
-            <button type="button" class="musa-btn outline" onclick="moverCarrusel(-1)">← Anterior</button>
-            <button type="button" class="musa-btn outline" onclick="moverCarrusel(1)">Siguiente →</button>
-            <button type="button" class="musa-btn" onclick="mostrarVista('blog')">Ir al Blog</button>
+            <button type="button" class="musa-btn outline" onclick="moverCarrusel(-1)">←</button>
+            <button type="button" class="musa-btn outline" onclick="moverCarrusel(1)">→</button>
+            <button type="button" class="musa-btn" onclick="mostrarVista('blog')">Ver todo</button>
           </div>
         </div>
         <div id="featured-slide-content"></div>
@@ -921,272 +583,272 @@
       <h1 class="display-title" id="red-titulo">RED DE ENFERMERÍA</h1>
       <p id="red-intro"></p>
     </div>
-
     <div class="axes-section">
       <div class="axes-header">
-        <h2 class="display-title" style="color:var(--musa-deep-purple);">¿QUÉ HACEMOS?</h2>
-        <p id="red-pilares-intro" style="max-width:680px; margin:0.5rem auto 0; color:var(--text-muted);"></p>
+        <h2 class="display-title">MODELO DE ACCIÓN</h2>
+        <p id="red-pilares-intro" style="max-width:680px; margin:0.4rem auto 0; color:var(--text-muted);"></p>
       </div>
       <div class="axes-grid" id="red-pilares-container"></div>
     </div>
-
     <div class="axes-section">
       <div class="axes-header">
-        <h2 class="display-title">ACTUALIZACIÓN CONTINUA EN SALUD</h2>
-        <p id="red-cap-intro" style="max-width:680px; margin:0.5rem auto 0; color:var(--text-muted);"></p>
+        <h2 class="display-title">CAPACITACIONES Y CONGRESOS EN LÍNEA</h2>
+        <p id="red-cap-intro" style="max-width:680px; margin:0.4rem auto 0; color:var(--text-muted);"></p>
       </div>
       <div class="axes-grid" id="red-capacitaciones-container"></div>
     </div>
-
-    <div class="musa-blog-wrap">
-      <h2 class="display-title">ACTIVIDADES DESTACADAS</h2>
-      <p style="text-align:center; color:var(--text-muted); margin-bottom:1.5rem;">Publicaciones del blog etiquetadas bajo <strong>ENFERMERÍA</strong>.</p>
+    <div class="content-wrap" style="max-width:920px;">
+      <h2 class="display-title" style="text-align:center; color:var(--musa-navy); margin-bottom:1.25rem;">PUBLICACIONES DE ENFERMERÍA</h2>
       <div id="red-blog-list"></div>
     </div>
   </section>
 
-  <!-- VISTA 3: SER PARTE DE MUSA -->
-  <section id="vista-ser-parte" class="view-section">
+  <!-- VISTA 3: ÚNETE A MUSA -->
+  <section id="vista-unete" class="view-section">
     <div class="section-banner-header">
-      <h1 class="display-title" id="serparte-titulo">SÉ PARTE DE NUESTRA RED DE ENFERMERÍA</h1>
-      <p id="serparte-intro"></p>
+      <h1 class="display-title">ÚNETE A RED MUSA</h1>
+      <p>Puedes participar sin costo en tu sede local o activar tu Membresía Nacional para acceder a capacitaciones, congresos en línea, constancias y el Portal Red MUSA.</p>
     </div>
 
-    <div class="hybrid-section">
-      <div class="panel-cream" style="margin-bottom:2rem;">
-        <h2 class="display-title" style="font-size:1.85rem; margin-bottom:0.5rem;" id="serparte-beneficios-titulo">¿QUÉ HACEMOS COMO RED?</h2>
-        <div id="serparte-descripcion" style="color:var(--text-muted); margin-bottom:1rem;"></div>
-        <ul id="serparte-requisitos-lista"></ul>
+    <div class="content-wrap">
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <span class="musa-tag">Local</span>
+            <h3 class="display-title" style="color:var(--musa-navy); font-size:1.3rem;">Integrante Local</h3>
+            <div class="price-amount">$0 <small>/ año</small></div>
+            <ul>
+              <li>Participación en actividades de tu Capítulo o Club local.</li>
+              <li>Sin acceso al Portal Nacional ni congresos de la Red.</li>
+            </ul>
+          </div>
+          <button type="button" class="musa-btn outline" onclick="mostrarVista('capitulos')">Ver sedes locales</button>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <span class="musa-tag">Nacional</span>
+            <h3 class="display-title" style="color:var(--musa-navy); font-size:1.3rem;">Miembro Nacional</h3>
+            <div class="price-amount">$150 <small>MXN / año</small></div>
+            <ul>
+              <li>Credencial digital nacional oficial.</li>
+              <li>Acceso a capacitaciones y congresos en línea en Portal MUSA.</li>
+              <li>Constancias con valor curricular.</li>
+            </ul>
+          </div>
+          <button type="button" class="musa-btn" onclick="seleccionarMembresia('Miembro Nacional ($150 MXN)')">Solicitar ingreso</button>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <span class="musa-tag">Estudiantes</span>
+            <h3 class="display-title" style="color:var(--musa-navy); font-size:1.3rem;">MUSA ALUMNI</h3>
+            <div class="price-amount">$250 <small>MXN / año</small></div>
+            <ul>
+              <li>Para estudiantes de Enfermería sin capítulo en su campus.</li>
+              <li>Todos los beneficios nacionales + acompañamiento para fundar capítulo.</li>
+            </ul>
+          </div>
+          <button type="button" class="musa-btn" onclick="seleccionarMembresia('MUSA ALUMNI ($250 MXN)')">Solicitar ingreso</button>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <span class="musa-tag">Liderazgo</span>
+            <h3 class="display-title" style="color:var(--musa-navy); font-size:1.3rem;">Líder / Sublíder</h3>
+            <div class="price-amount">$300 <small>MXN / año</small></div>
+            <ul>
+              <li>Acceso al Portal Nacional de Líderes.</li>
+              <li>Gestión de solicitudes institucionales en tu ciudad.</li>
+              <li>Mentoría nacional y constancia de liderazgo.</li>
+            </ul>
+          </div>
+          <button type="button" class="musa-btn" onclick="seleccionarMembresia('Líder / Sublíder Nacional ($300 MXN)')">Solicitar ingreso</button>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <span class="musa-tag">Profesionales</span>
+            <h3 class="display-title" style="color:var(--musa-navy); font-size:1.3rem;">Lic. en Enfermería / Club</h3>
+            <div class="price-amount">$500 <small>MXN / año</small></div>
+            <ul>
+              <li>Membresía profesional completa en Red Nacional.</li>
+              <li>Derecho a abrir y liderar tu propio Club MUSA independiente.</li>
+              <li>Congresos, red nacional y vinculación institucional.</li>
+            </ul>
+          </div>
+          <button type="button" class="musa-btn" onclick="seleccionarMembresia('Profesional / Líder de Club ($500 MXN)')">Solicitar ingreso</button>
+        </div>
       </div>
 
-      <div class="hybrid-grid" id="serparte-opciones-container"></div>
-
-      <div class="form-box" id="formulario-ser-parte">
-        <h3 class="display-title" style="font-size:1.75rem; color:var(--musa-deep-purple); margin-bottom:0.4rem;">SOLICITA INFORMACIÓN PARA UNIRTE</h3>
-        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1.5rem;">Déjanos tus datos y nos pondremos en contacto contigo desde <strong>contacto@somosmusa.com.mx</strong>.</p>
-
-        <form id="joinForm" action="https://formsubmit.co/contacto@somosmusa.com.mx" method="POST">
-          <input type="hidden" name="_subject" value="Nueva solicitud para ser parte de MUSA - Red de Enfermería" />
+      <div class="form-box" id="formulario-unete">
+        <h3 class="display-title" style="font-size:1.7rem; color:var(--musa-navy); margin-bottom:0.4rem;">SOLICITUD DE MEMBRESÍA NACIONAL</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.35rem;">Tu solicitud llega directo a la Dirección Nacional de Red MUSA.</p>
+        <form id="joinForm">
           <div class="form-row">
-            <div class="form-group">
-              <label for="join-nombre">Nombre completo</label>
-              <input type="text" id="join-nombre" name="nombre" required placeholder="Ej. Mariana Torres" />
-            </div>
-            <div class="form-group">
-              <label for="join-correo">Correo electrónico</label>
-              <input type="email" id="join-correo" name="correo" required placeholder="nombre@correo.com" />
-            </div>
+            <div class="form-group"><label for="join-nombre">Nombre completo</label><input type="text" id="join-nombre" required placeholder="Ej. Mariana Torres" /></div>
+            <div class="form-group"><label for="join-correo">Correo electrónico</label><input type="email" id="join-correo" required placeholder="nombre@correo.com" /></div>
           </div>
-
+          <div class="form-row">
+            <div class="form-group"><label for="join-whatsapp">WhatsApp</label><input type="tel" id="join-whatsapp" required placeholder="Ej. 477 000 0000" /></div>
+            <div class="form-group"><label for="join-ciudad">Ciudad y estado</label><input type="text" id="join-ciudad" required placeholder="Ej. León, Guanajuato" /></div>
+          </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="join-whatsapp">Teléfono para WhatsApp</label>
-              <input type="tel" id="join-whatsapp" name="whatsapp" required placeholder="Ej. 477 000 0000" />
-            </div>
-            <div class="form-group">
-              <label for="join-perfil">¿Cuál es tu perfil?</label>
-              <select id="join-perfil" name="perfil" required>
+              <label for="join-modalidad">Modalidad deseada</label>
+              <select id="join-modalidad" required>
                 <option value="" disabled selected>Selecciona una opción...</option>
-                <option value="Graduado / Lic. en Enfermería">Graduado / Licenciado(a) en Enfermería</option>
-                <option value="Estudiante de Enfermería (MUSA ALUMNI)">Estudiante de Enfermería (Interés en MUSA ALUMNI)</option>
-                <option value="Estudiante de Enfermería (Capítulo Estudiantil)">Estudiante de Enfermería (Interés en crear Capítulo Estudiantil)</option>
+                <option value="Miembro Nacional ($150 MXN)">Miembro Nacional de Capítulo/Club ($150 MXN/año)</option>
+                <option value="MUSA ALUMNI ($250 MXN)">MUSA ALUMNI - Estudiante Directo ($250 MXN/año)</option>
+                <option value="Líder / Sublíder Nacional ($300 MXN)">Líder / Sublíder Nacional ($300 MXN/año)</option>
+                <option value="Profesional / Líder de Club ($500 MXN)">Profesional / Líder de Club MUSA ($500 MXN/año)</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="join-institucion">Universidad o institución (si aplica)</label><input type="text" id="join-institucion" placeholder="Ej. Universidad La Salle Bajío / Independiente" /></div>
+          </div>
+          <label class="privacy-check">
+            <input type="checkbox" required />
+            <span>He leído y acepto el <a href="aviso-privacidad.html" target="_blank">Aviso de Privacidad</a>, incluyendo la autorización de uso de imagen exclusivamente para páginas y redes sociales oficiales de MUSA.</span>
+          </label>
+          <button type="submit" class="musa-btn" id="join-submit-btn">Enviar solicitud</button>
+          <p id="joinFeedback" class="form-feedback"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 4: CAPÍTULOS Y CLUBES -->
+  <section id="vista-capitulos" class="view-section">
+    <div class="section-banner-header">
+      <h1 class="display-title">CAPÍTULOS ESTUDIANTILES Y CLUBES MUSA</h1>
+      <p>Lleva el modelo de Enfermería y Arteterapia a tu universidad (Capítulo Estudiantil) o a tu comunidad de forma independiente (Club MUSA liderado por Lic. en Enfermería).</p>
+    </div>
+
+    <div class="content-wrap">
+      <h2 class="display-title" style="color:var(--musa-navy); font-size:1.75rem; margin-bottom:1rem;">PASOS PARA ABRIR TU SEDE</h2>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">1</div><h4>Comité Fundador</h4><p><strong>Capítulo:</strong> 10 integrantes (Líderes/Sublíderes de Enfermería). <strong>Club:</strong> Lic. en Enfermería + 4 integrantes.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h4>Aval o Comprobante</h4><p><strong>Capítulo:</strong> Permiso escrito de tu universidad y uso de logo. <strong>Club:</strong> Título o cédula de Enfermería.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h4>Postulación</h4><p>Llena el formulario oficial aceptando el Reglamento y el Aviso de Privacidad actualizado.</p></div>
+        <div class="step-card"><div class="step-num">4</div><h4>Validación y Alta</h4><p>Entrevista en línea con Dirección Nacional, creación automática de tu portal y entrega de credenciales.</p></div>
+      </div>
+
+      <h2 class="display-title" style="color:var(--musa-navy); font-size:1.75rem; margin-bottom:1rem;">ESTRUCTURA BASE DE CAPÍTULO ESTUDIANTIL</h2>
+      <div class="gov-grid" id="gov-cards-container"></div>
+
+      <div class="featured-box" style="margin-bottom:2.25rem;">
+        <div class="featured-top">
+          <h3 class="display-title">SEDES ACTIVAS EN LA RED</h3>
+          <div class="carousel-controls">
+            <button type="button" class="musa-btn outline" onclick="moverCarruselCapitulos(-1)">←</button>
+            <button type="button" class="musa-btn outline" onclick="moverCarruselCapitulos(1)">→</button>
+          </div>
+        </div>
+        <div id="chapters-slide-content"></div>
+        <div class="carousel-dots" id="chapters-dots"></div>
+      </div>
+
+      <div class="form-box" id="formulario-capitulo">
+        <h3 class="display-title" style="font-size:1.7rem; color:var(--musa-navy); margin-bottom:0.4rem;">POSTULAR UN CAPÍTULO ESTUDIANTIL O CLUB MUSA</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.35rem;">Completa los datos para iniciar la validación ante la Dirección Nacional.</p>
+        <form id="capForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cap-tipo">Tipo de sede</label>
+              <select id="cap-tipo" required>
+                <option value="Capítulo Estudiantil">Capítulo Estudiantil (Universitario)</option>
+                <option value="Club MUSA">Club MUSA (Independiente - Lic. en Enfermería)</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="cap-nombre">Nombre del líder proponente</label><input type="text" id="cap-nombre" required placeholder="Ej. Sofía Hernández" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="cap-institucion">Universidad o nombre propuesto del Club</label><input type="text" id="cap-institucion" required placeholder="Ej. Universidad / Club MUSA Bajío" /></div>
+            <div class="form-group"><label for="cap-ciudad">Ciudad y estado</label><input type="text" id="cap-ciudad" required placeholder="Ej. León, Guanajuato" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="cap-correo">Correo electrónico</label><input type="email" id="cap-correo" required placeholder="nombre@correo.com" /></div>
+            <div class="form-group"><label for="cap-telefono">Teléfono / WhatsApp</label><input type="tel" id="cap-telefono" required placeholder="Ej. 477 000 0000" /></div>
+          </div>
+          <div class="form-group"><label for="cap-mensaje">Perfil del equipo base y estatus del permiso universitario / cédula</label><textarea id="cap-mensaje" rows="4" required placeholder="Cuéntanos sobre los líderes de Enfermería, número de integrantes y si ya cuentan con aval universitario o cédula profesional..."></textarea></div>
+          <label class="privacy-check">
+            <input type="checkbox" required />
+            <span>Acepto el <a href="aviso-privacidad.html" target="_blank">Aviso de Privacidad</a>, el uso de imagen para páginas y redes de MUSA, y (en caso de Capítulo Estudiantil) gestionar la autorización de uso de nombre y logotipo de la universidad.</span>
+          </label>
+          <button type="submit" class="musa-btn" id="cap-submit-btn">Enviar postulación</button>
+          <p id="capFeedback" class="form-feedback"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 5: PROYECTOS Y COLABORACIONES -->
+  <section id="vista-proyectos" class="view-section">
+    <div class="section-banner-header">
+      <h1 class="display-title">PROYECTOS Y COLABORACIONES</h1>
+      <p>Llevamos intervenciones de arteterapia y promoción de la salud a escuelas, casas hogar, empresas e instituciones a través de nuestra red de Capítulos y Clubes.</p>
+    </div>
+
+    <div class="content-wrap">
+      <div class="cta-banner">
+        <h3>¿QUIERES LLEVAR UN PROYECTO DE MUSA A TU INSTITUCIÓN?</h3>
+        <p>Indícanos tu ciudad en el formulario y canalizaremos tu solicitud automáticamente al Capítulo o Club MUSA más cercano según disponibilidad.</p>
+        <button type="button" class="musa-btn light" onclick="document.getElementById('formulario-colaboraciones').scrollIntoView({behavior:'smooth'})">Ir al formulario de solicitud</button>
+      </div>
+
+      <div id="proyectos-list" style="max-width:920px; margin:0 auto 2.5rem;"></div>
+
+      <div class="form-box" id="formulario-colaboraciones">
+        <h3 class="display-title" style="font-size:1.7rem; color:var(--musa-navy); margin-bottom:0.4rem;">SOLICITAR INTERVENCIÓN O BRIGADA</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.35rem;">Tu solicitud se enviará a los líderes de los Capítulos y Clubes disponibles en tu ciudad.</p>
+        <form id="colabForm">
+          <div class="form-row">
+            <div class="form-group"><label for="colab-nombre">Nombre completo</label><input type="text" id="colab-nombre" required placeholder="Ej. Ana López" /></div>
+            <div class="form-group"><label for="colab-institucion">Institución, escuela u organización</label><input type="text" id="colab-institucion" required placeholder="Ej. Colegio / Casa Hogar / Empresa" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="colab-correo">Correo electrónico</label><input type="email" id="colab-correo" required placeholder="nombre@correo.com" /></div>
+            <div class="form-group"><label for="colab-telefono">Teléfono / WhatsApp</label><input type="tel" id="colab-telefono" required placeholder="Ej. 477 000 0000" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="colab-ciudad">¿De dónde eres? (Ciudad y Estado)</label><input type="text" id="colab-ciudad" required placeholder="Ej. León, Guanajuato" /></div>
+            <div class="form-group">
+              <label for="colab-modalidad">Tipo de colaboración</label>
+              <select id="colab-modalidad" required>
+                <option value="" disabled selected>Selecciona una opción...</option>
+                <option value="Servicio institucional / Cotización">Servicio institucional / Cotización formal</option>
+                <option value="Brigada comunitaria">Brigada comunitaria / Causa social</option>
+                <option value="Alianza o patrocinio">Alianza estratégica o patrocinio</option>
               </select>
             </div>
           </div>
-
-          <button type="submit" class="musa-btn">Solicitar información</button>
-          <p id="joinFeedback" style="margin-top:0.85rem; font-weight:700; font-size:0.9rem; color:var(--musa-deep-purple);"></p>
-        </form>
-
-        <div class="info-callout" id="serparte-correo-info">
-          ¿Necesitas más información específica sobre la Red de Enfermería? Escríbenos directamente a <a href="mailto:enfermeria@somosmusa.com.mx">enfermeria@somosmusa.com.mx</a>.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VISTA 4: NUESTROS PROYECTOS -->
-  <section id="vista-proyectos" class="view-section">
-    <div class="section-banner-header">
-      <h1 class="display-title" id="proyectos-titulo">NUESTROS PROYECTOS</h1>
-      <p id="proyectos-intro"></p>
-    </div>
-
-    <div class="musa-blog-wrap">
-      <div class="cta-banner-projects">
-        <h3 id="proyectos-cta-titulo">¿TIENES UNA ORGANIZACIÓN Y TE INTERESA LLEVAR ALGUNO DE NUESTROS PROYECTOS?</h3>
-        <p id="proyectos-cta-texto">Adaptamos nuestras intervenciones de arteterapia y promoción de la salud a escuelas, casas hogar, empresas e instituciones.</p>
-        <button type="button" class="musa-btn-light" onclick="mostrarVista('colaboraciones')">Solicitar una intervención</button>
-      </div>
-
-      <div id="proyectos-list"></div>
-    </div>
-  </section>
-
-  <!-- VISTA 5: COLABORACIONES -->
-  <section id="vista-colaboraciones" class="view-section">
-    <div class="collab-section">
-      <div class="collab-container">
-        <h2 class="display-title">NUESTRA CONVICCIÓN</h2>
-        <p class="conviction" id="conviccion-frase"></p>
-
-        <h3 class="display-title" style="font-size:1.85rem; color:var(--musa-deep-purple); margin-bottom:1.5rem;">¿CÓMO COLABORAMOS?</h3>
-        <div class="collab-grid" id="pilares-container"></div>
-
-        <div class="bridge-banner" id="cierre-frase"></div>
-      </div>
-    </div>
-
-    <div class="hybrid-section">
-      <div class="hybrid-header">
-        <h2 class="display-title" id="hibrido-titulo">COLABORA CON MUSA</h2>
-        <p id="hibrido-intro" style="color:var(--text-muted);"></p>
-      </div>
-
-      <div class="hybrid-grid" id="hibrido-cards-container"></div>
-
-      <div class="form-box" id="formulario-colaboraciones">
-        <h3 class="display-title" style="font-size:1.75rem; color:var(--musa-deep-purple); margin-bottom:0.4rem;">FORMULARIO DE COLABORACIONES</h3>
-        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1.5rem;">Solicita una intervención, taller, brigada o alianza con MUSA.</p>
-
-        <form id="colabForm" action="https://formsubmit.co/contacto@somosmusa.com.mx" method="POST">
-          <input type="hidden" name="_subject" value="Nueva solicitud de colaboración - MUSA" />
-          <div class="form-row">
-            <div class="form-group">
-              <label for="colab-nombre">Nombre completo</label>
-              <input type="text" id="colab-nombre" name="nombre" required placeholder="Ej. Ana López" />
-            </div>
-            <div class="form-group">
-              <label for="colab-institucion">Institución, escuela u organización</label>
-              <input type="text" id="colab-institucion" name="institucion" required placeholder="Ej. Colegio / Casa Hogar / Empresa" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="colab-correo">Correo electrónico</label>
-              <input type="email" id="colab-correo" name="correo" required placeholder="nombre@correo.com" />
-            </div>
-            <div class="form-group">
-              <label for="colab-telefono">Teléfono / WhatsApp</label>
-              <input type="tel" id="colab-telefono" name="telefono" required placeholder="Ej. 477 000 0000" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="colab-modalidad">Tipo de colaboración</label>
-            <select id="colab-modalidad" name="modalidad" required>
-              <option value="" disabled selected>Selecciona una opción...</option>
-              <option value="cotizacion">Servicio institucional / Presupuesto (Solicitar cotización formal)</option>
-              <option value="cuota">Cuota de recuperación o apoyo de materiales</option>
-              <option value="brigada">Brigada comunitaria / Institución pública o sin fines de lucro</option>
-              <option value="alianza">Alianza estratégica o patrocinio</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="colab-mensaje">Detalles de la colaboración</label>
-            <textarea id="colab-mensaje" name="mensaje" rows="4" required placeholder="Comunidad o grupo objetivo, número aproximado de personas, fechas tentativas y objetivo..."></textarea>
-          </div>
-
-          <button type="submit" class="musa-btn">Enviar Solicitud de Colaboración</button>
-          <p id="colabFeedback" style="margin-top:0.85rem; font-weight:700; font-size:0.9rem; color:var(--musa-deep-purple);"></p>
+          <div class="form-group"><label for="colab-mensaje">Detalles de la actividad</label><textarea id="colab-mensaje" rows="4" required placeholder="Proyecto de interés, grupo objetivo, número aproximado de asistentes y fechas tentativas..."></textarea></div>
+          <label class="privacy-check">
+            <input type="checkbox" required />
+            <span>He leído y acepto el <a href="aviso-privacidad.html" target="_blank">Aviso de Privacidad</a> de Red MUSA para el seguimiento de esta solicitud.</span>
+          </label>
+          <button type="submit" class="musa-btn" id="colab-submit-btn">Enviar solicitud</button>
+          <p id="colabFeedback" class="form-feedback"></p>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- VISTA 6: CREA UN CAPÍTULO ESTUDIANTIL -->
-  <section id="vista-capitulos" class="view-section">
-    <div class="gov-section">
-      <div class="gov-container">
-        <div class="gov-kicker" id="gov-kicker">Gobernanza y Capítulos Estudiantiles</div>
-        <h2 class="gov-title" id="gov-titulo">Crea un <span>Capítulo Estudiantil</span>.</h2>
-        <div class="gov-intro" id="gov-intro"></div>
-
-        <div class="gov-grid" id="gov-cards-container"></div>
-
-        <div class="gov-requirements">
-          <strong>Requisitos del Capítulo y Liderazgo:</strong>
-          <p id="gov-requisitos"></p>
-        </div>
-
-        <div class="chapters-carousel-box" aria-label="Capítulos creados">
-          <div class="featured-top">
-            <h3 class="display-title" style="font-size:1.75rem; color:var(--musa-deep-purple);">CAPÍTULOS CREADOS</h3>
-            <div class="carousel-controls">
-              <button type="button" class="musa-btn outline" onclick="moverCarruselCapitulos(-1)">← Anterior</button>
-              <button type="button" class="musa-btn outline" onclick="moverCarruselCapitulos(1)">Siguiente →</button>
-            </div>
-          </div>
-          <div id="chapters-slide-content"></div>
-          <div class="carousel-dots" id="chapters-dots"></div>
-        </div>
-
-        <div class="form-box" id="formulario-capitulo">
-          <h3 class="display-title" style="font-size:1.75rem; color:var(--musa-deep-purple); margin-bottom:0.4rem;">SOLICITUD PARA CREAR UN CAPÍTULO ESTUDIANTIL</h3>
-          <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1.5rem;">Completa los datos de tu equipo base para iniciar el proceso de conformación de un capítulo MUSA.</p>
-
-          <form id="capForm" action="https://formsubmit.co/contacto@somosmusa.com.mx" method="POST">
-            <input type="hidden" name="_subject" value="Nueva solicitud de Capítulo Estudiantil - MUSA" />
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cap-nombre">Nombre del contacto o líder propuesto</label>
-                <input type="text" id="cap-nombre" name="nombre" required placeholder="Ej. Sofía Hernández" />
-              </div>
-              <div class="form-group">
-                <label for="cap-universidad">Universidad o institución académica</label>
-                <input type="text" id="cap-universidad" name="universidad" required placeholder="Ej. Facultad de Enfermería / Campus" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cap-correo">Correo electrónico</label>
-                <input type="email" id="cap-correo" name="correo" required placeholder="nombre@correo.com" />
-              </div>
-              <div class="form-group">
-                <label for="cap-telefono">Teléfono / WhatsApp</label>
-                <input type="tel" id="cap-telefono" name="telefono" required placeholder="Ej. 477 000 0000" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cap-ciudad">Ciudad y estado</label>
-                <input type="text" id="cap-ciudad" name="ciudad" required placeholder="Ej. León, Guanajuato" />
-              </div>
-              <div class="form-group">
-                <label for="cap-integrantes">Integrantes base estimados (mínimo 10)</label>
-                <input type="number" id="cap-integrantes" name="integrantes" min="1" required placeholder="Ej. 10" />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="cap-mensaje">Propuesta y perfil del equipo base</label>
-              <textarea id="cap-mensaje" name="mensaje" rows="4" required placeholder="Indica quiénes cubren liderazgo/subliderazgo en Enfermería, mentor académico si ya lo tienen y qué proyectos quieren impulsar..."></textarea>
-            </div>
-
-            <button type="submit" class="musa-btn">Enviar Solicitud de Capítulo</button>
-            <p id="capFeedback" style="margin-top:0.85rem; font-weight:700; font-size:0.9rem; color:var(--musa-deep-purple);"></p>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VISTA 7: BLOG -->
+  <!-- VISTA 6: BLOG -->
   <section id="vista-blog" class="view-section">
-    <div class="musa-blog-wrap" id="musa-blog-section">
-      <h2 class="display-title">BLOG MUSA</h2>
+    <div class="section-banner-header">
+      <h1 class="display-title">BLOG RED MUSA</h1>
+      <p>Publicaciones nacionales y crónicas sincronizadas automáticamente desde nuestros Capítulos y Clubes.</p>
+    </div>
+    <div class="content-wrap" style="max-width:920px;">
       <div class="tag-filter-bar" id="tag-filter-bar"></div>
-      <div id="musa-posts-list"></div>
+      <div id="musa-posts-list">Cargando publicaciones...</div>
 
       <div id="musa-single-post" class="musa-post-card" style="display:none;">
-        <button type="button" class="musa-btn" onclick="closeMusaPost()" style="margin-top:0; margin-bottom:1.25rem;">← Volver al blog</button>
+        <button type="button" class="musa-btn outline" onclick="closeMusaPost()" style="margin-bottom:1.1rem;">← Volver al blog</button>
         <div id="msp-tags" style="margin-bottom:0.5rem;"></div>
-        <div id="msp-date" style="font-size:0.85rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.4rem;"></div>
-        <h3 id="msp-title" style="font-size:1.5rem; margin-bottom:1rem; color:var(--musa-deep-purple);"></h3>
+        <div id="msp-date" style="font-size:0.84rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.35rem;"></div>
+        <h3 id="msp-title" style="font-size:1.5rem; margin-bottom:1rem; color:var(--musa-navy);"></h3>
         <img id="msp-img" class="musa-post-cover" style="display:none; max-height:380px;" alt="" />
         <div id="msp-body" style="line-height:1.8;"></div>
       </div>
@@ -1194,563 +856,484 @@
   </section>
 
   <footer>
-    <p id="footer-texto"></p>
+    <p id="footer-texto">RED MUSA · El arte nuestro lenguaje, la salud nuestro mensaje · <a href="mailto:contacto@somosmusa.com.mx">contacto@somosmusa.com.mx</a> · <a href="aviso-privacidad.html">Aviso de Privacidad</a></p>
   </footer>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Respaldo inicial editable desde Portal Master (nacional_sitio/contenido)
+    const DEFAULT_DATA = {
+      portada: {
+        lemaParte1: "EL ARTE NUESTRO LENGUAJE,",
+        lemaParte2: "LA SALUD NUESTRO MENSAJE.",
+        subtitulo: "“RED NACIONAL DE ENFERMERÍA PARA LA PROMOCIÓN Y EDUCACIÓN EN SALUD A TRAVÉS DE LA ARTETERAPIA”",
+        bannerDerecho: "CONOCE A MUSA · ARTE Y SALUD EN COMUNIDAD",
+        logo: "/img/LOGO_2026 (1).png",
+        fotoPortada: "/img/Portada_musa.webp"
+      },
+      identidad: {
+        quienesTitulo: "¿QUIÉNES SOMOS?",
+        quienesTexto: "Somos **MUSA**, una **red nacional integrada por profesionales y estudiantes de Enfermería dedicada a la promoción y educación para la salud a través de la arteterapia** como intervención enfermera.",
+        fotoQuienes: "/img/Ejes_MUSA-1.png",
+        enfermeriaTitulo: "LIDERAZGO DESDE EL CUIDADO",
+        enfermeriaSubtitulo: "EL NÚCLEO DE ENFERMERÍA",
+        enfermeriaTexto1: "El liderazgo y el subliderazgo de MUSA se sostienen desde **Enfermería**, garantizando sustento educativo, preventivo y humano.",
+        fotoEnfermeria: "/img/Portada_musa.png",
+        enfermeriaTexto2: "Aunque la conducción principal es de Enfermería, la participación en capítulos y clubes está abierta a todas las licenciaturas.",
+        enfermeriaPuntos: [
+          "Promoción y educación en salud con enfoque de enfermería",
+          "Arteterapia como intervención participativa y cercana",
+          "Liderazgo y subliderazgo en Enfermería con apertura multidisciplinaria"
+        ]
+      },
+      ejes: {
+        intro: "Articulamos la educación en salud, la expresión artística y el trabajo comunitario en tres ejes.",
+        lista: [
+          { titulo: "PROMOCIÓN DE LA SALUD", subtitulo: "Educación y autocuidado", descripcion: "Acercamos herramientas prácticas de cuidado preventivo y bienestar emocional.", imagen: "/img/1.webp" },
+          { titulo: "ARTETERAPIA", subtitulo: "Intervención creativa", descripcion: "Procesos artísticos guiados para favorecer la expresión, el vínculo y el manejo emocional.", imagen: "/img/2.webp" },
+          { titulo: "CAPÍTULOS Y CLUBES", subtitulo: "Impacto comunitario", descripcion: "Impulsamos equipos universitarios y comunitarios en todo el país.", imagen: "/img/3.webp" }
+        ]
+      },
+      redEnfermeria: {
+        titulo: "RED DE ENFERMERÍA",
+        intro: "Fundamentamos cada intervención en evidencia y práctica de enfermería, uniendo actualización continua con metodologías creativas.",
+        pilaresIntro: "Nuestro ciclo continuo de formación, traducción creativa e impacto comunitario.",
+        pilares: [
+          { titulo: "ACTUALIZACIÓN Y CAPACITACIÓN", subtitulo: "Formación continua", descripcion: "Congresos, talleres y actualización constante en salud física, mental y comunitaria." },
+          { titulo: "TRADUCCIÓN CREATIVA", subtitulo: "Arteterapia enfermera", descripcion: "Convertimos el conocimiento científico en dinámicas artísticas accesibles." },
+          { titulo: "VINCULACIÓN COMUNITARIA", subtitulo: "Educación en campo", descripcion: "Llevamos intervenciones a escuelas, instituciones y comunidades mediante nuestra red." }
+        ],
+        capacitacionesIntro: "Jornadas y capacitaciones disponibles a través del Portal Red MUSA.",
+        capacitaciones: [
+          { titulo: "PRIMEROS AUXILIOS PSICOLÓGICOS", fecha: "Continuo", estado: "En línea", descripcion: "Herramientas prácticas de contención emocional desde el enfoque de enfermería." },
+          { titulo: "ARTETERAPIA EN SALUD COMUNITARIA", fecha: "Continuo", estado: "En línea", descripcion: "Diseño de intervenciones artísticas con objetivos claros de promoción de la salud." },
+          { titulo: "EDUCACIÓN PARA LA SALUD", fecha: "Continuo", estado: "En línea", descripcion: "Estrategias participativas para abordar el autocuidado en distintas etapas de la vida." }
+        ]
+      },
+      proyectos: [
+        {
+          titulo: "Jardín MUSA",
+          subtitulo: "Instalación interactiva de arteterapia y bienestar emocional",
+          tags: ["Arteterapia", "Comunidad", "Salud Emocional"],
+          imagen: "/img/Portada_musa-1.webp",
+          descripcion: "El **Jardín MUSA** es una instalación artística interactiva inspirada en *A Line Florist* de Anna Bruder, donde cada participante da vida a sus emociones creando flores únicas que construyen un ecosistema de empatía colectiva."
+        },
+        {
+          titulo: "Taller de Mejores Amigos",
+          subtitulo: "Vínculos afectivos y redes de apoyo",
+          tags: ["Arteterapia", "Redes de Apoyo"],
+          descripcion: "Experiencia creativa enfocada en celebrar y fortalecer los vínculos afectivos, la empatía y el acompañamiento emocional a través del trabajo manual."
+        }
+      ],
+      rolesCapitulo: [
+        { cantidad: "2", cargo: "Líderes Generales", descripcion: "Dirección general, representación y seguimiento estratégico (Enfermería)." },
+        { cantidad: "3", cargo: "Líderes de Proyecto", descripcion: "Planeación y ejecución de talleres, brigadas y actividades temáticas." },
+        { cantidad: "4", cargo: "Sublíderes", descripcion: "Apoyo operativo, logística, materiales y difusión (Enfermería)." },
+        { cantidad: "1", cargo: "Mentor Académico", descripcion: "Acompañamiento formativo y respaldo institucional." }
+      ],
+      sedesDefault: [
+        {
+          nombre: "Capítulo La Salle Bajío",
+          subdominio: "lasallebjx.somosmusa.com.mx",
+          url: "https://lasallebjx.somosmusa.com.mx",
+          ubicacion: "León, Guanajuato",
+          estado: "Capítulo Activo",
+          resumen: "Nuestro primer capítulo estudiantil impulsando promoción y educación en salud a través de la arteterapia.",
+          imagen: "/img/enf.webp"
+        }
+      ]
+    };
+
     let musaPosts = [];
     let destacadosPosts = [];
     let capitulosCreados = [];
     let indiceCarrusel = 0;
     let indiceCapitulos = 0;
-    let intervaloCarrusel = null;
-    let tagActivo = 'todos';
+    let tagActivo = "todos";
 
-    const menuSuperior = document.querySelector('.topbar');
-    const menuDesplegable = document.getElementById('menu-desplegable');
-    const menuToggleBtn = document.getElementById('menu-toggle-btn');
+    const menuSuperior = document.querySelector(".topbar");
+    const menuDesplegable = document.getElementById("menu-desplegable");
+    const menuToggleBtn = document.getElementById("menu-toggle-btn");
     let ultimoScroll = window.scrollY;
 
-    function toggleMenu(event) {
+    window.toggleMenu = (event) => {
       if (event) event.stopPropagation();
-      const abierto = menuDesplegable.classList.toggle('is-open');
-      menuToggleBtn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
-      menuToggleBtn.textContent = abierto ? 'Menú ▴' : 'Menú ▾';
-    }
+      const abierto = menuDesplegable.classList.toggle("is-open");
+      menuToggleBtn.setAttribute("aria-expanded", abierto ? "true" : "false");
+      menuToggleBtn.textContent = abierto ? "Menú ▴" : "Menú ▾";
+    };
 
     function cerrarMenu() {
-      if (!menuDesplegable) return;
-      menuDesplegable.classList.remove('is-open');
-      if (menuToggleBtn) {
-        menuToggleBtn.setAttribute('aria-expanded', 'false');
-        menuToggleBtn.textContent = 'Menú ▾';
-      }
+      menuDesplegable.classList.remove("is-open");
+      menuToggleBtn.setAttribute("aria-expanded", "false");
+      menuToggleBtn.textContent = "Menú ▾";
     }
 
-    document.addEventListener('click', (e) => {
-      if (menuSuperior && !menuSuperior.contains(e.target)) {
-        cerrarMenu();
-      }
+    document.addEventListener("click", (e) => {
+      if (!menuSuperior.contains(e.target)) cerrarMenu();
     });
 
-    window.addEventListener('scroll', () => {
-      if (!menuSuperior) return;
-      const scrollActual = window.scrollY;
-
-      if (scrollActual > ultimoScroll && scrollActual > 80) {
-        menuSuperior.classList.add('menu-oculto');
-        cerrarMenu();
-      } else if (scrollActual < ultimoScroll) {
-        menuSuperior.classList.remove('menu-oculto');
-      }
-
-      ultimoScroll = scrollActual <= 0 ? 0 : scrollActual;
+    window.addEventListener("scroll", () => {
+      const actual = window.scrollY;
+      if (actual > ultimoScroll && actual > 80) { menuSuperior.classList.add("menu-oculto"); cerrarMenu(); }
+      else if (actual < ultimoScroll) menuSuperior.classList.remove("menu-oculto");
+      ultimoScroll = actual <= 0 ? 0 : actual;
     }, { passive: true });
 
-    function mostrarVista(nombreVista) {
-      document.querySelectorAll('.view-section').forEach(sec => {
-        sec.classList.remove('is-active');
+    window.mostrarVista = (nombreVista) => {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("is-active"));
+      const target = document.getElementById(`vista-${nombreVista}`);
+      if (target) target.classList.add("is-active");
+      document.querySelectorAll(".nav-btn[data-view]").forEach(b => {
+        b.classList.toggle("is-current", b.getAttribute("data-view") === nombreVista);
       });
-      const objetivo = document.getElementById(`vista-${nombreVista}`);
-      if (objetivo) {
-        objetivo.classList.add('is-active');
-      }
-
-      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
-        btn.classList.toggle('is-current', btn.getAttribute('data-view') === nombreVista);
-      });
-
-      if (nombreVista === 'blog') {
-        closeMusaPost();
-      }
-
+      if (nombreVista === "blog") window.closeMusaPost();
       cerrarMenu();
-      if (menuSuperior) {
-        menuSuperior.classList.remove('menu-oculto');
-      }
+      menuSuperior.classList.remove("menu-oculto");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
 
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-
-    function seleccionarModalidadColab(valor) {
-      mostrarVista('colaboraciones');
-      setTimeout(() => {
-        const select = document.getElementById('colab-modalidad');
-        if (select) select.value = valor;
-        const formEl = document.getElementById('formulario-colaboraciones');
-        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
+    window.seleccionarMembresia = (valor) => {
+      const sel = document.getElementById("join-modalidad");
+      if (sel) sel.value = valor;
+      document.getElementById("formulario-unete").scrollIntoView({ behavior: "smooth" });
+    };
 
     function normalizarTag(tag) {
-      return String(tag || '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+      return String(tag || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
-    function renderizarCarrusel() {
-      const slideContainer = document.getElementById('featured-slide-content');
-      const dotsContainer = document.getElementById('featured-dots');
-
-      destacadosPosts = musaPosts.filter(p =>
-        (p.tags || []).some(t => normalizarTag(t) === 'destacado')
-      );
-
-      if (destacadosPosts.length === 0) {
-        destacadosPosts = musaPosts.slice(0, 1);
-      }
-
-      if (destacadosPosts.length === 0) {
-        slideContainer.innerHTML = `<p style="color:var(--text-muted);">Pronto habrá entradas destacadas en el blog.</p>`;
-        dotsContainer.innerHTML = '';
+    function renderCarruselDestacados() {
+      const slideBox = document.getElementById("featured-slide-content");
+      const dotsBox = document.getElementById("featured-dots");
+      destacadosPosts = musaPosts.filter(p => (p.tags || []).some(t => normalizarTag(t) === "destacado"));
+      if (!destacadosPosts.length) destacadosPosts = musaPosts.slice(0, 3);
+      if (!destacadosPosts.length) {
+        slideBox.innerHTML = `<p style="color:var(--text-muted);">Pronto publicaremos entradas destacadas.</p>`;
+        dotsBox.innerHTML = "";
         return;
       }
-
-      if (indiceCarrusel >= destacadosPosts.length) {
-        indiceCarrusel = 0;
-      }
-
+      if (indiceCarrusel >= destacadosPosts.length) indiceCarrusel = 0;
       const actual = destacadosPosts[indiceCarrusel];
-      const indiceRealEnBlog = musaPosts.indexOf(actual);
+      const idxReal = musaPosts.indexOf(actual);
+      const img = (Array.isArray(actual.imagenes) && actual.imagenes[0]) || actual.imagen || "";
 
-      slideContainer.innerHTML = `
+      slideBox.innerHTML = `
         <div class="carousel-slide">
-          <div>
-            ${actual.imagen
-              ? `<img src="${actual.imagen}" class="carousel-img" alt="${actual.titulo}">`
-              : `<div class="carousel-placeholder">${actual.titulo}</div>`}
-          </div>
-          <div>
-            <div style="margin-bottom:0.5rem;">${(actual.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join('')}</div>
-            <div style="font-size:0.82rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.35rem;">${actual.fecha || ''}</div>
-            <h3 style="font-size:1.35rem; margin-bottom:0.5rem; color:var(--musa-deep-purple);">${actual.titulo || ''}</h3>
-            <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1rem;">${actual.resumen || ''}</p>
-            <button type="button" class="musa-btn" onclick="abrirEntradaDesdeCarrusel(${indiceRealEnBlog})">Leer entrada completa</button>
-          </div>
-        </div>
-      `;
-
-      dotsContainer.innerHTML = destacadosPosts.map((_, idx) => `
-        <button type="button" class="carousel-dot ${idx === indiceCarrusel ? 'is-active' : ''}" onclick="irASlide(${idx})" aria-label="Destacado ${idx + 1}"></button>
-      `).join('');
-    }
-
-    function moverCarrusel(paso) {
-      if (destacadosPosts.length === 0) return;
-      indiceCarrusel = (indiceCarrusel + paso + destacadosPosts.length) % destacadosPosts.length;
-      renderizarCarrusel();
-      reiniciarTemporizadorCarrusel();
-    }
-
-    function irASlide(idx) {
-      indiceCarrusel = idx;
-      renderizarCarrusel();
-      reiniciarTemporizadorCarrusel();
-    }
-
-    function reiniciarTemporizadorCarrusel() {
-      if (intervaloCarrusel) clearInterval(intervaloCarrusel);
-      if (destacadosPosts.length > 1) {
-        intervaloCarrusel = setInterval(() => {
-          indiceCarrusel = (indiceCarrusel + 1) % destacadosPosts.length;
-          renderizarCarrusel();
-        }, 20000);
-      }
-    }
-
-    function abrirEntradaDesdeCarrusel(indiceBlog) {
-      if (indiceBlog < 0) return;
-      mostrarVista('blog');
-      setTimeout(() => openMusaPost(indiceBlog), 50);
-    }
-
-    function renderizarActividadesEnfermeria() {
-      const container = document.getElementById('red-blog-list');
-      const postsEnfermeria = musaPosts.filter(p =>
-        (p.tags || []).some(t => normalizarTag(t) === 'enfermeria')
-      );
-
-      if (postsEnfermeria.length === 0) {
-        container.innerHTML = `<div class="musa-post-card"><p style="color:var(--text-muted);">Aún no hay publicaciones etiquetadas con <strong>ENFERMERÍA</strong>.</p></div>`;
-        return;
-      }
-
-      container.innerHTML = postsEnfermeria.map(p => {
-        const indiceReal = musaPosts.indexOf(p);
-        return `
-          <article class="musa-post-card">
-            ${p.imagen ? `<img src="${p.imagen}" class="musa-post-cover" alt="${p.titulo}">` : ''}
-            <div style="margin-bottom:0.5rem;">${(p.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join('')}</div>
-            <div style="font-size:0.82rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.3rem;">${p.fecha || ''}</div>
-            <h3 style="font-size:1.25rem; margin-bottom:0.5rem; color:var(--musa-deep-purple);">${p.titulo || ''}</h3>
-            <p style="color:var(--text-muted); font-size:0.95rem;">${p.resumen || ''}</p>
-            <button type="button" class="musa-btn" style="margin-top:0.9rem;" onclick="abrirEntradaDesdeCarrusel(${indiceReal})">Leer publicación</button>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function renderizarCarruselCapitulos() {
-      const container = document.getElementById('chapters-slide-content');
-      const dots = document.getElementById('chapters-dots');
-
-      if (!capitulosCreados || capitulosCreados.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted);">Pronto aparecerán aquí los capítulos estudiantiles activos y sus micrositios.</p>`;
-        dots.innerHTML = '';
-        return;
-      }
-
-      if (indiceCapitulos >= capitulosCreados.length) {
-        indiceCapitulos = 0;
-      }
-
-      const cap = capitulosCreados[indiceCapitulos];
-      const enlaceMicrositio = cap.url || (cap.subdominio ? `https://${cap.subdominio}` : '#');
-      const etiquetaSub = cap.subdominio || enlaceMicrositio;
-
-      container.innerHTML = `
-        <div class="carousel-slide">
-          <div>
-            ${cap.imagen
-              ? `<img src="${cap.imagen}" class="carousel-img" alt="${cap.nombre}">`
-              : `<div class="carousel-placeholder">${cap.nombre}<br><small>${etiquetaSub}</small></div>`}
-          </div>
+          <div>${img ? `<img src="${img}" class="carousel-img" alt="${actual.titulo}">` : `<div class="carousel-placeholder">${actual.titulo}</div>`}</div>
           <div>
             <div style="margin-bottom:0.45rem;">
-              ${cap.estado ? `<span class="musa-tag">${cap.estado}</span>` : ''}
-              ${cap.ubicacion ? `<span class="musa-tag">${cap.ubicacion}</span>` : ''}
+              ${actual.origenNombre ? `<span class="musa-tag chapter">${actual.origenNombre}</span>` : ""}
+              ${(actual.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join("")}
             </div>
-            <div class="chapter-sub-badge">${etiquetaSub}</div>
-            <h4 style="font-size:1.35rem; margin-bottom:0.45rem; color:var(--musa-deep-purple);">${cap.nombre || ''}</h4>
-            <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1rem;">${cap.resumen || ''}</p>
-            <a class="musa-btn" href="${enlaceMicrositio}" target="_blank" rel="noopener">Visitar micrositio →</a>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.3rem;">${actual.fecha || ""}</div>
+            <h3 style="font-size:1.3rem; margin-bottom:0.5rem; color:var(--musa-navy);">${actual.titulo || ""}</h3>
+            <p style="color:var(--text-muted); font-size:0.93rem; margin-bottom:1rem;">${actual.resumen || ""}</p>
+            <button type="button" class="musa-btn" onclick="abrirEntradaDesdeCarrusel(${idxReal})">Leer entrada</button>
           </div>
-        </div>
-      `;
+        </div>`;
 
-      dots.innerHTML = capitulosCreados.map((_, idx) => `
-        <button type="button" class="carousel-dot ${idx === indiceCapitulos ? 'is-active' : ''}" onclick="irACapitulo(${idx})" aria-label="Capítulo ${idx + 1}"></button>
-      `).join('');
+      dotsBox.innerHTML = destacadosPosts.map((_, i) => `<button type="button" class="carousel-dot ${i === indiceCarrusel ? "is-active" : ""}" onclick="irASlide(${i})"></button>`).join("");
     }
 
-    function moverCarruselCapitulos(paso) {
-      if (!capitulosCreados || capitulosCreados.length === 0) return;
-      indiceCapitulos = (indiceCapitulos + paso + capitulosCreados.length) % capitulosCreados.length;
-      renderizarCarruselCapitulos();
-    }
+    window.moverCarrusel = (paso) => {
+      if (!destacadosPosts.length) return;
+      indiceCarrusel = (indiceCarrusel + paso + destacadosPosts.length) % destacadosPosts.length;
+      renderCarruselDestacados();
+    };
+    window.irASlide = (i) => { indiceCarrusel = i; renderCarruselDestacados(); };
+    window.abrirEntradaDesdeCarrusel = (idx) => { window.mostrarVista("blog"); setTimeout(() => window.openMusaPost(idx), 40); };
 
-    function irACapitulo(idx) {
-      indiceCapitulos = idx;
-      renderizarCarruselCapitulos();
-    }
-
-    function construirBarraTags() {
-      const bar = document.getElementById('tag-filter-bar');
-      const tagsUnicos = ['todos'];
-      const vistos = new Set(['todos']);
-
-      musaPosts.forEach(p => {
-        (p.tags || []).forEach(t => {
-          const limp = normalizarTag(t);
-          if (limp && !vistos.has(limp)) {
-            vistos.add(limp);
-            tagsUnicos.push(limp);
-          }
-        });
-      });
-
-      bar.innerHTML = tagsUnicos.map(tag => `
-        <button type="button" class="tag-filter-btn ${tagActivo === tag ? 'is-active' : ''}" onclick="filtrarPorTag('${tag}')">
-          ${tag === 'todos' ? 'Todos' : tag}
-        </button>
-      `).join('');
-    }
-
-    function filtrarPorTag(tag) {
-      tagActivo = tag;
-      construirBarraTags();
-      renderizarListaBlog();
-    }
-
-    function renderizarListaBlog() {
-      const container = document.getElementById('musa-posts-list');
-      const filtrados = tagActivo === 'todos'
-        ? musaPosts
-        : musaPosts.filter(p => (p.tags || []).some(t => normalizarTag(t) === tagActivo));
-
-      if (filtrados.length === 0) {
-        container.innerHTML = `<div class="musa-post-card"><p style="color:var(--text-muted);">No hay publicaciones con la etiqueta "${tagActivo}" por el momento.</p></div>`;
+    function renderCarruselCapitulos() {
+      const box = document.getElementById("chapters-slide-content");
+      const dots = document.getElementById("chapters-dots");
+      if (!capitulosCreados.length) {
+        box.innerHTML = `<p style="color:var(--text-muted);">Pronto aparecerán aquí las sedes activas.</p>`;
+        dots.innerHTML = "";
         return;
       }
+      if (indiceCapitulos >= capitulosCreados.length) indiceCapitulos = 0;
+      const cap = capitulosCreados[indiceCapitulos];
+      const url = cap.url || (cap.subdominio ? `https://${cap.subdominio}` : "#");
+      box.innerHTML = `
+        <div class="carousel-slide">
+          <div>${cap.imagen ? `<img src="${cap.imagen}" class="carousel-img" alt="${cap.nombre}">` : `<div class="carousel-placeholder">${cap.nombre}</div>`}</div>
+          <div>
+            <div style="margin-bottom:0.4rem;">
+              ${cap.estado ? `<span class="musa-tag">${cap.estado}</span>` : ""}
+              ${cap.ubicacion ? `<span class="musa-tag chapter">${cap.ubicacion}</span>` : ""}
+            </div>
+            <h4 style="font-size:1.35rem; margin-bottom:0.4rem; color:var(--musa-navy);">${cap.nombre || ""}</h4>
+            <p style="color:var(--text-muted); font-size:0.93rem; margin-bottom:1rem;">${cap.resumen || ""}</p>
+            <a class="musa-btn" href="${url}" target="_blank" rel="noopener">Visitar micrositio →</a>
+          </div>
+        </div>`;
+      dots.innerHTML = capitulosCreados.map((_, i) => `<button type="button" class="carousel-dot ${i === indiceCapitulos ? "is-active" : ""}" onclick="irACapitulo(${i})"></button>`).join("");
+    }
 
-      container.innerHTML = filtrados.map(p => {
-        const indiceReal = musaPosts.indexOf(p);
+    window.moverCarruselCapitulos = (paso) => {
+      if (!capitulosCreados.length) return;
+      indiceCapitulos = (indiceCapitulos + paso + capitulosCreados.length) % capitulosCreados.length;
+      renderCarruselCapitulos();
+    };
+    window.irACapitulo = (i) => { indiceCapitulos = i; renderCarruselCapitulos(); };
+
+    function construirBarraTags() {
+      const bar = document.getElementById("tag-filter-bar");
+      const vistos = new Set(["todos"]);
+      const tags = ["todos"];
+      musaPosts.forEach(p => (p.tags || []).forEach(t => {
+        const l = normalizarTag(t);
+        if (l && !vistos.has(l)) { vistos.add(l); tags.push(l); }
+      }));
+      bar.innerHTML = tags.map(t => `<button type="button" class="tag-filter-btn ${tagActivo === t ? "is-active" : ""}" onclick="filtrarPorTag('${t}')">${t === "todos" ? "Todos" : t}</button>`).join("");
+    }
+
+    window.filtrarPorTag = (t) => { tagActivo = t; construirBarraTags(); renderListaBlog(); };
+
+    function renderListaBlog() {
+      const list = document.getElementById("musa-posts-list");
+      const filtrados = tagActivo === "todos" ? musaPosts : musaPosts.filter(p => (p.tags || []).some(t => normalizarTag(t) === tagActivo));
+      if (!filtrados.length) {
+        list.innerHTML = `<div class="musa-post-card"><p style="color:var(--text-muted);">No hay publicaciones con esta etiqueta por el momento.</p></div>`;
+        return;
+      }
+      list.innerHTML = filtrados.map(p => {
+        const idx = musaPosts.indexOf(p);
+        const img = (Array.isArray(p.imagenes) && p.imagenes[0]) || p.imagen || "";
         return `
           <article class="musa-post-card">
-            ${p.imagen ? `<img src="${p.imagen}" class="musa-post-cover" alt="${p.titulo}">` : ''}
-            <div style="margin-bottom:0.5rem;">${(p.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join('')}</div>
-            <div style="font-size:0.82rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.3rem;">${p.fecha || ''}</div>
-            <h3 style="font-size:1.25rem; margin-bottom:0.5rem; color:var(--musa-deep-purple);">${p.titulo || ''}</h3>
-            <p style="color:var(--text-muted); font-size:0.95rem;">${p.resumen || ''}</p>
-            <button type="button" class="musa-btn" style="margin-top:0.9rem;" onclick="openMusaPost(${indiceReal})">Leer publicación</button>
-          </article>
-        `;
-      }).join('');
+            ${img ? `<img src="${img}" class="musa-post-cover" alt="${p.titulo}">` : ""}
+            <div style="margin-bottom:0.45rem;">
+              ${p.origenNombre ? `<span class="musa-tag chapter">${p.origenNombre}</span>` : ""}
+              ${(p.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join("")}
+            </div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.25rem;">${p.fecha || ""}</div>
+            <h3 style="font-size:1.25rem; margin-bottom:0.45rem; color:var(--musa-navy);">${p.titulo || ""}</h3>
+            <p style="color:var(--text-muted); font-size:0.94rem;">${p.resumen || ""}</p>
+            <button type="button" class="musa-btn" style="margin-top:0.85rem;" onclick="openMusaPost(${idx})">Leer publicación</button>
+          </article>`;
+      }).join("");
     }
 
-    async function loadMusaSite() {
-      try {
-        const res = await fetch('datos.json?v=' + Date.now());
-        const data = await res.json();
-        const colors = ['', 'blue', 'lilac'];
-
-        if (data.portada) {
-          document.getElementById('hero-lema').innerHTML = `${data.portada.lemaParte1 || ''}<br><span>${data.portada.lemaParte2 || ''}</span>`;
-          document.getElementById('hero-subtitulo').textContent = data.portada.subtitulo || '';
-          document.getElementById('hero-banner').textContent = data.portada.bannerDerecho || '';
-
-          if (data.portada.logo) {
-            document.getElementById('musa-logo-container').innerHTML = `<img src="${data.portada.logo}" alt="Logotipo MUSA">`;
-          }
-          if (data.portada.fotoPortada) {
-            document.getElementById('musa-cover-container').innerHTML = `<img src="${data.portada.fotoPortada}" class="musa-hero-photo" alt="Integrantes MUSA">`;
-          }
-        }
-
-        if (data.identidad) {
-          document.getElementById('quienes-titulo').textContent = data.identidad.quienesTitulo || '¿QUIÉNES SOMOS?';
-          document.getElementById('quienes-texto').innerHTML = marked.parse(data.identidad.quienesTexto || '');
-          if (data.identidad.fotoQuienes) {
-            document.getElementById('musa-quienes-img').innerHTML = `<img src="${data.identidad.fotoQuienes}" class="framed-photo" alt="Actividad MUSA">`;
-          }
-
-          document.getElementById('enfermeria-titulo').textContent = data.identidad.enfermeriaTitulo || 'LIDERAZGO DESDE EL CUIDADO';
-          document.getElementById('enfermeria-subtitulo').textContent = data.identidad.enfermeriaSubtitulo || '';
-          document.getElementById('enfermeria-texto-1').innerHTML = marked.parse(data.identidad.enfermeriaTexto1 || '');
-          if (data.identidad.fotoEnfermeria) {
-            document.getElementById('musa-enfermeria-img').innerHTML = `<img src="${data.identidad.fotoEnfermeria}" class="framed-photo" alt="Equipo Enfermería MUSA">`;
-          }
-          document.getElementById('enfermeria-texto-2').innerHTML = marked.parse(data.identidad.enfermeriaTexto2 || '');
-          document.getElementById('enfermeria-lista').innerHTML = (data.identidad.enfermeriaPuntos || [])
-            .map(item => `<li>${item}</li>`).join('');
-        }
-
-        if (data.ejes) {
-          document.getElementById('ejes-intro').textContent = data.ejes.intro || '';
-          document.getElementById('ejes-container').innerHTML = (data.ejes.lista || []).map((eje, idx) => `
-            <div class="axis-card ${colors[idx % 3]}">
-              <div>
-                <h3>${eje.titulo}</h3>
-                <div class="axis-sub">${eje.subtitulo}</div>
-                <div style="font-size:0.94rem; color:var(--text-muted);">${marked.parse(eje.descripcion || '')}</div>
-              </div>
-              ${eje.imagen ? `<img src="${eje.imagen}" alt="${eje.titulo}">` : ''}
-            </div>
-          `).join('');
-        }
-
-        if (data.redEnfermeria) {
-          document.getElementById('red-titulo').textContent = data.redEnfermeria.titulo || 'RED DE ENFERMERÍA';
-          document.getElementById('red-intro').textContent = data.redEnfermeria.intro || '';
-          document.getElementById('red-pilares-intro').textContent = data.redEnfermeria.pilaresIntro || '';
-          document.getElementById('red-pilares-container').innerHTML = (data.redEnfermeria.pilares || []).map((p, idx) => `
-            <div class="axis-card ${colors[idx % 3]}">
-              <div>
-                <h3>${p.titulo}</h3>
-                <div class="axis-sub">${p.subtitulo || ''}</div>
-                <div style="font-size:0.94rem; color:var(--text-muted);">${marked.parse(p.descripcion || '')}</div>
-              </div>
-              ${p.imagen ? `<img src="${p.imagen}" alt="${p.titulo}">` : ''}
-            </div>
-          `).join('');
-
-          document.getElementById('red-cap-intro').textContent = data.redEnfermeria.capacitacionesIntro || '';
-          document.getElementById('red-capacitaciones-container').innerHTML = (data.redEnfermeria.capacitaciones || []).map((c, idx) => `
-            <div class="axis-card ${colors[idx % 3]}">
-              <div>
-                <h3>${c.titulo}</h3>
-                <div class="axis-sub">${c.fecha || ''} ${c.estado ? '· ' + c.estado : ''}</div>
-                <div style="font-size:0.94rem; color:var(--text-muted);">${marked.parse(c.descripcion || '')}</div>
-              </div>
-              ${c.imagen ? `<img src="${c.imagen}" alt="${c.titulo}">` : ''}
-            </div>
-          `).join('');
-        }
-
-        if (data.serParte) {
-          document.getElementById('serparte-titulo').textContent = data.serParte.titulo || 'SÉ PARTE DE NUESTRA RED DE ENFERMERÍA';
-          document.getElementById('serparte-intro').textContent = data.serParte.intro || '';
-          document.getElementById('serparte-beneficios-titulo').textContent = data.serParte.beneficiosTitulo || '¿QUÉ HACEMOS COMO RED?';
-          document.getElementById('serparte-descripcion').innerHTML = marked.parse(data.serParte.descripcion || '');
-          document.getElementById('serparte-requisitos-lista').innerHTML = (data.serParte.puntos || [])
-            .map(item => `<li>${item}</li>`).join('');
-
-          document.getElementById('serparte-opciones-container').innerHTML = (data.serParte.opcionesEstudiantes || []).map((op, idx) => `
-            <div class="hybrid-card ${idx === 0 ? 'private' : 'public'}">
-              <div>
-                <span class="musa-tag">${op.etiqueta || 'Estudiantes'}</span>
-                <h3>${op.titulo || ''}</h3>
-                <p style="font-size:0.95rem; color:var(--text-muted);">${op.descripcion || ''}</p>
-                <ul>${(op.puntos || []).map(pt => `<li>${pt}</li>`).join('')}</ul>
-              </div>
-              ${op.accion === 'capitulos'
-                ? `<button type="button" class="musa-btn outline" onclick="mostrarVista('capitulos')">${op.textoBoton || 'Ir a Capítulos Estudiantiles'}</button>`
-                : `<button type="button" class="musa-btn" onclick="document.getElementById('formulario-ser-parte').scrollIntoView({behavior:'smooth'})">${op.textoBoton || 'Pedir información'}</button>`}
-            </div>
-          `).join('');
-
-          if (data.serParte.formspreeUrl) {
-            document.getElementById('joinForm').setAttribute('action', data.serParte.formspreeUrl);
-          }
-          if (data.serParte.correoMasInfo) {
-            document.getElementById('serparte-correo-info').innerHTML =
-              `¿Necesitas más información específica sobre la Red de Enfermería? Escríbenos directamente a <a href="mailto:${data.serParte.correoMasInfo}">${data.serParte.correoMasInfo}</a>.`;
-          }
-        }
-
-        if (data.proyectos) {
-          document.getElementById('proyectos-titulo').textContent = data.proyectos.titulo || 'NUESTROS PROYECTOS';
-          document.getElementById('proyectos-intro').textContent = data.proyectos.intro || '';
-          if (data.proyectos.ctaTitulo) document.getElementById('proyectos-cta-titulo').textContent = data.proyectos.ctaTitulo;
-          if (data.proyectos.ctaTexto) document.getElementById('proyectos-cta-texto').textContent = data.proyectos.ctaTexto;
-
-          const pList = document.getElementById('proyectos-list');
-          const listaProyectos = data.proyectos.lista || [];
-          if (listaProyectos.length === 0) {
-            pList.innerHTML = `<div class="musa-post-card"><p style="color:var(--text-muted);">Próximamente publicaremos nuestros proyectos.</p></div>`;
-          } else {
-            pList.innerHTML = listaProyectos.map(pr => `
-              <article class="musa-post-card">
-                ${pr.imagen ? `<img src="${pr.imagen}" class="musa-post-cover" alt="${pr.titulo}">` : ''}
-                <div style="margin-bottom:0.5rem;">${(pr.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join('')}</div>
-                ${pr.subtitulo ? `<div style="font-size:0.82rem; font-weight:700; color:var(--musa-blue); margin-bottom:0.3rem;">${pr.subtitulo}</div>` : ''}
-                <h3 style="font-size:1.35rem; margin-bottom:0.5rem; color:var(--musa-deep-purple);">${pr.titulo || ''}</h3>
-                <div style="color:var(--text-muted); font-size:0.95rem;">${marked.parse(pr.descripcion || '')}</div>
-              </article>
-            `).join('');
-          }
-        }
-
-        if (data.conviccion) {
-          document.getElementById('conviccion-frase').textContent = data.conviccion.frasePrincipal || '';
-          document.getElementById('pilares-container').innerHTML = (data.conviccion.pilares || []).map(p => `
-            <div>
-              <div class="pill-header">${p.titulo}</div>
-              <p style="font-size:0.94rem; color:var(--text-muted);">${p.descripcion}</p>
-            </div>
-          `).join('');
-          document.getElementById('cierre-frase').innerHTML = data.conviccion.fraseCierreHtml || '';
-        }
-
-        if (data.capitulos) {
-          document.getElementById('gov-kicker').textContent = data.capitulos.etiqueta || '';
-          document.getElementById('gov-intro').innerHTML = marked.parse(data.capitulos.intro || '');
-          document.getElementById('gov-cards-container').innerHTML = (data.capitulos.roles || []).map(rol => `
-            <div class="gov-card">
-              <div class="gov-num">${rol.cantidad}</div>
-              <h3>${rol.cargo}</h3>
-              <p>${rol.descripcion}</p>
-            </div>
-          `).join('');
-          document.getElementById('gov-requisitos').textContent = data.capitulos.requisitos || '';
-          if (data.capitulos.formspreeUrl) {
-            document.getElementById('capForm').setAttribute('action', data.capitulos.formspreeUrl);
-          }
-        }
-
-        capitulosCreados = data.capitulosCreados || [];
-        renderizarCarruselCapitulos();
-
-        if (data.modeloHibrido) {
-          document.getElementById('hibrido-titulo').textContent = data.modeloHibrido.titulo || 'COLABORA CON MUSA';
-          document.getElementById('hibrido-intro').textContent = data.modeloHibrido.intro || '';
-
-          const cards = [
-            { ...data.modeloHibrido.sectorPrivado, css: 'private', btnClass: 'musa-btn', mod: 'cotizacion' },
-            { ...data.modeloHibrido.sectorPublico, css: 'public', btnClass: 'musa-btn outline', mod: 'brigada' }
-          ];
-
-          document.getElementById('hibrido-cards-container').innerHTML = cards.map(c => `
-            <div class="hybrid-card ${c.css}">
-              <div>
-                <span class="musa-tag">${c.etiqueta}</span>
-                <h3>${c.titulo}</h3>
-                <p style="font-size:0.95rem; color:var(--text-muted);">${c.descripcion}</p>
-                <ul>${(c.puntos || []).map(pt => `<li>${pt}</li>`).join('')}</ul>
-              </div>
-              <button type="button" class="${c.btnClass}" onclick="seleccionarModalidadColab('${c.mod}')">${c.textoBoton}</button>
-            </div>
-          `).join('');
-
-          if (data.modeloHibrido.formspreeUrl) {
-            document.getElementById('colabForm').setAttribute('action', data.modeloHibrido.formspreeUrl);
-          }
-        }
-
-        musaPosts = data.noticias || data.posts || [];
-        construirBarraTags();
-        renderizarListaBlog();
-        renderizarCarrusel();
-        renderizarActividadesEnfermeria();
-        reiniciarTemporizadorCarrusel();
-
-        if (data.contacto) {
-          document.getElementById('footer-texto').innerHTML =
-            `${data.contacto.textoFooter || ''} · Instagram: <a href="${data.contacto.instagramUrl || '#'}" target="_blank" rel="noopener">${data.contacto.instagramHandle || ''}</a> · Correo: <a href="mailto:${data.contacto.correo || ''}">${data.contacto.correo || ''}</a>`;
-        }
-      } catch (err) {
-        console.error('Error cargando datos.json:', err);
+    function renderEnfermeriaBlog() {
+      const box = document.getElementById("red-blog-list");
+      const posts = musaPosts.filter(p => (p.tags || []).some(t => normalizarTag(t) === "enfermeria"));
+      if (!posts.length) {
+        box.innerHTML = `<div class="musa-post-card"><p style="color:var(--text-muted);">Pronto compartiremos publicaciones etiquetadas en <strong>ENFERMERÍA</strong>.</p></div>`;
+        return;
       }
+      box.innerHTML = posts.map(p => {
+        const idx = musaPosts.indexOf(p);
+        return `
+          <article class="musa-post-card">
+            <div style="margin-bottom:0.4rem;">${p.origenNombre ? `<span class="musa-tag chapter">${p.origenNombre}</span>` : ""}${(p.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join("")}</div>
+            <h3 style="font-size:1.2rem; color:var(--musa-navy); margin-bottom:0.4rem;">${p.titulo || ""}</h3>
+            <p style="color:var(--text-muted); font-size:0.93rem;">${p.resumen || ""}</p>
+            <button type="button" class="musa-btn" style="margin-top:0.8rem;" onclick="abrirEntradaDesdeCarrusel(${idx})">Leer</button>
+          </article>`;
+      }).join("");
     }
 
-    function openMusaPost(i) {
+    window.openMusaPost = (i) => {
       const p = musaPosts[i];
       if (!p) return;
-      document.getElementById('tag-filter-bar').style.display = 'none';
-      document.getElementById('musa-posts-list').style.display = 'none';
-      document.getElementById('msp-tags').innerHTML = (p.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join('');
-      document.getElementById('msp-date').textContent = p.fecha || '';
-      document.getElementById('msp-title').textContent = p.titulo || '';
-      const img = document.getElementById('msp-img');
-      if (p.imagen) { img.src = p.imagen; img.style.display = 'block'; } else { img.style.display = 'none'; }
-      document.getElementById('msp-body').innerHTML = marked.parse(p.contenido || '');
-      document.getElementById('musa-single-post').style.display = 'block';
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.getElementById("tag-filter-bar").style.display = "none";
+      document.getElementById("musa-posts-list").style.display = "none";
+      document.getElementById("msp-tags").innerHTML = `${p.origenNombre ? `<span class="musa-tag chapter">${p.origenNombre}</span>` : ""}${(p.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join("")}`;
+      document.getElementById("msp-date").textContent = p.fecha || "";
+      document.getElementById("msp-title").textContent = p.titulo || "";
+      const img = document.getElementById("msp-img");
+      const cover = (Array.isArray(p.imagenes) && p.imagenes[0]) || p.imagen || "";
+      if (cover) { img.src = cover; img.style.display = "block"; } else { img.style.display = "none"; }
+      document.getElementById("msp-body").innerHTML = marked.parse(p.contenido || "");
+      document.getElementById("musa-single-post").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    window.closeMusaPost = () => {
+      document.getElementById("musa-single-post").style.display = "none";
+      document.getElementById("tag-filter-bar").style.display = "flex";
+      document.getElementById("musa-posts-list").style.display = "block";
+    };
+
+    async function cargarSitioNacional() {
+      let data = structuredClone(DEFAULT_DATA);
+      try {
+        const snap = await getDoc(doc(db, "nacional_sitio", "contenido"));
+        if (snap.exists()) data = { ...data, ...snap.data() };
+      } catch (e) {}
+
+      // Portada e Identidad
+      const p = data.portada || DEFAULT_DATA.portada;
+      document.getElementById("hero-lema").innerHTML = `${p.lemaParte1 || ""}<br><span>${p.lemaParte2 || ""}</span>`;
+      document.getElementById("hero-subtitulo").textContent = p.subtitulo || "";
+      document.getElementById("hero-banner").textContent = p.bannerDerecho || "";
+      if (p.logo) document.getElementById("musa-logo-container").innerHTML = `<img src="${p.logo}" alt="Logo MUSA">`;
+      if (p.fotoPortada) document.getElementById("musa-cover-container").innerHTML = `<img src="${p.fotoPortada}" class="musa-hero-photo" alt="Red MUSA">`;
+
+      const id = data.identidad || DEFAULT_DATA.identidad;
+      document.getElementById("quienes-titulo").textContent = id.quienesTitulo || "¿QUIÉNES SOMOS?";
+      document.getElementById("quienes-texto").innerHTML = marked.parse(id.quienesTexto || "");
+      if (id.fotoQuienes) document.getElementById("musa-quienes-img").innerHTML = `<img src="${id.fotoQuienes}" class="framed-photo" alt="MUSA">`;
+      document.getElementById("enfermeria-titulo").textContent = id.enfermeriaTitulo || "";
+      document.getElementById("enfermeria-subtitulo").textContent = id.enfermeriaSubtitulo || "";
+      document.getElementById("enfermeria-texto-1").innerHTML = marked.parse(id.enfermeriaTexto1 || "");
+      if (id.fotoEnfermeria) document.getElementById("musa-enfermeria-img").innerHTML = `<img src="${id.fotoEnfermeria}" class="framed-photo" alt="Enfermería MUSA">`;
+      document.getElementById("enfermeria-texto-2").innerHTML = marked.parse(id.enfermeriaTexto2 || "");
+      document.getElementById("enfermeria-lista").innerHTML = (id.enfermeriaPuntos || []).map(x => `<li>${x}</li>`).join("");
+
+      const colors = ["", "blue", "pastel"];
+      const ejes = data.ejes || DEFAULT_DATA.ejes;
+      document.getElementById("ejes-intro").textContent = ejes.intro || "";
+      document.getElementById("ejes-container").innerHTML = (ejes.lista || []).map((e, i) => `
+        <div class="axis-card ${colors[i % 3]}">
+          <div><h3>${e.titulo}</h3><div class="axis-sub">${e.subtitulo || ""}</div><div style="font-size:0.93rem; color:var(--text-muted);">${marked.parse(e.descripcion || "")}</div></div>
+          ${e.imagen ? `<img src="${e.imagen}" alt="${e.titulo}">` : ""}
+        </div>`).join("");
+
+      const red = data.redEnfermeria || DEFAULT_DATA.redEnfermeria;
+      document.getElementById("red-titulo").textContent = red.titulo || "RED DE ENFERMERÍA";
+      document.getElementById("red-intro").textContent = red.intro || "";
+      document.getElementById("red-pilares-intro").textContent = red.pilaresIntro || "";
+      document.getElementById("red-pilares-container").innerHTML = (red.pilares || []).map((x, i) => `
+        <div class="axis-card ${colors[i % 3]}"><div><h3>${x.titulo}</h3><div class="axis-sub">${x.subtitulo || ""}</div><div style="font-size:0.92rem; color:var(--text-muted);">${marked.parse(x.descripcion || "")}</div></div></div>`).join("");
+      document.getElementById("red-cap-intro").textContent = red.capacitacionesIntro || "";
+      document.getElementById("red-capacitaciones-container").innerHTML = (red.capacitaciones || []).map((c, i) => `
+        <div class="axis-card ${colors[i % 3]}"><div><h3>${c.titulo}</h3><div class="axis-sub">${c.fecha || ""} · ${c.estado || ""}</div><div style="font-size:0.92rem; color:var(--text-muted);">${marked.parse(c.descripcion || "")}</div></div></div>`).join("");
+
+      document.getElementById("gov-cards-container").innerHTML = (data.rolesCapitulo || DEFAULT_DATA.rolesCapitulo).map(r => `
+        <div class="gov-card"><div class="gov-num">${r.cantidad}</div><h3>${r.cargo}</h3><p>${r.descripcion}</p></div>`).join("");
+
+      document.getElementById("proyectos-list").innerHTML = (data.proyectos || DEFAULT_DATA.proyectos).map(pr => `
+        <article class="musa-post-card">
+          ${pr.imagen ? `<img src="${pr.imagen}" class="musa-post-cover" alt="${pr.titulo}">` : ""}
+          <div style="margin-bottom:0.45rem;">${(pr.tags || []).map(t => `<span class="musa-tag">${t}</span>`).join("")}</div>
+          <h3 style="font-size:1.35rem; color:var(--musa-navy); margin-bottom:0.45rem;">${pr.titulo}</h3>
+          <div style="color:var(--text-muted); font-size:0.94rem;">${marked.parse(pr.descripcion || "")}</div>
+        </article>`).join("");
+
+      // Cargar Sedes Activas (Firestore capitulos + respaldo)
+      capitulosCreados = [...DEFAULT_DATA.sedesDefault];
+      try {
+        const capSnap = await getDocs(collection(db, "capitulos"));
+        if (!capSnap.empty) {
+          capitulosCreados = [];
+          capSnap.forEach(d => capitulosCreados.push({ id: d.id, ...d.data() }));
+        }
+      } catch (e) {}
+      renderCarruselCapitulos();
+
+      // Cargar Blog Unificado: Nacional (nacional_blog) + Capítulos (sitio -> post_)
+      const todosPosts = [];
+      try {
+        const nacSnap = await getDocs(collection(db, "nacional_blog"));
+        nacSnap.forEach(d => todosPosts.push({ id: d.id, origenNombre: "Red Nacional", ...d.data() }));
+      } catch (e) {}
+
+      try {
+        const capBlogSnap = await getDocs(collection(db, "sitio"));
+        capBlogSnap.forEach(d => {
+          const item = d.data();
+          if (d.id.startsWith("post_") || item.tipo === "post") {
+            todosPosts.push({ id: d.id, origenNombre: item.origenNombre || "MUSA La Salle Bajío", ...item });
+          }
+        });
+      } catch (e) {}
+
+      musaPosts = todosPosts.sort((a, b) => (b.fechaOrden || "").localeCompare(a.fechaOrden || "") || (b.creadoEn || 0) - (a.creadoEn || 0));
+      construirBarraTags();
+      renderListaBlog();
+      renderCarruselDestacados();
+      renderEnfermeriaBlog();
     }
 
-    function closeMusaPost() {
-      document.getElementById('musa-single-post').style.display = 'none';
-      document.getElementById('tag-filter-bar').style.display = 'flex';
-      document.getElementById('musa-posts-list').style.display = 'block';
-    }
-
-    document.getElementById('joinForm').addEventListener('submit', function(e) {
-      if (this.getAttribute('action') === '#') {
-        e.preventDefault();
-        document.getElementById('joinFeedback').textContent = 'Solicitud registrada en vista previa (configura formspreeUrl en datos.json para recibir envíos).';
-        this.reset();
-      }
+    // ENVÍO DE FORMULARIOS A FIRESTORE
+    document.getElementById("joinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("joinFeedback");
+      const btn = document.getElementById("join-submit-btn");
+      btn.disabled = true; fb.textContent = "Enviando solicitud..."; fb.className = "form-feedback";
+      try {
+        await addDoc(collection(db, "solicitudes_ingreso"), {
+          nombre: document.getElementById("join-nombre").value.trim(),
+          correo: document.getElementById("join-correo").value.trim().toLowerCase(),
+          whatsapp: document.getElementById("join-whatsapp").value.trim(),
+          ciudad: document.getElementById("join-ciudad").value.trim(),
+          modalidad: document.getElementById("join-modalidad").value,
+          institucion: document.getElementById("join-institucion").value.trim(),
+          estado: "pendiente",
+          creadoEn: Date.now()
+        });
+        fb.textContent = "¡Solicitud enviada! La Dirección Nacional se pondrá en contacto contigo pronto.";
+        fb.className = "form-feedback ok";
+        e.target.reset();
+      } catch (err) {
+        fb.textContent = "Error al enviar solicitud. Intenta de nuevo.";
+        fb.className = "form-feedback err";
+      } finally { btn.disabled = false; }
     });
 
-    document.getElementById('colabForm').addEventListener('submit', function(e) {
-      if (this.getAttribute('action') === '#') {
-        e.preventDefault();
-        document.getElementById('colabFeedback').textContent = 'Solicitud de colaboración registrada en vista previa (configura formspreeUrl en datos.json para recibir envíos).';
-        this.reset();
-      }
+    document.getElementById("capForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("capFeedback");
+      const btn = document.getElementById("cap-submit-btn");
+      btn.disabled = true; fb.textContent = "Enviando postulación..."; fb.className = "form-feedback";
+      try {
+        await addDoc(collection(db, "solicitudes_sedes"), {
+          tipoSede: document.getElementById("cap-tipo").value,
+          nombre: document.getElementById("cap-nombre").value.trim(),
+          institucion: document.getElementById("cap-institucion").value.trim(),
+          ciudad: document.getElementById("cap-ciudad").value.trim(),
+          correo: document.getElementById("cap-correo").value.trim().toLowerCase(),
+          telefono: document.getElementById("cap-telefono").value.trim(),
+          mensaje: document.getElementById("cap-mensaje").value.trim(),
+          estado: "pendiente",
+          creadoEn: Date.now()
+        });
+        fb.textContent = "¡Postulación registrada! Revisaremos tu propuesta y te contactaremos en un máximo de 15 días.";
+        fb.className = "form-feedback ok";
+        e.target.reset();
+      } catch (err) {
+        fb.textContent = "Error al enviar postulación. Intenta de nuevo.";
+        fb.className = "form-feedback err";
+      } finally { btn.disabled = false; }
     });
 
-    document.getElementById('capForm').addEventListener('submit', function(e) {
-      if (this.getAttribute('action') === '#') {
-        e.preventDefault();
-        document.getElementById('capFeedback').textContent = 'Solicitud de capítulo estudiantil registrada en vista previa (configura capitulos.formspreeUrl en datos.json para recibir envíos).';
-        this.reset();
-      }
+    document.getElementById("colabForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("colabFeedback");
+      const btn = document.getElementById("colab-submit-btn");
+      btn.disabled = true; fb.textContent = "Enviando solicitud..."; fb.className = "form-feedback";
+      try {
+        await addDoc(collection(db, "solicitudes_colaboracion"), {
+          nombre: document.getElementById("colab-nombre").value.trim(),
+          institucion: document.getElementById("colab-institucion").value.trim(),
+          correo: document.getElementById("colab-correo").value.trim().toLowerCase(),
+          telefono: document.getElementById("colab-telefono").value.trim(),
+          ciudad: document.getElementById("colab-ciudad").value.trim(),
+          modalidad: document.getElementById("colab-modalidad").value,
+          mensaje: document.getElementById("colab-mensaje").value.trim(),
+          estado: "abierta",
+          capituloAsignado: "",
+          creadoEn: Date.now()
+        });
+        fb.textContent = "¡Solicitud recibida! Ha sido canalizada a los Capítulos y Clubes disponibles en tu ciudad.";
+        fb.className = "form-feedback ok";
+        e.target.reset();
+      } catch (err) {
+        fb.textContent = "Error al enviar solicitud. Intenta de nuevo.";
+        fb.className = "form-feedback err";
+      } finally { btn.disabled = false; }
     });
 
-    loadMusaSite();
+    cargarSitioNacional();
   </script>
 </body>
 </html>
