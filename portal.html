@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Red MUSA | Acceso Miembros y Líderes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --musa-navy: #1b365d;
+      --musa-blue: #4a76b8;
+      --musa-pastel-blue: #a8c5eb;
+      --musa-sky: #ebf3ff;
+      --musa-sky-soft: #f4f8ff;
+      --musa-lilac-soft: #f3eaf8;
+      --musa-cream: #fcfbf5;
+      --text-dark: #162235;
+      --text-muted: #465872;
+      --success: #067647;
+      --danger: #b42318;
+      --warning: #b54708;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--musa-cream);
+      color: var(--text-dark);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .display-title { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+
+    /* LOGIN */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+    .login-card {
+      background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue);
+      border-radius: 22px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 430px;
+      box-shadow: 0 12px 30px rgba(27, 54, 93, 0.08);
+    }
+    .login-card h1 { font-size: 2rem; color: var(--musa-navy); margin-bottom: 0.25rem; }
+    .login-sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.4rem; }
+
+    /* TOPBAR ESTÁTICO (NO FIJO) */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--musa-pastel-blue);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .topbar-brand { font-family: 'Anton', sans-serif; font-size: 1.4rem; color: var(--musa-navy); text-decoration: none; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: var(--musa-sky); color: var(--musa-navy);
+      font-size: 0.8rem; font-weight: 700; padding: 0.28rem 0.75rem; border-radius: 999px;
+    }
+    .role-badge {
+      background: var(--musa-navy); color: #ffffff; font-size: 0.7rem; font-weight: 800;
+      text-transform: uppercase; padding: 0.22rem 0.65rem; border-radius: 999px;
+    }
+
+    /* MENÚ DESPLEGABLE */
+    .admin-menu-dropdown { position: relative; }
+    .admin-menu-panel {
+      position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue); border-radius: 16px; padding: 0.5rem;
+      min-width: 245px; display: none; flex-direction: column; gap: 0.25rem;
+      box-shadow: 0 12px 28px rgba(27, 54, 93, 0.16); z-index: 80;
+    }
+    .admin-menu-dropdown.open .admin-menu-panel { display: flex; }
+    .menu-nav-btn {
+      background: transparent; color: var(--musa-navy); border: none; padding: 0.6rem 0.9rem;
+      border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+      display: flex; align-items: center; justify-content: space-between; text-align: left; font-family: inherit;
+    }
+    .menu-nav-btn:hover { background: var(--musa-sky); }
+    .menu-nav-btn.is-active { background: var(--musa-navy); color: #ffffff; }
+
+    /* CONTENEDOR PRINCIPAL */
+    .portal-main { max-width: 1040px; margin: 1.5rem auto 4rem; padding: 0 1rem; }
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 1.75rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.12);
+    }
+    .welcome-banner h1 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); margin-bottom: 0.35rem; }
+    .welcome-banner p { color: var(--musa-sky); font-size: 0.94rem; }
+
+    .panel-section { display: none; }
+    .panel-section.is-active { display: block; }
+
+    /* TARJETAS COLAPSABLES */
+    details.card-collapsible {
+      background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue);
+      border-radius: 18px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+    details.card-collapsible > summary {
+      list-style: none; cursor: pointer; padding: 1.1rem 1.35rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; user-select: none;
+    }
+    details.card-collapsible > summary::-webkit-details-marker { display: none; }
+    .summary-title {
+      font-family: 'Anton', Impact, sans-serif; font-size: clamp(1.15rem, 3.5vw, 1.35rem);
+      color: var(--musa-navy); letter-spacing: 0.02em;
+    }
+    .summary-chevron { font-size: 1.15rem; color: var(--musa-navy); transition: transform 0.2s ease; }
+    details.card-collapsible[open] > summary .summary-chevron { transform: rotate(180deg); }
+    .card-body { padding: 0 1.35rem 1.35rem; }
+    .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.1rem; }
+
+    /* TARJETAS DE CONTENIDO */
+    .feed-card {
+      border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 14px;
+      padding: 1.15rem;
+      background: var(--musa-sky-soft);
+      margin-bottom: 0.95rem;
+    }
+    .feed-card.importante { border-color: var(--danger); background: #fff5f6; }
+    .feed-card h3 { font-size: 1.05rem; color: var(--musa-navy); margin: 0.3rem 0; }
+    .feed-meta { font-size: 0.78rem; font-weight: 700; color: var(--musa-blue); margin-bottom: 0.4rem; }
+    .pill-tag {
+      display: inline-block; background: var(--musa-navy); color: #ffffff;
+      font-size: 0.68rem; font-weight: 800; padding: 0.18rem 0.6rem; border-radius: 999px;
+      text-transform: uppercase; margin-right: 0.35rem;
+    }
+    .pill-tag.ok { background: var(--success); }
+    .pill-tag.warn { background: var(--warning); }
+    .pill-tag.chapter { background: var(--musa-lilac-soft); color: #4a145c; }
+
+    /* FORMULARIOS Y BOTONES */
+    .form-group { margin-bottom: 0.95rem; }
+    .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--musa-navy); margin-bottom: 0.3rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue);
+      border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 16px; background: var(--musa-cream);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
+
+    .btn {
+      background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy);
+      padding: 0.6rem 1.25rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit;
+    }
+    .btn.outline { background: transparent; color: var(--musa-navy); }
+    .btn.success { background: var(--success); border-color: var(--success); }
+    .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn.small { padding: 0.4rem 0.85rem; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-msg { margin-top: 0.75rem; font-size: 0.86rem; font-weight: 700; }
+    .status-msg.ok { color: var(--success); }
+    .status-msg.err { color: var(--danger); }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 0.75rem 1rem; }
+      .admin-menu-dropdown, #admin-menu-trigger { width: 100%; justify-content: center; }
+      .admin-menu-panel { left: 0; right: 0; width: 100%; }
+      .card-body { padding: 0 1rem 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VISTA LOGIN -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <h1 class="display-title">PORTAL RED MUSA</h1>
+      <p class="login-sub">Inicia sesión con las mismas credenciales de tu Capítulo, Club o cuenta Nacional.</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Correo registrado</label>
+          <input type="email" id="login-email" required placeholder="tu.correo@ejemplo.com" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn" id="login-btn" style="width:100%; justify-content:center;">Entrar al Portal</button>
+        <p id="login-status" class="status-msg"></p>
+      </form>
+      <div style="text-align:center; margin-top:1.1rem;">
+        <a href="index.html" style="font-size:0.84rem; color:var(--musa-blue); font-weight:700; text-decoration:none;">← Volver a somosmusa.com.mx</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA PORTAL INTERNO -->
+  <div id="portal-view" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="topbar-brand">RED MUSA</a>
+        <span class="user-chip" id="topbar-user-name">Cargando...</span>
+        <span class="role-badge" id="topbar-role-badge">MIEMBRO</span>
+      </div>
+      <div class="admin-menu-dropdown" id="admin-menu-dropdown">
+        <button type="button" class="btn small" id="admin-menu-trigger">Menú del Portal ▾</button>
+        <div class="admin-menu-panel">
+          <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro MUSA</button>
+          <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Capacitaciones y Congresos</button>
+          <button type="button" class="menu-nav-btn" data-tab="solicitudes" id="nav-btn-solicitudes" style="display:none;">Solicitudes por Ciudad</button>
+          <button type="button" class="menu-nav-btn" data-tab="master" id="nav-btn-master" style="display:none;">Gestión Nacional (Master)</button>
+          <hr style="border:none; border-top:1px solid var(--musa-sky); margin:0.2rem 0;">
+          <a href="https://correo.somosmusa.com.mx" target="_blank" rel="noopener" class="menu-nav-btn">Correo MUSA ↗</a>
+          <a href="index.html" target="_blank" rel="noopener" class="menu-nav-btn">Ver sitio público ↗</a>
+          <button type="button" class="menu-nav-btn" id="logout-btn" style="color:var(--danger);">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <div class="welcome-banner">
+        <h1 class="display-title">BIENVENIDO A PORTAL MUSA</h1>
+        <p id="welcome-sub">Espacio interno de la Red Nacional de Enfermería y Arteterapia para avisos, formación en línea y coordinación de sedes.</p>
+      </div>
+
+      <!-- PESTAÑA 1: MURO INTERNO -->
+      <section id="tab-muro" class="panel-section is-active">
+        <details class="card-collapsible" id="crear-aviso-box" style="display:none;">
+          <summary><span class="summary-title">PUBLICAR AVISO NACIONAL</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <form id="aviso-nacional-form">
+              <div class="form-row">
+                <div class="form-group"><label for="av-titulo">Título</label><input type="text" id="av-titulo" required placeholder="Ej. Convocatoria Congreso Nacional MUSA" /></div>
+                <div class="form-group">
+                  <label for="av-tipo">Prioridad</label>
+                  <select id="av-tipo">
+                    <option value="normal">Aviso general</option>
+                    <option value="importante">Importante (resaltado)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label for="av-texto">Mensaje</label><textarea id="av-texto" rows="3" required placeholder="Escribe el comunicado para toda la Red..."></textarea></div>
+              <button type="submit" class="btn">Publicar en el Muro</button>
+              <p id="av-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">AVISOS Y COMUNICADOS DE LA RED</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body"><div id="muro-avisos-list">Cargando avisos...</div></div>
+        </details>
+
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">PUBLICACIONES DESTACADAS DEL BLOG</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body"><div id="muro-blog-list">Cargando publicaciones...</div></div>
+        </details>
+      </section>
+
+      <!-- PESTAÑA 2: CAPACITACIONES Y CONGRESOS -->
+      <section id="tab-capacitaciones" class="panel-section">
+        <details class="card-collapsible" id="crear-cap-box" style="display:none;">
+          <summary><span class="summary-title">PROGRAMAR CAPACITACIÓN O CONGRESO EN LÍNEA</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <form id="cap-sesion-form">
+              <div class="form-row">
+                <div class="form-group"><label for="ses-titulo">Nombre de la sesión</label><input type="text" id="ses-titulo" required placeholder="Ej. Taller de Arteterapia Clínica" /></div>
+                <div class="form-group"><label for="ses-fecha">Fecha y hora</label><input type="text" id="ses-fecha" required placeholder="Ej. 15 de diciembre · 18:00 hrs" /></div>
+              </div>
+              <div class="form-group"><label for="ses-link">Enlace de la sala (Jitsi, Meet, Zoom o Teams)</label><input type="url" id="ses-link" required placeholder="https://meet.jit.si/RedMUSA-Sesion1" /></div>
+              <div class="form-group"><label for="ses-desc">Descripción / Ponente</label><textarea id="ses-desc" rows="2" required placeholder="Breve descripción y requisitos..."></textarea></div>
+              <button type="submit" class="btn">Publicar sesión</button>
+              <p id="ses-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">SALAS EN LÍNEA Y AGENDA DE FORMACIÓN</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Conéctate directamente a las capacitaciones y congresos de Red MUSA.</p>
+            <div id="capacitaciones-list">Cargando agenda...</div>
+          </div>
+        </details>
+      </section>
+
+      <!-- PESTAÑA 3: SOLICITUDES INSTITUCIONALES POR CIUDAD (LÍDERES Y MASTER) -->
+      <section id="tab-solicitudes" class="panel-section">
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">SOLICITUDES DE INSTITUCIONES POR CIUDAD</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Revisa las solicitudes enviadas desde <strong>somosmusa.com.mx</strong>. Si tu Capítulo o Club tiene disponibilidad en esa ciudad, acéptala para darle seguimiento.</p>
+            <div id="solicitudes-colab-list">Cargando solicitudes...</div>
+          </div>
+        </details>
+      </section>
+
+      <!-- PESTAÑA 4: GESTIÓN NACIONAL (SOLO MASTER) -->
+      <section id="tab-master" class="panel-section">
+        <details class="card-collapsible">
+          <summary><span class="summary-title">EDITOR DEL SITIO PÚBLICO (REEMPLAZA PAGES CMS)</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Los cambios que guardes aquí se reflejan al instante en <strong>somosmusa.com.mx</strong>.</p>
+            <form id="cms-form">
+              <div class="form-row">
+                <div class="form-group"><label for="cms-lema1">Lema (parte 1)</label><input type="text" id="cms-lema1" required /></div>
+                <div class="form-group"><label for="cms-lema2">Lema (parte 2)</label><input type="text" id="cms-lema2" required /></div>
+              </div>
+              <div class="form-group"><label for="cms-subtitulo">Subtítulo oficial</label><input type="text" id="cms-subtitulo" required /></div>
+              <div class="form-group"><label for="cms-banner">Banner inferior de portada</label><input type="text" id="cms-banner" required /></div>
+              <div class="form-group"><label for="cms-quienes">Texto ¿Quiénes somos? (soporta **negritas**)</label><textarea id="cms-quienes" rows="3" required></textarea></div>
+              <button type="submit" class="btn">Guardar cambios en el sitio</button>
+              <p id="cms-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="card-collapsible">
+          <summary><span class="summary-title">PUBLICAR EN BLOG NACIONAL</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <form id="blog-nac-form">
+              <div class="form-row">
+                <div class="form-group"><label for="bn-titulo">Título</label><input type="text" id="bn-titulo" required /></div>
+                <div class="form-group"><label for="bn-fecha">Fecha visible</label><input type="text" id="bn-fecha" required placeholder="Ej. 2 de diciembre 2026" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="bn-tags">Etiquetas (separadas por coma)</label><input type="text" id="bn-tags" value="destacado, ENFERMERÍA" /></div>
+                <div class="form-group"><label for="bn-img">URL de imagen (opcional)</label><input type="url" id="bn-img" placeholder="https://..." /></div>
+              </div>
+              <div class="form-group"><label for="bn-resumen">Resumen breve</label><textarea id="bn-resumen" rows="2" required></textarea></div>
+              <div class="form-group"><label for="bn-contenido">Contenido completo</label><textarea id="bn-contenido" rows="4" required></textarea></div>
+              <button type="submit" class="btn">Publicar en Blog Nacional</button>
+              <p id="bn-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="card-collapsible">
+          <summary><span class="summary-title">REGISTRAR NUEVO CAPÍTULO O CLUB EN EL DIRECTORIO</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <form id="alta-sede-form">
+              <div class="form-row">
+                <div class="form-group"><label for="sede-nombre">Nombre oficial</label><input type="text" id="sede-nombre" required placeholder="Ej. Capítulo UNAM / Club MUSA Bajío" /></div>
+                <div class="form-group"><label for="sede-ciudad">Ciudad y estado</label><input type="text" id="sede-ciudad" required placeholder="Ej. León, Guanajuato" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="sede-subdominio">Subdominio o URL</label><input type="text" id="sede-subdominio" required placeholder="ej. unam.somosmusa.com.mx" /></div>
+                <div class="form-group">
+                  <label for="sede-estado">Tipo / Estado</label>
+                  <select id="sede-estado">
+                    <option value="Capítulo Activo">Capítulo Estudiantil Activo</option>
+                    <option value="Club MUSA Activo">Club MUSA Activo</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label for="sede-resumen">Resumen breve</label><textarea id="sede-resumen" rows="2" required></textarea></div>
+              <button type="submit" class="btn">Dar de alta sede</button>
+              <p id="sede-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">POSTULACIONES DE MEMBRESÍA Y NUEVAS SEDES</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <h4 style="color:var(--musa-navy); margin-bottom:0.5rem;">Solicitudes de Capítulos / Clubes</h4>
+            <div id="master-sedes-sol-list" style="margin-bottom:1.25rem;">Cargando...</div>
+            <h4 style="color:var(--musa-navy); margin-bottom:0.5rem;">Solicitudes de Membresía Nacional</h4>
+            <div id="master-ingreso-list">Cargando...</div>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MASTER_EMAILS = ["lasallebjx@somosmusa.com.mx", "contacto@somosmusa.com.mx"];
+    let currentUserData = null;
+
+    // Menú desplegable
+    const menuDrop = document.getElementById("admin-menu-dropdown");
+    document.getElementById("admin-menu-trigger").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDrop.classList.toggle("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!menuDrop.contains(e.target)) menuDrop.classList.remove("open");
+    });
+
+    document.querySelectorAll(".menu-nav-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".panel-section").forEach(s => s.classList.remove("is-active"));
+        document.getElementById(`tab-${tab}`).classList.add("is-active");
+        document.querySelectorAll(".menu-nav-btn[data-tab]").forEach(b => b.classList.toggle("is-active", b === btn));
+        menuDrop.classList.remove("open");
+      });
+    });
+
+    // Login / Logout
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("login-status");
+      const btn = document.getElementById("login-btn");
+      btn.disabled = true; st.textContent = "Verificando acceso..."; st.className = "status-msg";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
+      } catch (err) {
+        st.textContent = "Correo o contraseña incorrectos.";
+        st.className = "status-msg err";
+      } finally { btn.disabled = false; }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById("login-view").style.display = "flex";
+        document.getElementById("portal-view").style.display = "none";
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      let rol = MASTER_EMAILS.includes(email) ? "master" : "miembro";
+      let nombre = email.split("@")[0];
+      let sede = "Red Nacional MUSA";
+
+      // Buscar perfil en la colección usuarios / equipo si existe
+      try {
+        const uSnap = await getDocs(collection(db, "usuarios"));
+        uSnap.forEach(d => {
+          const u = d.data();
+          if ((u.correo || "").toLowerCase() === email) {
+            nombre = u.apodo || u.nombre || nombre;
+            if (!MASTER_EMAILS.includes(email) && u.rol) rol = u.rol.toLowerCase();
+            if (u.sede || u.capitulo) sede = u.sede || u.capitulo;
+          }
+        });
+      } catch (e) {}
+
+      currentUserData = { email, nombre, rol, sede };
+
+      document.getElementById("login-view").style.display = "none";
+      document.getElementById("portal-view").style.display = "block";
+      document.getElementById("topbar-user-name").textContent = nombre;
+      document.getElementById("topbar-role-badge").textContent = rol.toUpperCase();
+
+      const esMaster = rol === "master";
+      const esLiderOMaster = esMaster || rol === "lider" || rol === "sublider";
+
+      document.getElementById("nav-btn-solicitudes").style.display = esLiderOMaster ? "flex" : "none";
+      document.getElementById("nav-btn-master").style.display = esMaster ? "flex" : "none";
+      document.getElementById("crear-aviso-box").style.display = esMaster ? "block" : "none";
+      document.getElementById("crear-cap-box").style.display = esMaster ? "block" : "none";
+
+      cargarMuro();
+      cargarCapacitaciones();
+      if (esLiderOMaster) cargarSolicitudesColab();
+      if (esMaster) cargarDatosMaster();
+    });
+
+    async function cargarMuro() {
+      const avList = document.getElementById("muro-avisos-list");
+      try {
+        const snap = await getDocs(collection(db, "nacional_avisos"));
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+        avList.innerHTML = items.length ? items.map(a => `
+          <div class="feed-card ${a.prioridad === "importante" ? "importante" : ""}">
+            <span class="pill-tag ${a.prioridad === "importante" ? "warn" : ""}">${a.prioridad === "importante" ? "Importante" : "Aviso Nacional"}</span>
+            <h3>${a.titulo}</h3>
+            <p style="font-size:0.9rem; white-space:pre-wrap;">${a.texto}</p>
+          </div>`).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay avisos nacionales publicados aún.</p>`;
+      } catch (e) { avList.innerHTML = "Error al cargar avisos."; }
+
+      const blList = document.getElementById("muro-blog-list");
+      const posts = [];
+      try {
+        const s1 = await getDocs(collection(db, "nacional_blog"));
+        s1.forEach(d => posts.push({ origen: "Red Nacional", ...d.data() }));
+      } catch (e) {}
+      try {
+        const s2 = await getDocs(collection(db, "sitio"));
+        s2.forEach(d => {
+          const x = d.data();
+          if (d.id.startsWith("post_") || x.tipo === "post") posts.push({ origen: "MUSA La Salle Bajío", ...x });
+        });
+      } catch (e) {}
+      posts.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+      blList.innerHTML = posts.slice(0, 5).map(p => `
+        <div class="feed-card">
+          <span class="pill-tag chapter">${p.origen}</span>
+          <div class="feed-meta">${p.fecha || ""}</div>
+          <h3>${p.titulo || ""}</h3>
+          <p style="font-size:0.88rem; color:var(--text-muted);">${p.resumen || ""}</p>
+        </div>`).join("") || `<p style="color:var(--text-muted); font-size:0.9rem;">Sin publicaciones recientes.</p>`;
+    }
+
+    async function cargarCapacitaciones() {
+      const box = document.getElementById("capacitaciones-list");
+      try {
+        const snap = await getDocs(collection(db, "nacional_capacitaciones"));
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+        box.innerHTML = items.length ? items.map(c => `
+          <div class="feed-card">
+            <span class="pill-tag ok">En línea</span>
+            <div class="feed-meta">${c.fecha}</div>
+            <h3>${c.titulo}</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;">${c.descripcion}</p>
+            <a href="${c.link}" target="_blank" rel="noopener" class="btn small">Entrar a la sala ↗</a>
+          </div>`).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay sesiones programadas por el momento.</p>`;
+      } catch (e) { box.innerHTML = "Error al cargar agenda."; }
+    }
+
+    async function cargarSolicitudesColab() {
+      const box = document.getElementById("solicitudes-colab-list");
+      try {
+        const snap = await getDocs(collection(db, "solicitudes_colaboracion"));
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+        box.innerHTML = items.length ? items.map(s => `
+          <div class="feed-card">
+            <span class="pill-tag ${s.estado === "asignada" ? "ok" : "warn"}">${s.estado === "asignada" ? "Asignada a: " + s.capituloAsignado : "Disponible"}</span>
+            <span class="pill-tag chapter">${s.ciudad || "Sin ciudad"}</span>
+            <h3>${s.institucion} (${s.modalidad})</h3>
+            <div class="feed-meta">Contacto: ${s.nombre} · ${s.correo} · ${s.telefono}</div>
+            <p style="font-size:0.88rem; margin-bottom:0.75rem;">${s.mensaje}</p>
+            ${s.estado !== "asignada" ? `<button type="button" class="btn success small" onclick="aceptarSolicitud('${s.id}')">Aceptar para mi sede</button>` : ""}
+          </div>`).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay solicitudes institucionales registradas.</p>`;
+      } catch (e) { box.innerHTML = "Error al cargar solicitudes."; }
+    }
+
+    window.aceptarSolicitud = async (id) => {
+      if (!confirm(`¿Confirmas aceptar esta solicitud para ${currentUserData.sede}?`)) return;
+      try {
+        await updateDoc(doc(db, "solicitudes_colaboracion", id), {
+          estado: "asignada",
+          capituloAsignado: `${currentUserData.sede} (${currentUserData.nombre})`,
+          asignadaEn: Date.now()
+        });
+        cargarSolicitudesColab();
+      } catch (e) { alert("No se pudo actualizar la solicitud."); }
+    };
+
+    async function cargarDatosMaster() {
+      try {
+        const snap = await getDoc(doc(db, "nacional_sitio", "contenido"));
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.portada) {
+            document.getElementById("cms-lema1").value = d.portada.lemaParte1 || "";
+            document.getElementById("cms-lema2").value = d.portada.lemaParte2 || "";
+            document.getElementById("cms-subtitulo").value = d.portada.subtitulo || "";
+            document.getElementById("cms-banner").value = d.portada.bannerDerecho || "";
+          }
+          if (d.identidad) document.getElementById("cms-quienes").value = d.identidad.quienesTexto || "";
+        }
+      } catch (e) {}
+
+      const sedesBox = document.getElementById("master-sedes-sol-list");
+      try {
+        const sSnap = await getDocs(collection(db, "solicitudes_sedes"));
+        const arr = [];
+        sSnap.forEach(d => arr.push(d.data()));
+        sedesBox.innerHTML = arr.length ? arr.map(x => `
+          <div class="feed-card"><span class="pill-tag">${x.tipoSede}</span> <span class="pill-tag chapter">${x.ciudad}</span>
+          <h3>${x.institucion} — ${x.nombre}</h3><div class="feed-meta">${x.correo} · ${x.telefono}</div><p style="font-size:0.86rem;">${x.mensaje}</p></div>`).join("") : `<p style="font-size:0.88rem; color:var(--text-muted);">Sin postulaciones pendientes.</p>`;
+      } catch (e) {}
+
+      const ingBox = document.getElementById("master-ingreso-list");
+      try {
+        const iSnap = await getDocs(collection(db, "solicitudes_ingreso"));
+        const arr = [];
+        iSnap.forEach(d => arr.push(d.data()));
+        ingBox.innerHTML = arr.length ? arr.map(x => `
+          <div class="feed-card"><span class="pill-tag ok">${x.modalidad}</span> <span class="pill-tag chapter">${x.ciudad}</span>
+          <h3>${x.nombre}</h3><div class="feed-meta">${x.correo} · ${x.whatsapp} · ${x.institucion || "Independiente"}</div></div>`).join("") : `<p style="font-size:0.88rem; color:var(--text-muted);">Sin solicitudes de membresía.</p>`;
+      } catch (e) {}
+    }
+
+    // Formularios Master
+    document.getElementById("aviso-nacional-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("av-status");
+      try {
+        await addDoc(collection(db, "nacional_avisos"), {
+          titulo: document.getElementById("av-titulo").value.trim(),
+          prioridad: document.getElementById("av-tipo").value,
+          texto: document.getElementById("av-texto").value.trim(),
+          creadoEn: Date.now()
+        });
+        st.textContent = "Aviso publicado."; st.className = "status-msg ok";
+        e.target.reset(); cargarMuro();
+      } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
+    });
+
+    document.getElementById("cap-sesion-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("ses-status");
+      try {
+        await addDoc(collection(db, "nacional_capacitaciones"), {
+          titulo: document.getElementById("ses-titulo").value.trim(),
+          fecha: document.getElementById("ses-fecha").value.trim(),
+          link: document.getElementById("ses-link").value.trim(),
+          descripcion: document.getElementById("ses-desc").value.trim(),
+          creadoEn: Date.now()
+        });
+        st.textContent = "Sesión programada."; st.className = "status-msg ok";
+        e.target.reset(); cargarCapacitaciones();
+      } catch (err) { st.textContent = "Error al guardar."; st.className = "status-msg err"; }
+    });
+
+    document.getElementById("cms-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("cms-status");
+      try {
+        await setDoc(doc(db, "nacional_sitio", "contenido"), {
+          portada: {
+            lemaParte1: document.getElementById("cms-lema1").value.trim(),
+            lemaParte2: document.getElementById("cms-lema2").value.trim(),
+            subtitulo: document.getElementById("cms-subtitulo").value.trim(),
+            bannerDerecho: document.getElementById("cms-banner").value.trim()
+          },
+          identidad: {
+            quienesTexto: document.getElementById("cms-quienes").value.trim()
+          }
+        }, { merge: true });
+        st.textContent = "¡Cambios guardados en somosmusa.com.mx!"; st.className = "status-msg ok";
+      } catch (err) { st.textContent = "Error al guardar cambios."; st.className = "status-msg err"; }
+    });
+
+    document.getElementById("blog-nac-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("bn-status");
+      try {
+        await addDoc(collection(db, "nacional_blog"), {
+          titulo: document.getElementById("bn-titulo").value.trim(),
+          fecha: document.getElementById("bn-fecha").value.trim(),
+          fechaOrden: new Date().toISOString().slice(0, 10),
+          tags: document.getElementById("bn-tags").value.split(",").map(t => t.trim()).filter(Boolean),
+          imagen: document.getElementById("bn-img").value.trim(),
+          resumen: document.getElementById("bn-resumen").value.trim(),
+          contenido: document.getElementById("bn-contenido").value.trim(),
+          creadoEn: Date.now()
+        });
+        st.textContent = "Publicación agregada al Blog Nacional."; st.className = "status-msg ok";
+        e.target.reset(); cargarMuro();
+      } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
+    });
+
+    document.getElementById("alta-sede-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("sede-status");
+      const sub = document.getElementById("sede-subdominio").value.trim();
+      try {
+        await addDoc(collection(db, "capitulos"), {
+          nombre: document.getElementById("sede-nombre").value.trim(),
+          ubicacion: document.getElementById("sede-ciudad").value.trim(),
+          subdominio: sub.replace(/^https?:\/\//, ""),
+          url: sub.startsWith("http") ? sub : `https://${sub}`,
+          estado: document.getElementById("sede-estado").value,
+          resumen: document.getElementById("sede-resumen").value.trim(),
+          creadoEn: Date.now()
+        });
+        st.textContent = "Sede agregada al directorio nacional."; st.className = "status-msg ok";
+        e.target.reset();
+      } catch (err) { st.textContent = "Error al registrar sede."; st.className = "status-msg err"; }
+    });
+  </script>
+</body>
+</html>
