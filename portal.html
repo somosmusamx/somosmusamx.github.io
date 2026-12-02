@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root {
       --musa-navy: #1b365d;
@@ -15,6 +16,8 @@
       --musa-pastel-blue: #a8c5eb;
       --musa-sky: #ebf3ff;
       --musa-sky-soft: #f4f8ff;
+      --musa-deep-purple: #4a145c;
+      --musa-lilac: #c59cd9;
       --musa-lilac-soft: #f3eaf8;
       --musa-cream: #fcfbf5;
       --text-dark: #162235;
@@ -100,9 +103,14 @@
       padding: 1.65rem 1.5rem;
       margin-bottom: 1.5rem;
       box-shadow: 0 8px 24px rgba(27, 54, 93, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
     .welcome-banner h1 { font-size: clamp(1.75rem, 4.5vw, 2.4rem); margin-bottom: 0.3rem; }
-    .welcome-banner p { color: var(--musa-sky); font-size: 0.93rem; }
+    .welcome-banner p { color: var(--musa-sky); font-size: 0.93rem; max-width: 680px; }
 
     .panel-section { display: none; }
     .panel-section.is-active { display: block; }
@@ -149,7 +157,7 @@
     }
     .pill-tag.ok { background: var(--success); }
     .pill-tag.warn { background: var(--warning); }
-    .pill-tag.chapter { background: var(--musa-lilac-soft); color: #4a145c; }
+    .pill-tag.chapter { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); }
 
     /* INTERACCIONES MURO COMUNIDAD */
     .post-actions-bar {
@@ -214,7 +222,7 @@
     .chat-input-bar { display: flex; gap: 0.5rem; padding: 0.7rem; background: #ffffff; border-top: 1.5px solid var(--musa-sky); }
     .chat-input-bar input { flex: 1; min-width: 0; padding: 0.58rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue); border-radius: 999px; font-size: 16px; font-family: inherit; }
 
-    /* PERFIL Y CREDENCIAL MUSA */
+    /* PERFIL Y CREDENCIAL MUSA (AZUL NACIONAL Y LILA CAPÍTULO) */
     .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
     @media (max-width: 780px) { .profile-grid { grid-template-columns: 1fr; } }
 
@@ -226,14 +234,13 @@
     }
     .id-card-top {
       background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
-      color: #ffffff; padding: 1.1rem 1rem 2.4rem;
+      color: #ffffff; padding: 1.25rem 1rem 4rem;
     }
-    .id-card-top h3 { font-family: 'Anton', sans-serif; font-size: 1.35rem; letter-spacing: 0.04em; margin: 0; }
-    .id-card-top p { font-size: 0.7rem; color: var(--musa-sky); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.15rem; }
+    .id-card-top h3 { font-family: 'Anton', sans-serif; font-size: 1.45rem; letter-spacing: 0.04em; margin: 0; line-height: 1.15; }
 
     .id-card-photo {
-      width: 104px; height: 104px; border-radius: 50%; border: 4px solid #ffffff;
-      margin: -52px auto 0.65rem; overflow: hidden; background: var(--musa-sky);
+      width: 108px; height: 108px; border-radius: 50%; border: 4px solid #ffffff;
+      margin: -54px auto 0.65rem; overflow: hidden; background: var(--musa-sky);
       display: flex; align-items: center; justify-content: center;
       font-size: 2rem; font-weight: 800; color: var(--musa-navy);
       box-shadow: 0 4px 12px rgba(27, 54, 93, 0.18);
@@ -246,17 +253,26 @@
       display: inline-block; margin: 0.4rem 0; background: var(--musa-sky); color: var(--musa-navy);
       font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.75rem; border-radius: 999px; text-transform: uppercase;
     }
-    .id-card-sede { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.75rem; }
+    .id-card-sede { font-size: 0.84rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.75rem; }
     .id-card-matricula {
       background: var(--musa-sky-soft); border: 1.5px dashed var(--musa-blue); border-radius: 10px;
       padding: 0.45rem; font-family: monospace; font-size: 1rem; font-weight: 800;
       color: var(--musa-navy); letter-spacing: 0.06em; margin-bottom: 0.85rem;
     }
-    .id-card-qr { width: 96px; height: 96px; margin: 0 auto; display: block; border-radius: 8px; }
+    .id-card-qr { width: 98px; height: 98px; margin: 0 auto; display: block; border-radius: 8px; }
     .id-card-foot {
       background: var(--musa-navy); color: var(--musa-pastel-blue);
-      font-size: 0.68rem; font-weight: 700; padding: 0.5rem; letter-spacing: 0.03em;
+      font-size: 0.68rem; font-weight: 700; padding: 0.55rem 0.75rem; letter-spacing: 0.03em; text-transform: uppercase;
     }
+
+    /* TEMA LILA PARA CAPÍTULOS */
+    .musa-id-card.is-chapter { border-color: var(--musa-deep-purple); box-shadow: 0 10px 26px rgba(74, 20, 92, 0.15); }
+    .musa-id-card.is-chapter .id-card-top { background: linear-gradient(135deg, var(--musa-deep-purple) 0%, var(--musa-lilac) 100%); }
+    .musa-id-card.is-chapter .id-card-photo { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); }
+    .musa-id-card.is-chapter .id-card-name { color: var(--musa-deep-purple); }
+    .musa-id-card.is-chapter .id-card-role { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); }
+    .musa-id-card.is-chapter .id-card-matricula { background: var(--musa-lilac-soft); border-color: var(--musa-lilac); color: var(--musa-deep-purple); }
+    .musa-id-card.is-chapter .id-card-foot { background: var(--musa-deep-purple); color: var(--musa-lilac); }
 
     @media print {
       body * { visibility: hidden; }
@@ -282,6 +298,7 @@
       padding: 0.58rem 1.2rem; border-radius: 999px; font-weight: 700; font-size: 0.84rem;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit;
     }
+    .btn.light { background: #ffffff; color: var(--musa-navy); border-color: #ffffff; }
     .btn.outline { background: transparent; color: var(--musa-navy); }
     .btn.success { background: var(--success); border-color: var(--success); }
     .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
@@ -291,7 +308,7 @@
     .status-msg.ok { color: var(--success); }
     .status-msg.err { color: var(--danger); }
 
-    /* MODALES (BLOG Y VIDEOCONFERENCIA CON CHAT + PASE DE LISTA) */
+    /* MODALES */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(22, 34, 53, 0.78);
       z-index: 120; display: none; align-items: center; justify-content: center; padding: 0.75rem;
@@ -327,6 +344,12 @@
       padding: 0.6rem; text-align: center;
     }
     .master-att-controls { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    /* ESCÁNER QR VERIFICADOR */
+    #qr-verify-reader { width: 100%; max-width: 400px; margin: 0 auto 1rem; border-radius: 14px; overflow: hidden; border: 2px solid var(--musa-pastel-blue); }
+    .verify-result-box { display: none; border-radius: 16px; padding: 1.25rem; text-align: center; margin-top: 0.75rem; }
+    .verify-result-box.valid { display: block; background: #ecfdf3; border: 2px solid var(--success); }
+    .verify-result-box.invalid { display: block; background: #fef3f2; border: 2px solid var(--danger); }
 
     @media (max-width: 640px) {
       .topbar { padding: 0.75rem 1rem; }
@@ -389,11 +412,14 @@
 
     <main class="portal-main">
       <div class="welcome-banner">
-        <h1 class="display-title">BIENVENIDO A PORTAL MUSA</h1>
-        <p id="welcome-sub">Comunidad interna de la Red Nacional MUSA: comparte ideas, conéctate con otros capítulos/clubes y participa en capacitaciones en vivo.</p>
+        <div>
+          <h1 class="display-title">BIENVENIDO A PORTAL MUSA</h1>
+          <p id="welcome-sub">Comunidad interna de la Red Nacional MUSA: comparte ideas, conéctate con otros capítulos/clubes y participa en capacitaciones en vivo.</p>
+        </div>
+        <button type="button" class="btn light small" id="open-qr-verifier-btn" style="display:none;" onclick="abrirVerificadorQR()">Escanear QR de Credencial</button>
       </div>
 
-      <!-- PESTAÑA 1: MURO INTERNO TIPO RED SOCIAL -->
+      <!-- PESTAÑA 1: MURO INTERNO -->
       <section id="tab-muro" class="panel-section is-active">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">COMPARTIR EN LA COMUNIDAD MUSA</span><span class="summary-chevron">▾</span></summary>
@@ -511,7 +537,7 @@
                 </div>
                 <div class="form-group">
                   <label for="perf-sede">Capítulo / Club / Sede</label>
-                  <input type="text" id="perf-sede" required placeholder="Ej. MUSA La Salle Bajío / Red Nacional" />
+                  <input type="text" id="perf-sede" required placeholder="Ej. MUSA La Salle Bajío / Red Nacional MUSA" />
                 </div>
                 <div class="form-group">
                   <label for="perf-foto-file">Fotografía de perfil (se comprime automáticamente)</label>
@@ -524,8 +550,7 @@
               <div class="id-card-wrap">
                 <div class="musa-id-card" id="credencial-imprimible">
                   <div class="id-card-top">
-                    <h3>RED NACIONAL MUSA</h3>
-                    <p>Enfermería · Promoción de la Salud · Arteterapia</p>
+                    <h3 id="cred-header-title">RED NACIONAL MUSA</h3>
                   </div>
                   <div class="id-card-photo" id="cred-foto">M</div>
                   <div class="id-card-body">
@@ -533,13 +558,52 @@
                     <div class="id-card-role" id="cred-rol">MIEMBRO</div>
                     <div class="id-card-sede" id="cred-sede">Red Nacional MUSA</div>
                     <div class="id-card-matricula" id="cred-matricula">PENDIENTE</div>
-                    <img id="cred-qr" class="id-card-qr" alt="QR de validación MUSA" style="display:none;" />
+                    <img id="cred-qr" class="id-card-qr" alt="QR Oficial MUSA" style="display:none;" />
                   </div>
-                  <div class="id-card-foot">EL ARTE NUESTRO LENGUAJE, LA SALUD NUESTRO MENSAJE</div>
+                  <div class="id-card-foot" id="cred-lema">EL ARTE NUESTRO LENGUAJE, LA SALUD NUESTRO MENSAJE</div>
                 </div>
                 <button type="button" class="btn outline small" onclick="window.print()">Imprimir / Guardar Credencial (PDF)</button>
               </div>
             </div>
+          </div>
+        </details>
+
+        <!-- CONFIGURACIÓN DE CREDENCIAL PARA LÍDERES DE CAPÍTULO Y MASTER -->
+        <details class="card-collapsible" id="config-cred-sede-card" style="display:none;">
+          <summary><span class="summary-title">PERSONALIZAR CREDENCIAL DE CAPÍTULO / SEDE</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Configura cómo aparecerá la credencial de los integrantes de un capítulo (tema lila, etiqueta inferior y lema propio).</p>
+            <form id="config-cred-sede-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ccs-sede-key">Nombre exacto de la Sede / Capítulo</label>
+                  <input type="text" id="ccs-sede-key" required placeholder="Ej. MUSA La Salle Bajío" />
+                </div>
+                <div class="form-group">
+                  <label for="ccs-etiqueta">Etiqueta debajo del rol</label>
+                  <select id="ccs-etiqueta" required>
+                    <option value="Capítulo Estudiantil">Capítulo Estudiantil</option>
+                    <option value="Grupo Estudiantil">Grupo Estudiantil</option>
+                    <option value="Red Nacional MUSA">Red Nacional MUSA</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ccs-tema">Color de credencial</label>
+                  <select id="ccs-tema">
+                    <option value="lila">Lila / Morado (Capítulos)</option>
+                    <option value="azul">Azul Institucional (Red Nacional)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="ccs-lema">Lema en pie de credencial</label>
+                  <input type="text" id="ccs-lema" required placeholder="Ej. Fraternidad a través del arte" />
+                </div>
+              </div>
+              <button type="submit" class="btn small">Guardar estilo de credencial</button>
+              <p id="ccs-status" class="status-msg"></p>
+            </form>
           </div>
         </details>
       </section>
@@ -660,7 +724,7 @@
     </div>
   </div>
 
-  <!-- MODAL SALA EN VIVO (VIDEO + CHAT EN VIVO + PASE DE LISTA 5 MIN) -->
+  <!-- MODAL SALA EN VIVO -->
   <div id="video-modal" class="modal-backdrop">
     <div class="modal-box video-modal">
       <div class="modal-header">
@@ -698,6 +762,19 @@
     </div>
   </div>
 
+  <!-- MODAL VERIFICADOR OFICIAL DE CREDENCIALES (QR) -->
+  <div id="qr-verify-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 class="display-title" style="font-size:1.3rem; color:var(--musa-navy);">VERIFICADOR OFICIAL DE CREDENCIAL</h2>
+        <button type="button" class="modal-close" onclick="cerrarVerificadorQR()">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">Escanea el código QR de la credencial de cualquier integrante para comprobar su registro oficial en Red MUSA.</p>
+      <div id="qr-verify-reader"></div>
+      <div id="qr-verify-result" class="verify-result-box"></div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -711,7 +788,7 @@
     const MASTER_EMAILS = [
       "direccion@somosmusa.com.mx",
       "enfermeria@somosmusa.com.mx",
-      "alectexeira@somosmusa.com.mx",
+      "alexctexeira@somosmusa.com.mx",
       "ctejeda@somosmusa.com.mx"
     ];
 
@@ -723,17 +800,25 @@
     let cachedBlogPosts = [];
     let allNetworkUsers = [];
     let fotoPerfilBase64 = "";
+    let sedesCredencialesConfig = {
+      "MUSA La Salle Bajío": {
+        etiqueta: "Grupo Estudiantil",
+        tema: "lila",
+        lema: "Fraternidad a través del arte"
+      }
+    };
 
     let activeChatRoomId = null;
     let unsubscribeChat = null;
 
-    // Variables de Sala en Vivo
     let activeLiveSessionId = null;
     let activeLiveSessionTitle = "";
     let unsubLiveSession = null;
     let unsubLiveChat = null;
     let attTimerInterval = null;
     let currentAttendancePhase = null;
+
+    let qrScannerInstance = null;
 
     // Menú desplegable
     const menuDrop = document.getElementById("admin-menu-dropdown");
@@ -772,6 +857,7 @@
     document.getElementById("logout-btn").addEventListener("click", () => {
       if (unsubscribeChat) unsubscribeChat();
       window.cerrarSalaVideo();
+      window.cerrarVerificadorQR();
       signOut(auth);
     });
 
@@ -826,7 +912,10 @@
       document.getElementById("nav-btn-solicitudes").style.display = esLiderOMaster ? "flex" : "none";
       document.getElementById("nav-btn-master").style.display = esMaster ? "flex" : "none";
       document.getElementById("crear-cap-box").style.display = esMaster ? "block" : "none";
+      document.getElementById("open-qr-verifier-btn").style.display = esLiderOMaster ? "inline-flex" : "none";
+      document.getElementById("config-cred-sede-card").style.display = esLiderOMaster ? "block" : "none";
 
+      await cargarConfigCredencialesSedes();
       await cargarPerfilNacional();
       cargarMuro();
       cargarComunidad();
@@ -890,7 +979,7 @@
     };
     window.cerrarModalBlog = () => document.getElementById("blog-modal").classList.remove("open");
 
-    // ================= 2. COMUNIDAD TIPO FACEBOOK =================
+    // ================= 2. COMUNIDAD =================
     async function cargarComunidad() {
       const box = document.getElementById("muro-comunidad-list");
       try {
@@ -1078,7 +1167,7 @@
       } catch (err) { alert("Error al enviar mensaje."); }
     });
 
-    // ================= 4. SALAS DE CONFERENCIA (REGISTRO + CHAT EN VIVO + PASE DE LISTA 5 MIN) =================
+    // ================= 4. SALAS DE CONFERENCIA =================
     async function cargarCapacitaciones() {
       const box = document.getElementById("capacitaciones-list");
       try {
@@ -1135,9 +1224,7 @@
         });
         alert("¡Registro exitoso! Ya puedes entrar a la sala.");
         cargarCapacitaciones();
-      } catch (e) {
-        alert("No se pudo completar el registro. Verifica las reglas de Firestore.");
-      }
+      } catch (e) { alert("No se pudo completar el registro."); }
     };
 
     window.abrirSalaVideo = (sessionId, titulo, url) => {
@@ -1149,7 +1236,6 @@
       document.getElementById("master-att-controls").style.display = currentUserData.rol === "master" ? "flex" : "none";
       document.getElementById("video-modal").classList.add("open");
 
-      // Escuchar estado del pase de lista en tiempo real
       if (unsubLiveSession) unsubLiveSession();
       unsubLiveSession = onSnapshot(doc(db, "nacional_capacitaciones", sessionId), (snap) => {
         if (!snap.exists()) return;
@@ -1157,7 +1243,6 @@
         actualizarEstadoPaseListaUI(data.paseListaFase || null, data.paseListaExpira || 0);
       });
 
-      // Escuchar chat en vivo de la sesión
       if (unsubLiveChat) unsubLiveChat();
       const chatBox = document.getElementById("live-chat-messages");
       const q = query(collection(db, "nacional_capacitaciones", sessionId, "chat"), orderBy("creadoEn", "asc"));
@@ -1210,7 +1295,7 @@
 
     window.activarPaseLista = async (fase) => {
       if (!activeLiveSessionId) return;
-      const expira = Date.now() + 5 * 60 * 1000; // 5 minutos exactos
+      const expira = Date.now() + 5 * 60 * 1000;
       try {
         await updateDoc(doc(db, "nacional_capacitaciones", activeLiveSessionId), {
           paseListaFase: fase,
@@ -1234,10 +1319,7 @@
           [`${campo}Hora`]: new Date().toLocaleTimeString("es-MX")
         }, { merge: true });
         btn.textContent = "✓ ASISTENCIA REGISTRADA";
-      } catch (e) {
-        alert("No se pudo registrar tu asistencia.");
-        btn.disabled = false;
-      }
+      } catch (e) { alert("No se pudo registrar tu asistencia."); btn.disabled = false; }
     };
 
     window.descargarAsistenciaCSV = async () => {
@@ -1312,7 +1394,49 @@
       } catch (err) { st.textContent = "Error al crear sala."; st.className = "status-msg err"; }
     });
 
-    // ================= 5. MI PERFIL, MATRÍCULA MUSA Y CREDENCIAL =================
+    // ================= 5. MI PERFIL, CREDENCIALES POR CAPÍTULO Y QR VERIFICADOR =================
+    async function cargarConfigCredencialesSedes() {
+      try {
+        const snap = await getDoc(doc(db, "nacional_sitio", "credenciales_sedes"));
+        if (snap.exists() && snap.data().sedes) {
+          sedesCredencialesConfig = { ...sedesCredencialesConfig, ...snap.data().sedes };
+        }
+      } catch (e) {}
+
+      if (currentUserData && currentUserData.sede) {
+        document.getElementById("ccs-sede-key").value = currentUserData.sede;
+        const cfg = sedesCredencialesConfig[currentUserData.sede];
+        if (cfg) {
+          document.getElementById("ccs-etiqueta").value = cfg.etiqueta || "Capítulo Estudiantil";
+          document.getElementById("ccs-tema").value = cfg.tema || "lila";
+          document.getElementById("ccs-lema").value = cfg.lema || "EL ARTE NUESTRO LENGUAJE, LA SALUD NUESTRO MENSAJE";
+        }
+      }
+    }
+
+    document.getElementById("config-cred-sede-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("ccs-status");
+      const sedeKey = document.getElementById("ccs-sede-key").value.trim();
+      const cfg = {
+        etiqueta: document.getElementById("ccs-etiqueta").value,
+        tema: document.getElementById("ccs-tema").value,
+        lema: document.getElementById("ccs-lema").value.trim()
+      };
+      sedesCredencialesConfig[sedeKey] = cfg;
+      try {
+        await setDoc(doc(db, "nacional_sitio", "credenciales_sedes"), {
+          sedes: sedesCredencialesConfig
+        }, { merge: true });
+        st.textContent = `Estilo guardado para ${sedeKey}.`;
+        st.className = "status-msg ok";
+        renderCredencial();
+      } catch (err) {
+        st.textContent = "Error al guardar configuración.";
+        st.className = "status-msg err";
+      }
+    });
+
     function generarMatriculaMUSA(rol, fechaNac) {
       if (!fechaNac || !fechaNac.includes("-")) return "SIN FECHA";
       const [yyyy, mm, dd] = fechaNac.split("-");
@@ -1333,9 +1457,23 @@
       const sede = currentUserData.sede || "Red Nacional MUSA";
       const matricula = currentUserData.matricula || "COMPLETA TU PERFIL";
 
+      const esNacional = sede.toLowerCase().includes("red nacional");
+      const cfgSede = sedesCredencialesConfig[sede] || null;
+      const usarTemaLila = cfgSede ? cfgSede.tema === "lila" : !esNacional;
+
+      const cardEl = document.getElementById("credencial-imprimible");
+      cardEl.classList.toggle("is-chapter", usarTemaLila);
+
+      document.getElementById("cred-header-title").textContent = esNacional
+        ? "RED NACIONAL MUSA"
+        : (sede.toUpperCase().startsWith("MUSA") ? sede.toUpperCase() : `MUSA ${sede.toUpperCase()}`);
+
       document.getElementById("cred-nombre").textContent = nombre;
       document.getElementById("cred-rol").textContent = rolTxt;
-      document.getElementById("cred-sede").textContent = sede;
+      document.getElementById("cred-sede").textContent = cfgSede ? cfgSede.etiqueta : (esNacional ? "Red Nacional MUSA" : "Capítulo Estudiantil");
+      document.getElementById("cred-lema").textContent = cfgSede && cfgSede.lema
+        ? cfgSede.lema
+        : "EL ARTE NUESTRO LENGUAJE, LA SALUD NUESTRO MENSAJE";
       document.getElementById("cred-matricula").textContent = matricula;
 
       const fotoBox = document.getElementById("cred-foto");
@@ -1347,7 +1485,7 @@
 
       const qrImg = document.getElementById("cred-qr");
       if (matricula.startsWith("MUSA")) {
-        const qrData = encodeURIComponent(`RED MUSA | ${matricula} | ${nombre} | ${sede}`);
+        const qrData = encodeURIComponent(`MUSA_VERIFY:${currentUserData.email}`);
         qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}`;
         qrImg.style.display = "block";
       } else {
@@ -1364,8 +1502,11 @@
           if (p.nombre) currentUserData.nombre = p.nombre;
           if (p.sede) currentUserData.sede = p.sede;
           if (p.fechaNacimiento) currentUserData.fechaNacimiento = p.fechaNacimiento;
-          if (p.matricula) currentUserData.matricula = p.matricula;
           if (p.foto) fotoPerfilBase64 = p.foto;
+          // Recalcular matrícula según el rol actual por si se promovió a Master/Líder
+          currentUserData.matricula = currentUserData.fechaNacimiento
+            ? generarMatriculaMUSA(currentUserData.rol, currentUserData.fechaNacimiento)
+            : (p.matricula || "SIN MATRÍCULA");
           document.getElementById("topbar-user-name").textContent = currentUserData.nombre;
         }
       } catch (e) {}
@@ -1430,10 +1571,60 @@
         st.textContent = `¡Perfil guardado! Tu matrícula es ${matricula}`;
         st.className = "status-msg ok";
       } catch (err) {
-        st.textContent = "Error al guardar perfil. Verifica las reglas de Firestore.";
+        st.textContent = "Error al guardar perfil.";
         st.className = "status-msg err";
       } finally { btn.disabled = false; }
     });
+
+    // VERIFICADOR OFICIAL QR (PARA MASTER Y LÍDERES)
+    window.abrirVerificadorQR = () => {
+      document.getElementById("qr-verify-modal").classList.add("open");
+      const resBox = document.getElementById("qr-verify-result");
+      resBox.className = "verify-result-box";
+      resBox.innerHTML = "";
+
+      if (qrScannerInstance) {
+        try { qrScannerInstance.clear(); } catch (e) {}
+      }
+      qrScannerInstance = new Html5QrcodeScanner("qr-verify-reader", { fps: 10, qrbox: 220 }, false);
+      qrScannerInstance.render(async (decodedText) => {
+        const clean = decodedText.trim();
+        let emailBuscado = clean.startsWith("MUSA_VERIFY:") ? clean.replace("MUSA_VERIFY:", "").toLowerCase() : clean.toLowerCase();
+
+        resBox.className = "verify-result-box valid";
+        resBox.innerHTML = `<p style="font-weight:700;">Verificando en base de datos oficial...</p>`;
+
+        try {
+          const snap = await getDoc(doc(db, "nacional_perfiles", emailBuscado));
+          if (snap.exists()) {
+            const p = snap.data();
+            resBox.className = "verify-result-box valid";
+            resBox.innerHTML = `
+              <span class="pill-tag ok" style="margin-bottom:0.6rem;">✓ CREDENCIAL OFICIAL VERIFICADA</span>
+              ${p.foto ? `<img src="${p.foto}" style="width:84px; height:84px; border-radius:50%; object-fit:cover; display:block; margin:0.4rem auto; border:3px solid var(--success);" alt="Foto">` : ""}
+              <h3 style="color:var(--musa-navy); font-size:1.15rem;">${p.nombre || ""}</h3>
+              <p style="font-size:0.86rem; font-weight:700; color:var(--musa-blue);">${(p.rol || "MIEMBRO").toUpperCase()} · ${p.sede || "Red Nacional MUSA"}</p>
+              <p style="font-family:monospace; font-size:1rem; font-weight:800; margin-top:0.35rem; color:var(--text-dark);">${p.matricula || ""}</p>
+              <p style="font-size:0.78rem; color:var(--text-muted);">${p.correo || ""}</p>
+            `;
+          } else {
+            resBox.className = "verify-result-box invalid";
+            resBox.innerHTML = `<h3 style="color:var(--danger);">CREDENCIAL NO ENCONTRADA</h3><p style="font-size:0.86rem;">Este código QR no corresponde a un perfil oficial activo en Red MUSA.</p>`;
+          }
+        } catch (err) {
+          resBox.className = "verify-result-box invalid";
+          resBox.innerHTML = `<p style="color:var(--danger); font-weight:700;">Error al consultar la base de datos.</p>`;
+        }
+      }, () => {});
+    };
+
+    window.cerrarVerificadorQR = () => {
+      document.getElementById("qr-verify-modal").classList.remove("open");
+      if (qrScannerInstance) {
+        try { qrScannerInstance.clear(); } catch (e) {}
+        qrScannerInstance = null;
+      }
+    };
 
     // ================= 6. SOLICITUDES POR CIUDAD Y GESTIÓN MASTER =================
     async function cargarSolicitudesColab() {
