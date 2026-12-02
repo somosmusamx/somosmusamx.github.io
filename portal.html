@@ -39,7 +39,6 @@
     }
     .display-title { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
 
-    /* LOGIN */
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
     .login-card {
       background: #ffffff;
@@ -53,7 +52,6 @@
     .login-card h1 { font-size: 2rem; color: var(--musa-navy); margin-bottom: 0.25rem; }
     .login-sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.4rem; }
 
-    /* TOPBAR ESTÁTICO */
     .topbar {
       background: #ffffff;
       border-bottom: 2px solid var(--musa-pastel-blue);
@@ -78,7 +76,6 @@
       text-transform: uppercase; padding: 0.22rem 0.65rem; border-radius: 999px;
     }
 
-    /* MENÚ DESPLEGABLE */
     .admin-menu-dropdown { position: relative; }
     .admin-menu-panel {
       position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
@@ -95,7 +92,6 @@
     .menu-nav-btn:hover { background: var(--musa-sky); }
     .menu-nav-btn.is-active { background: var(--musa-navy); color: #ffffff; }
 
-    /* CONTENEDOR PRINCIPAL */
     .portal-main { max-width: 1040px; margin: 1.5rem auto 4rem; padding: 0 1rem; }
     .welcome-banner {
       background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
@@ -116,7 +112,6 @@
     .panel-section { display: none; }
     .panel-section.is-active { display: block; }
 
-    /* TARJETAS COLAPSABLES */
     details.card-collapsible {
       background: #ffffff;
       border: 2px solid var(--musa-pastel-blue);
@@ -138,7 +133,6 @@
     .card-body { padding: 0 1.35rem 1.35rem; }
     .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
 
-    /* FILTROS DE ACTIVIDADES */
     .filters-bar {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 0.75rem; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-pastel-blue);
@@ -150,7 +144,6 @@
       border-radius: 10px; font-size: 0.88rem; background: #ffffff; font-family: inherit;
     }
 
-    /* TARJETAS FEED Y COMUNIDAD */
     .feed-card {
       border: 1.5px solid var(--musa-pastel-blue);
       border-radius: 14px;
@@ -172,7 +165,6 @@
     .pill-tag.warn { background: var(--warning); }
     .pill-tag.chapter { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); }
 
-    /* INTERACCIONES MURO COMUNIDAD */
     .post-actions-bar {
       display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
       margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(27, 54, 93, 0.12);
@@ -194,7 +186,6 @@
       border-radius: 999px; font-size: 16px; background: #ffffff; font-family: inherit;
     }
 
-    /* CHAT DE LA RED */
     .chat-layout { display: grid; grid-template-columns: 270px 1fr; gap: 1.15rem; min-height: 480px; }
     @media (max-width: 780px) { .chat-layout { grid-template-columns: 1fr; } }
     .chat-sidebar-wrap {
@@ -235,7 +226,6 @@
     .chat-input-bar { display: flex; gap: 0.5rem; padding: 0.7rem; background: #ffffff; border-top: 1.5px solid var(--musa-sky); }
     .chat-input-bar input { flex: 1; min-width: 0; padding: 0.58rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue); border-radius: 999px; font-size: 16px; font-family: inherit; }
 
-    /* PERFIL Y CREDENCIAL MUSA */
     .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
     @media (max-width: 780px) { .profile-grid { grid-template-columns: 1fr; } }
 
@@ -295,7 +285,6 @@
       }
     }
 
-    /* GUÍA Y CAMPOS DE SEDE */
     .deploy-preview-box {
       background: var(--musa-sky-soft); border: 1.5px solid var(--musa-pastel-blue);
       border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.85rem;
@@ -310,14 +299,12 @@
     .inline-check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 700; color: var(--musa-navy); margin-bottom: 0.6rem; cursor: pointer; }
     .inline-check input { width: auto; }
 
-    /* FORMULARIOS Y BOTONES */
     .form-group { margin-bottom: 0.9rem; }
     .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--musa-navy); margin-bottom: 0.3rem; }
     .form-group input, .form-group select, .form-group textarea {
       width: 100%; padding: 0.68rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue);
       border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 16px; background: var(--musa-cream);
     }
-    .form-group input[readonly] { background: #eef3fa; color: var(--text-muted); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
 
@@ -336,7 +323,6 @@
     .status-msg.ok { color: var(--success); }
     .status-msg.err { color: var(--danger); }
 
-    /* MODALES */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(22, 34, 53, 0.78);
       z-index: 120; display: none; align-items: center; justify-content: center; padding: 0.75rem;
@@ -389,7 +375,6 @@
 </head>
 <body>
 
-  <!-- VISTA LOGIN -->
   <div id="login-view" class="login-wrap">
     <div class="login-card">
       <h1 class="display-title">PORTAL RED MUSA</h1>
@@ -412,7 +397,6 @@
     </div>
   </div>
 
-  <!-- VISTA PORTAL INTERNO -->
   <div id="portal-view" style="display:none;">
     <header class="topbar">
       <div class="topbar-left">
@@ -447,7 +431,6 @@
         <button type="button" class="btn light small" id="open-qr-verifier-btn" style="display:none;" onclick="abrirVerificadorQR()">Escanear QR de Credencial</button>
       </div>
 
-      <!-- PESTAÑA 1: MURO INTERNO -->
       <section id="tab-muro" class="panel-section is-active">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">COMPARTIR EN LA COMUNIDAD MUSA</span><span class="summary-chevron">▾</span></summary>
@@ -493,7 +476,6 @@
         </details>
       </section>
 
-      <!-- PESTAÑA PRÓXIMAS ACTIVIDADES DE TODA LA RED -->
       <section id="tab-actividades-red" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">PRÓXIMAS ACTIVIDADES DE LA RED (POR FECHA)</span><span class="summary-chevron">▾</span></summary>
@@ -522,7 +504,6 @@
         </details>
       </section>
 
-      <!-- PESTAÑA 2: CHAT DE LA RED -->
       <section id="tab-chat" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">CHAT INTERNO · CAPÍTULOS Y CLUBES</span><span class="summary-chevron">▾</span></summary>
@@ -548,7 +529,6 @@
         </details>
       </section>
 
-      <!-- PESTAÑA 3: SALAS DE CONFERENCIAS Y CAPACITACIONES -->
       <section id="tab-capacitaciones" class="panel-section">
         <details class="card-collapsible" id="crear-cap-box" style="display:none;">
           <summary><span class="summary-title">CREAR SALA DE CONFERENCIA O CAPACITACIÓN</span><span class="summary-chevron">▾</span></summary>
@@ -576,7 +556,6 @@
         </details>
       </section>
 
-      <!-- PESTAÑA 4: MI PERFIL Y CREDENCIAL -->
       <section id="tab-perfil" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">MI PERFIL, MATRÍCULA Y CREDENCIAL MUSA</span><span class="summary-chevron">▾</span></summary>
@@ -664,7 +643,6 @@
         </details>
       </section>
 
-      <!-- PESTAÑA 5: SOLICITUDES POR CIUDAD (LÍDERES Y MASTER) -->
       <section id="tab-solicitudes" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">SOLICITUDES INSTITUCIONALES POR CIUDAD</span><span class="summary-chevron">▾</span></summary>
@@ -675,7 +653,6 @@
         </details>
       </section>
 
-      <!-- PESTAÑA 6: GESTIÓN NACIONAL (SOLO MASTER) -->
       <section id="tab-master" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">GENERADOR DE CAPÍTULOS, GRUPOS Y CLUBES (.ZIP GITHUB)</span><span class="summary-chevron">▾</span></summary>
@@ -772,7 +749,7 @@ Pedagogía</textarea>
                 <li><strong>Crear casilla de correo en Webuzo:</strong> Crea <code>&lt;slug&gt;@somosmusa.com.mx</code> en Webuzo para gestionar avisos y comunicación local.</li>
                 <li><strong>Crear subdominio en Webuzo:</strong> Agrega <code>&lt;slug&gt;.somosmusa.com.mx</code> apuntando a tu hosting/GitHub.</li>
                 <li><strong>Crear usuario en Firebase Authentication:</strong> Da de alta <code>&lt;slug&gt;@somosmusa.com.mx</code> en Firebase Authentication con su contraseña inicial.</li>
-                <li><strong>Agregar reglas de Firestore para <code>sede_&lt;slug&gt;_*</code>:</strong> En Firebase Console → <strong>Firestore Database → Reglas</strong>, agrega los bloques de <code>match /sede_&lt;slug&gt;_sitio/{docId}</code>, <code>sede_&lt;slug&gt;_eventos/{docId}</code>, <code>sede_&lt;slug&gt;_registros_eventos/{docId}</code>, <code>sede_&lt;slug&gt;_usuarios/{docId}</code>, <code>sede_&lt;slug&gt;_avisos/{docId}</code>, <code>sede_&lt;slug&gt;_propuestas/{docId}</code> y <code>sede_&lt;slug&gt;_chats/{docId}</code> (también se incluyen en <code>REGLAS_FIRESTORE_SEDE.txt</code> dentro del <code>.zip</code>).</li>
+                <li><strong>Agregar reglas de Firestore para <code>sede_&lt;slug&gt;_*</code>:</strong> En Firebase Console → <strong>Firestore Database → Reglas</strong>, pega los bloques de <code>sede_&lt;slug&gt;_sitio</code>, <code>sede_&lt;slug&gt;_eventos</code>, <code>sede_&lt;slug&gt;_registros_eventos</code>, <code>sede_&lt;slug&gt;_usuarios</code>, <code>sede_&lt;slug&gt;_avisos</code>, <code>sede_&lt;slug&gt;_propuestas</code> y <code>sede_&lt;slug&gt;_chats</code> (incluidos en <code>REGLAS_FIRESTORE_SEDE.txt</code> dentro del <code>.zip</code>).</li>
                 <li><strong>Configurar remitente en <code>api.somosmusa.com.mx</code>:</strong> En <code>enviar_credenciales.php</code> y <code>enviar_confirmacion.php</code>, mapea <code>&lt;slug&gt;@somosmusa.com.mx</code> (o deja un remitente de respaldo mientras activas la casilla) para el envío de credenciales y confirmaciones de registro de eventos.</li>
                 <li><strong>Subir el <code>.zip</code> a GitHub y editar ajustes:</strong> Descomprime <code>paquete-musa-&lt;slug&gt;.zip</code> en el repositorio de la sede; desde el portal local también se pueden ajustar carreras, periodicidad y área de aprobación.</li>
               </ol>
@@ -848,7 +825,6 @@ Pedagogía</textarea>
     </main>
   </div>
 
-  <!-- MODAL LECTURA DE BLOG -->
   <div id="blog-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -861,7 +837,6 @@ Pedagogía</textarea>
     </div>
   </div>
 
-  <!-- MODAL SALA EN VIVO -->
   <div id="video-modal" class="modal-backdrop">
     <div class="modal-box video-modal">
       <div class="modal-header">
@@ -899,7 +874,6 @@ Pedagogía</textarea>
     </div>
   </div>
 
-  <!-- MODAL VERIFICADOR OFICIAL DE CREDENCIALES (QR) -->
   <div id="qr-verify-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:520px;">
       <div class="modal-header">
@@ -981,13 +955,17 @@ Pedagogía</textarea>
       e.preventDefault();
       const st = document.getElementById("login-status");
       const btn = document.getElementById("login-btn");
-      btn.disabled = true; st.textContent = "Verificando acceso..."; st.className = "status-msg";
+      btn.disabled = true;
+      st.textContent = "Verificando acceso...";
+      st.className = "status-msg";
       try {
         await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
       } catch (err) {
         st.textContent = "Correo o contraseña incorrectos.";
         st.className = "status-msg err";
-      } finally { btn.disabled = false; }
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
@@ -1062,7 +1040,6 @@ Pedagogía</textarea>
       if (esMaster) cargarDatosMaster();
     });
 
-    // ================= ACTIVIDADES CONSOLIDADAS DE TODA LA RED (POR FECHA + FILTROS) =================
     async function cargarActividadesRed() {
       const listEl = document.getElementById("agenda-red-list");
       const sedeSel = document.getElementById("filtro-actividad-sede");
@@ -1097,8 +1074,7 @@ Pedagogía</textarea>
             descripcion: x.descripcion || "",
             sede: "Red Nacional MUSA",
             ciudad: "Nacional (En línea)",
-            tipoEtiqueta: "Sesión Nacional",
-            url: ""
+            tipoEtiqueta: "Sesión Nacional"
           });
         });
       } catch (e) {}
@@ -1116,8 +1092,7 @@ Pedagogía</textarea>
             descripcion: x.descripcionRapida || "",
             sede: "MUSA La Salle Bajío",
             ciudad: "León, Guanajuato",
-            tipoEtiqueta: "Capítulo / Grupo",
-            url: x.url || ""
+            tipoEtiqueta: "Capítulo / Grupo"
           });
         });
       } catch (e) {}
@@ -1137,8 +1112,7 @@ Pedagogía</textarea>
               descripcion: x.descripcionRapida || "",
               sede: meta.nombre,
               ciudad: meta.ciudad || "Sin ciudad",
-              tipoEtiqueta: "Sede",
-              url: ""
+              tipoEtiqueta: "Sede"
             });
           });
         } catch (e) {}
@@ -1190,7 +1164,6 @@ Pedagogía</textarea>
       pintarActividadesFiltradas();
     }
 
-    // ================= 1. MURO, AVISOS Y BLOGS CLICABLES =================
     async function cargarMuro() {
       const avList = document.getElementById("muro-avisos-list");
       try {
@@ -1244,7 +1217,6 @@ Pedagogía</textarea>
     };
     window.cerrarModalBlog = () => document.getElementById("blog-modal").classList.remove("open");
 
-    // ================= 2. COMUNIDAD =================
     async function cargarComunidad() {
       const box = document.getElementById("muro-comunidad-list");
       try {
@@ -1341,7 +1313,6 @@ Pedagogía</textarea>
       } catch (err) { alert("No se pudo enviar el comentario."); }
     };
 
-    // ================= 3. CHAT INTERNO DE LA RED =================
     document.getElementById("chat-search-input").addEventListener("input", (e) => {
       renderChatSidebar(e.target.value.trim().toLowerCase());
     });
@@ -1432,7 +1403,6 @@ Pedagogía</textarea>
       } catch (err) { alert("Error al enviar mensaje."); }
     });
 
-    // ================= 4. SALAS DE CONFERENCIA =================
     async function cargarCapacitaciones() {
       const box = document.getElementById("capacitaciones-list");
       try {
@@ -1659,7 +1629,6 @@ Pedagogía</textarea>
       } catch (err) { st.textContent = "Error al crear sala."; st.className = "status-msg err"; }
     });
 
-    // ================= 5. MI PERFIL, CREDENCIALES POR CAPÍTULO Y QR VERIFICADOR =================
     async function cargarConfigCredencialesSedes() {
       try {
         const snap = await getDoc(doc(db, "nacional_sitio", "credenciales_sedes"));
@@ -1889,7 +1858,6 @@ Pedagogía</textarea>
       }
     };
 
-    // ================= 6. SOLICITUDES POR CIUDAD, GENERADOR .ZIP Y GESTIÓN MASTER =================
     const slugInputEl = document.getElementById("sede-slug");
     function normalizarSlug(val) {
       return (val || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]/g, "");
