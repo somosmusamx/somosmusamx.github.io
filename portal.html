@@ -29,6 +29,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    img, video, iframe { max-width: 100%; }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--musa-cream);
@@ -37,6 +38,8 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
+    h1, h2, h3, h4, p, a, button, label, span, td, th { overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid var(--musa-blue); outline-offset: 3px; }
     .display-title { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
 
     /* LOGIN */
@@ -79,24 +82,26 @@
     }
 
     /* MENÚ DESPLEGABLE */
-    .admin-menu-dropdown { position: relative; }
+    .admin-menu-dropdown { position: relative; width: 100%; flex-basis: 100%; }
     .admin-menu-panel {
-      position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
-      border: 2px solid var(--musa-pastel-blue); border-radius: 16px; padding: 0.5rem;
-      min-width: 265px; display: none; flex-direction: column; gap: 0.25rem;
-      box-shadow: 0 12px 28px rgba(27, 54, 93, 0.16); z-index: 80;
+      position: static; background: #ffffff;
+      border: 0; border-top: 1px solid var(--musa-sky); border-radius: 0; padding: 0.6rem 0 0;
+      min-width: 0; width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.3rem;
+      box-shadow: none; z-index: 80;
     }
-    .admin-menu-dropdown.open .admin-menu-panel { display: flex; }
+    #admin-menu-trigger { display: none; }
+    .admin-menu-panel hr { display: none; }
     .menu-nav-btn {
       background: transparent; color: var(--musa-navy); border: none; padding: 0.6rem 0.9rem;
       border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none;
       display: flex; align-items: center; justify-content: space-between; text-align: left; font-family: inherit;
+      min-height: 44px;
     }
     .menu-nav-btn:hover { background: var(--musa-sky); }
     .menu-nav-btn.is-active { background: var(--musa-navy); color: #ffffff; }
     .menu-group-lbl {
       font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-      color: var(--text-muted); padding: 0.45rem 0.9rem 0.15rem; letter-spacing: 0.04em;
+      color: var(--text-muted); padding: 0.35rem 0.25rem 0.05rem; letter-spacing: 0.04em; flex-basis: 100%;
     }
 
     /* CONTENEDOR PRINCIPAL */
@@ -129,24 +134,21 @@
     }
 
     /* TARJETAS COLAPSABLES */
-    details.card-collapsible {
+    .card-collapsible {
       background: #ffffff;
       border: 2px solid var(--musa-pastel-blue);
       border-radius: 18px;
       margin-bottom: 1.25rem;
       overflow: hidden;
     }
-    details.card-collapsible > summary {
-      list-style: none; cursor: pointer; padding: 1.1rem 1.35rem;
+    .card-heading {
+      padding: 1.1rem 1.35rem;
       display: flex; justify-content: space-between; align-items: center; gap: 1rem; user-select: none;
     }
-    details.card-collapsible > summary::-webkit-details-marker { display: none; }
     .summary-title {
       font-family: 'Anton', Impact, sans-serif; font-size: clamp(1.12rem, 3.5vw, 1.32rem);
       color: var(--musa-navy); letter-spacing: 0.02em;
     }
-    .summary-chevron { font-size: 1.15rem; color: var(--musa-navy); transition: transform 0.2s ease; }
-    details.card-collapsible[open] > summary .summary-chevron { transform: rotate(180deg); }
     .card-body { padding: 0 1.35rem 1.35rem; }
     .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
 
@@ -472,6 +474,7 @@
       background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy);
       padding: 0.58rem 1.2rem; border-radius: 999px; font-weight: 700; font-size: 0.84rem;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit;
+      min-height: 44px;
     }
     .btn.light { background: #ffffff; color: var(--musa-navy); border-color: #ffffff; }
     .btn.outline { background: transparent; color: var(--musa-navy); }
@@ -503,7 +506,7 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.75rem; flex-wrap: wrap; }
     .modal-close {
       background: var(--musa-sky); color: var(--musa-navy); border: none;
-      width: 34px; height: 34px; border-radius: 50%; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
     .blog-modal-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
     .blog-modal-body p { margin-bottom: 0.85rem; }
@@ -526,11 +529,29 @@
     .verify-result-box.invalid { display: block; background: #fef3f2; border: 2px solid var(--danger); }
 
     @media (max-width: 640px) {
-      .topbar { padding: 0.75rem 1rem; }
-      .admin-menu-dropdown, #admin-menu-trigger { width: 100%; justify-content: center; }
-      .admin-menu-panel { left: 0; right: 0; width: 100%; }
+      .topbar { padding: 0.75rem; }
+      .topbar-left { width: 100%; }
+      .topbar-brand { font-size: 1.25rem; }
+      .user-chip { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .menu-nav-btn { padding: 0.55rem 0.65rem; font-size: 0.82rem; }
+      .portal-main { margin-top: 1rem; padding: 0 0.75rem; }
+      .welcome-banner { padding: 1.25rem 1rem; }
+      .card-collapsible { border-radius: 14px; }
+      .card-heading { padding: 0.95rem 1rem; }
       .card-body { padding: 0 1rem 1.1rem; }
-      .modal-box { padding: 1.1rem; }
+      .modal-box { padding: 1rem; max-height: 96vh; }
+      .master-popup-bar .btn { flex: 1 1 100%; justify-content: center; }
+      .gcal-shell { padding: 0.65rem; }
+      .gcal-header { align-items: flex-start; }
+      .gcal-month-title { flex-basis: 100%; order: 1; }
+      .gcal-nav-group { order: 0; }
+      .chat-sidebar-wrap { max-height: 260px; }
+      .chat-window { height: min(60vh, 480px); min-height: 320px; }
+      .cert-landscape-wrapper { margin-left: -0.5rem; width: calc(100% + 1rem); }
+      .cert-preview-sheet { min-width: 680px; }
+      .modal-box.video-modal { padding: 0.65rem; }
+      .video-frame { height: 42vh; min-height: 240px; }
+      .live-side-panel { height: 44vh; min-height: 280px; }
     }
   </style>
 </head>
@@ -603,8 +624,8 @@
 
       <!-- BLOQUE 1A: MURO INTERNO -->
       <section id="tab-muro" class="panel-section is-active">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">MURO DE INVITACIONES, IDEAS Y APOYO ENTRE SEDES</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">MURO DE INVITACIONES, IDEAS Y APOYO ENTRE SEDES</span></div>
           <div class="card-body">
             <div class="section-toolbar">
               <p class="card-desc" style="margin-bottom:0;">Comparte invitaciones a sesiones, programas, ideas o avisos con toda la Red MUSA.</p>
@@ -612,23 +633,23 @@
             </div>
             <div id="muro-comunidad-list">Cargando publicaciones...</div>
           </div>
-        </details>
+        </div>
 
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">AVISOS OFICIALES DE DIRECCIÓN NACIONAL</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">AVISOS OFICIALES DE DIRECCIÓN NACIONAL</span></div>
           <div class="card-body"><div id="muro-avisos-list">Cargando avisos...</div></div>
-        </details>
+        </div>
 
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">PUBLICACIONES DEL BLOG (HAZ CLIC PARA LEER)</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">PUBLICACIONES DEL BLOG (HAZ CLIC PARA LEER)</span></div>
           <div class="card-body"><div id="muro-blog-list">Cargando publicaciones...</div></div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 1B: PRÓXIMAS ACTIVIDADES DE TODA LA RED + CALENDARIO INTERNO -->
       <section id="tab-actividades-red" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">CALENDARIO Y PRÓXIMAS ACTIVIDADES DE LA RED</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">CALENDARIO Y PRÓXIMAS ACTIVIDADES DE LA RED</span></div>
           <div class="card-body">
             <p class="card-desc">Explora el calendario mensual de actividades internas y de la Red (haz clic en cualquier evento para ver detalles y registrarte con autollenado) o filtra la lista cronológica.</p>
 
@@ -666,13 +687,13 @@
             </div>
             <div id="agenda-red-list">Cargando actividades de la Red...</div>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 1C: CHAT DE LA RED -->
       <section id="tab-chat" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">CHAT INTERNO · CAPÍTULOS Y CLUBES</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">CHAT INTERNO · CAPÍTULOS Y CLUBES</span></div>
           <div class="card-body">
             <p class="card-desc">Conecta en tiempo real con toda la Red MUSA, en el canal de Líderes o por mensaje directo.</p>
             <div class="chat-layout">
@@ -692,13 +713,13 @@
               </div>
             </div>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 2A: SALAS Y CONGRESOS (EN LÍNEA Y PRESENCIALES) -->
       <section id="tab-capacitaciones" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">AGENDA DE CONGRESOS, SALAS Y EVENTOS NACIONALES</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">AGENDA DE CONGRESOS, SALAS Y EVENTOS NACIONALES</span></div>
           <div class="card-body">
             <div class="section-toolbar">
               <p class="card-desc" style="margin-bottom:0;">Regístrate con un clic para confirmar tu asistencia. Para obtener constancia, debes registrar <strong>Inicio y Cierre</strong>.</p>
@@ -706,13 +727,13 @@
             </div>
             <div id="capacitaciones-list">Cargando agenda...</div>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 2B: CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL) -->
       <section id="tab-constancias" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL)</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL)</span></div>
           <div class="card-body">
             <p class="card-desc">Formato <strong>Carta Horizontal</strong>. Selecciona una actividad para autollenar o personaliza el diseño, sube la <strong>plantilla de fondo</strong> y las <strong>firmas digitalizadas</strong> de quienes firman, y emite con <strong>QR de validación</strong>.</p>
 
@@ -879,13 +900,13 @@
               <p id="cert-lote-status" class="status-msg"></p>
             </div>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 3: MI PERFIL Y CREDENCIAL -->
       <section id="tab-perfil" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">MI PERFIL, MATRÍCULA Y CREDENCIAL MUSA</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">MI PERFIL, MATRÍCULA Y CREDENCIAL MUSA</span></div>
           <div class="card-body">
             <p class="card-desc">Completa tu fecha de nacimiento y sube tu fotografía para generar automáticamente tu <strong>Matrícula Interna MUSA</strong> y tu <strong>Credencial Oficial</strong> (sirve también para pase de lista QR en eventos presenciales).</p>
             <div class="profile-grid">
@@ -929,10 +950,10 @@
               </div>
             </div>
           </div>
-        </details>
+        </div>
 
-        <details class="card-collapsible" id="config-cred-sede-card" style="display:none;">
-          <summary><span class="summary-title">PERSONALIZAR CREDENCIAL DE CAPÍTULO / SEDE</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible" id="config-cred-sede-card" style="display:none;">
+          <div class="card-heading"><span class="summary-title">PERSONALIZAR CREDENCIAL DE CAPÍTULO / SEDE</span></div>
           <div class="card-body">
             <p class="card-desc">Configura cómo aparecerá la credencial de los integrantes de un capítulo (tema lila, etiqueta inferior y lema propio).</p>
             <form id="config-cred-sede-form">
@@ -967,24 +988,24 @@
               <p id="ccs-status" class="status-msg"></p>
             </form>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 4A: SOLICITUDES POR CIUDAD -->
       <section id="tab-solicitudes" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">SOLICITUDES INSTITUCIONALES POR CIUDAD</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">SOLICITUDES INSTITUCIONALES POR CIUDAD</span></div>
           <div class="card-body">
             <p class="card-desc">Acepta solicitudes cercanas a tu Capítulo o Club según tu disponibilidad.</p>
             <div id="solicitudes-colab-list">Cargando solicitudes...</div>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- BLOQUE 4B: GESTIÓN NACIONAL (SOLO MASTER) -->
       <section id="tab-master" class="panel-section">
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">ADMINISTRACIÓN NACIONAL Y SEDES (MASTER)</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">ADMINISTRACIÓN NACIONAL Y SEDES (MASTER)</span></div>
           <div class="card-body">
             <p class="card-desc">Usa los botones para abrir cada formulario en pop-up sin saturar la pantalla.</p>
             <div class="master-popup-bar">
@@ -1007,17 +1028,17 @@
               </ol>
             </div>
           </div>
-        </details>
+        </div>
 
-        <details class="card-collapsible" open>
-          <summary><span class="summary-title">POSTULACIONES DE MEMBRESÍA Y NUEVAS SEDES</span><span class="summary-chevron">▾</span></summary>
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">POSTULACIONES DE MEMBRESÍA Y NUEVAS SEDES</span></div>
           <div class="card-body">
             <h4 style="color:var(--musa-navy); margin-bottom:0.5rem;">Solicitudes de Capítulos / Clubes</h4>
             <div id="master-sedes-sol-list" style="margin-bottom:1.25rem;">Cargando...</div>
             <h4 style="color:var(--musa-navy); margin-bottom:0.5rem;">Solicitudes de Membresía Nacional</h4>
             <div id="master-ingreso-list">Cargando...</div>
           </div>
-        </details>
+        </div>
       </section>
     </main>
   </div>

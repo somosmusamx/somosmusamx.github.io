@@ -21,6 +21,10 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    img, video, iframe { max-width: 100%; }
+    h1, h2, h3, h4, p, a, li, span { overflow-wrap: anywhere; }
+    .musa-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    :focus-visible { outline: 3px solid var(--musa-blue); outline-offset: 3px; }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--musa-cream);
@@ -134,7 +138,12 @@
     }
 
     @media (max-width: 640px) {
-      .privacy-card { padding: 1.35rem; border-radius: 18px; }
+      .topbar { padding: 0.7rem 0.9rem; gap: 0.65rem; flex-wrap: wrap; }
+      .privacy-hero { padding: 2rem 1rem; }
+      .privacy-container { margin-top: 1.25rem; padding: 0 0.85rem; }
+      .privacy-card { padding: 1.1rem; border-radius: 18px; }
+      .privacy-footer-actions { align-items: stretch; }
+      .privacy-footer-actions .musa-btn { width: 100%; }
     }
 
     .privacy-section {

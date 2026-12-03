@@ -25,6 +25,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    img, video, iframe { max-width: 100%; }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--musa-cream);
@@ -35,6 +36,11 @@
       flex-direction: column;
       overflow-x: hidden;
     }
+    h1, h2, h3, h4, p, a, button, label, span { overflow-wrap: anywhere; }
+    button:not(.carousel-dot), .musa-btn, .nav-btn, .nav-member-btn, .nav-menu-trigger, .tag-filter-btn {
+      min-height: 44px;
+    }
+    :focus-visible { outline: 3px solid var(--musa-blue); outline-offset: 3px; }
 
     .display-title {
       font-family: 'Anton', Impact, sans-serif;
@@ -140,6 +146,7 @@
       gap: 0.3rem;
       min-width: 245px;
       z-index: 60;
+      max-width: calc(100vw - 2rem);
     }
     .nav-dropdown.is-open { display: flex; animation: fadeView 0.16s ease; }
     .nav-dropdown .nav-btn { width: 100%; text-align: left; padding: 0.55rem 0.9rem; }
@@ -471,12 +478,21 @@
     footer a { color: var(--musa-pastel-blue); font-weight: 700; text-decoration: none; }
 
     @media (max-width: 600px) {
-      .topbar { padding: 0.65rem 0.9rem; }
+      .topbar { padding: 0.65rem 0.9rem; flex-wrap: wrap; gap: 0.5rem; }
       .brand-nav { font-size: 1.25rem; }
       .brand-badge { display: none; }
       .nav-member-btn, .nav-menu-trigger { padding: 0.4rem 0.78rem; font-size: 0.78rem; }
-      .musa-hero-left { padding: 2.25rem 1.25rem; }
-      .panel-pastel, .panel-white, .featured-box, .musa-post-card { padding: 1.35rem; }
+      .nav-compact { gap: 0.35rem; }
+      .nav-dropdown { right: 0.75rem; left: 0.75rem; min-width: 0; }
+      .musa-hero-left { padding: 2rem 1rem; }
+      .hero-btns { width: 100%; }
+      .hero-btns .musa-btn { flex: 1 1 100%; }
+      .split-identity, .axes-section, .content-wrap { margin-top: 1.75rem; margin-bottom: 1.75rem; padding-left: 0.85rem; padding-right: 0.85rem; }
+      .section-banner-header { padding: 2rem 1rem; }
+      .form-box, .featured-box, .panel-pastel, .panel-white, .musa-post-card { padding: 1.1rem; }
+      .form-row { gap: 0; }
+      .carousel-controls { width: 100%; }
+      .carousel-controls .musa-btn { flex: 1 1 auto; }
     }
   </style>
 </head>
