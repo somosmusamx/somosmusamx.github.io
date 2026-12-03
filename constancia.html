@@ -33,7 +33,7 @@
     .display-title { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
 
     .topbar {
-      max-width: 780px;
+      max-width: 860px;
       margin: 0 auto 1.5rem;
       background: #ffffff;
       border: 2px solid var(--musa-pastel-blue);
@@ -53,7 +53,7 @@
     }
 
     .cert-sheet {
-      max-width: 780px;
+      max-width: 860px;
       margin: 0 auto;
       background: #ffffff;
       border: 4px double var(--musa-navy);
@@ -74,7 +74,7 @@
       text-transform: uppercase;
       margin-bottom: 0.75rem;
     }
-    .cert-org { font-size: 0.8rem; font-weight: 800; color: var(--musa-blue); letter-spacing: 0.1em; text-transform: uppercase; }
+    .cert-org { font-size: 0.82rem; font-weight: 800; color: var(--musa-blue); letter-spacing: 0.1em; text-transform: uppercase; }
     .cert-title { font-size: clamp(1.65rem, 4.5vw, 2.3rem); color: var(--musa-navy); margin: 0.4rem 0 0.85rem; }
     .cert-person {
       display: inline-block;
@@ -85,7 +85,7 @@
       padding: 0.2rem 1.5rem;
       margin: 0.5rem 0 1rem;
     }
-    .cert-body { max-width: 620px; margin: 0 auto 1.1rem; font-size: 0.98rem; color: var(--text-dark); white-space: pre-wrap; }
+    .cert-body { max-width: 660px; margin: 0 auto 1.1rem; font-size: 0.98rem; color: var(--text-dark); white-space: pre-wrap; }
     .cert-meta { font-size: 0.86rem; color: var(--text-muted); font-weight: 700; margin-bottom: 1rem; }
     .aval-box {
       display: inline-block;
@@ -98,9 +98,18 @@
       color: var(--musa-navy);
       margin-bottom: 1.25rem;
     }
-    .signs-row { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
-    .sign-item { min-width: 180px; font-size: 0.82rem; }
+    .signs-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 2rem;
+      max-width: 720px;
+      margin: 1.5rem auto 0;
+      align-items: end;
+    }
+    .sign-item { text-align: center; font-size: 0.82rem; }
     .sign-line { border-top: 1.5px solid var(--musa-navy); padding-top: 0.35rem; font-weight: 800; color: var(--musa-navy); }
+    .sign-puesto { font-weight: 600; color: var(--text-dark); margin-top: 0.1rem; }
+    .sign-grupo { font-weight: 700; color: var(--musa-blue); margin-top: 0.05rem; }
     .folio-foot {
       margin-top: 2rem;
       padding-top: 1rem;
@@ -133,7 +142,7 @@
 
   <main id="cert-valid-box" class="cert-sheet" style="display:none;">
     <div class="verified-badge">✓ Documento Oficial Validado</div>
-    <div class="cert-org">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
+    <div class="cert-org" id="c-encabezado">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
     <h1 class="display-title cert-title" id="c-titulo">CONSTANCIA DE PARTICIPACIÓN</h1>
     <div style="font-size:0.88rem; color:var(--text-muted);">Otorgada a:</div>
     <div class="cert-person" id="c-persona"></div>
@@ -178,6 +187,8 @@
         }
 
         const d = snap.data();
+        document.getElementById("c-encabezado").textContent = d.encabezado || "RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA";
+
         const esAgradecimiento = d.tipo === "agradecimiento";
         document.getElementById("c-titulo").textContent = esAgradecimiento
           ? "RECONOCIMIENTO Y AGRADECIMIENTO"
@@ -200,12 +211,17 @@
         }
 
         const firmas = Array.isArray(d.firmas) ? d.firmas : [];
-        document.getElementById("c-firmas").innerHTML = firmas.map(f => `
-          <div class="sign-item">
-            <div class="sign-line">${f.nombre || ""}</div>
-            <div style="color:var(--text-muted);">${f.cargo || ""}</div>
-          </div>
-        `).join("");
+        document.getElementById("c-firmas").innerHTML = firmas.map(f => {
+          const puesto = f.puesto || f.cargo || "";
+          const grupo = f.grupo || "";
+          return `
+            <div class="sign-item">
+              <div class="sign-line">${f.nombre || ""}</div>
+              ${puesto ? `<div class="sign-puesto">${puesto}</div>` : ""}
+              ${grupo ? `<div class="sign-grupo">${grupo}</div>` : ""}
+            </div>
+          `;
+        }).join("");
 
         document.getElementById("c-folio").textContent = `FOLIO OFICIAL: ${id} · EMITIDO POR: ${d.emitidoPor || "enfermeria@somosmusa.com.mx"}`;
         validBox.style.display = "block";
