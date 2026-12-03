@@ -286,7 +286,7 @@
     .musa-id-card.is-chapter .id-card-matricula { background: var(--musa-lilac-soft); border-color: var(--musa-lilac); color: var(--musa-deep-purple); }
     .musa-id-card.is-chapter .id-card-foot { background: var(--musa-deep-purple); color: var(--musa-lilac); }
 
-    /* CONSTANCIA CARTA HORIZONTAL (11in x 8.5in) + PLANTILLA DE FONDO + FIRMAS SIMÉTRICAS */
+    /* CONSTANCIA CARTA HORIZONTAL (11in x 8.5in) + PLANTILLA DE FONDO + FIRMAS SIMÉTRICAS + QR */
     .cert-landscape-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -303,7 +303,7 @@
       background-repeat: no-repeat;
       border: 4px double var(--musa-navy);
       border-radius: 16px;
-      padding: 2rem 2.5rem;
+      padding: 1.75rem 2.25rem;
       text-align: center;
       box-shadow: 0 10px 26px rgba(27, 54, 93, 0.12);
       display: flex;
@@ -317,33 +317,33 @@
     .cert-content-layer {
       position: relative;
       z-index: 2;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
       border-radius: 14px;
-      padding: 1.1rem 1.5rem;
+      padding: 1rem 1.4rem;
       margin: auto 0;
     }
     .cert-preview-sheet .cert-top-tag {
       font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; color: var(--musa-blue); text-transform: uppercase;
     }
     .cert-preview-sheet h2 {
-      font-family: 'Anton', sans-serif; font-size: 1.95rem; color: var(--musa-navy); margin: 0.25rem 0 0.55rem;
+      font-family: 'Anton', sans-serif; font-size: 1.9rem; color: var(--musa-navy); margin: 0.2rem 0 0.5rem;
     }
     .cert-preview-sheet .cert-person {
-      font-size: 1.45rem; font-weight: 800; color: var(--musa-deep-purple);
-      border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.1rem 1.4rem; margin: 0.35rem 0 0.75rem;
+      font-size: 1.42rem; font-weight: 800; color: var(--musa-deep-purple);
+      border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.1rem 1.4rem; margin: 0.3rem 0 0.7rem;
     }
     .cert-preview-sheet .cert-body-txt {
-      font-size: 0.94rem; color: var(--text-dark); max-width: 680px; margin: 0 auto 0.75rem; white-space: pre-wrap;
+      font-size: 0.92rem; color: var(--text-dark); max-width: 680px; margin: 0 auto 0.7rem; white-space: pre-wrap;
     }
     .cert-aval-box {
       display: inline-block; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-blue);
-      border-radius: 10px; padding: 0.35rem 0.95rem; font-size: 0.78rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.65rem;
+      border-radius: 10px; padding: 0.32rem 0.9rem; font-size: 0.78rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.6rem;
     }
     .cert-signs-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 2rem;
-      margin-top: 1.15rem;
+      margin-top: 1rem;
       align-items: end;
       max-width: 720px;
       margin-left: auto;
@@ -357,14 +357,14 @@
       font-size: 0.78rem;
     }
     .cert-sign-slot {
-      height: 52px;
+      height: 50px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       margin-bottom: 4px;
     }
     .cert-sign-img {
-      max-height: 48px;
+      max-height: 46px;
       max-width: 145px;
       object-fit: contain;
       display: block;
@@ -373,7 +373,7 @@
       width: 100%;
       max-width: 240px;
       border-top: 1.5px solid var(--musa-navy);
-      padding-top: 0.35rem;
+      padding-top: 0.32rem;
       font-weight: 800;
       color: var(--musa-navy);
     }
@@ -386,6 +386,22 @@
       font-weight: 700;
       color: var(--musa-blue);
       margin-top: 0.05rem;
+    }
+    .cert-qr-footer {
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.55rem;
+    }
+    .cert-qr-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid var(--musa-pastel-blue);
+      background: #ffffff;
+      padding: 2px;
+      display: block;
     }
 
     @media print {
@@ -913,6 +929,13 @@
                   <div id="prev-cert-aval-wrap" style="display:none;"><span class="cert-aval-box" id="prev-cert-aval"></span></div>
                   <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;" id="prev-cert-fecha"></div>
                   <div class="cert-signs-row" id="prev-cert-firmas"></div>
+                  <div class="cert-qr-footer" id="prev-cert-qr-wrap">
+                    <div style="text-align:right; font-size:0.7rem; color:var(--text-muted); line-height:1.25;">
+                      <div style="font-weight:800; color:var(--musa-navy);">VALIDACIÓN OFICIAL</div>
+                      <div id="prev-cert-folio-txt">Folio: Vista previa</div>
+                    </div>
+                    <img id="prev-cert-qr-img" class="cert-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https%3A%2F%2Fsomosmusa.com.mx%2Fconstancia.html%3Fid%3DVISTA-PREVIA" alt="QR de validación" />
+                  </div>
                 </div>
               </div>
             </div>
