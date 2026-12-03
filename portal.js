@@ -37,6 +37,7 @@ let allNetworkActivities = [];
 let allNationalSessions = [];
 let currentCertAttendees = [];
 let fotoPerfilBase64 = "";
+let blogNacImgBase64 = "";
 
 let certBgBase64 = "";
 let firma1ImgBase64 = "";
@@ -217,6 +218,7 @@ onAuthStateChanged(auth, async (user) => {
   const esMaster = rol === "master";
   const esLiderOMaster = esMaster || rol === "lider" || rol === "sublider";
 
+  document.getElementById("menu-grp-admin").style.display = esLiderOMaster ? "block" : "none";
   document.getElementById("nav-btn-solicitudes").style.display = esLiderOMaster ? "flex" : "none";
   document.getElementById("nav-btn-constancias").style.display = esMaster ? "flex" : "none";
   document.getElementById("nav-btn-master").style.display = esMaster ? "flex" : "none";
@@ -2355,21 +2357,52 @@ document.getElementById("cms-form").addEventListener("submit", async (e) => {
   } catch (err) { st.textContent = "Error al guardar."; st.className = "status-msg err"; }
 });
 
+function actualizarPreviewBlogNac() {
+  const urlVal = (document.getElementById("bn-img")?.value || "").trim();
+  const src = blogNacImgBase64 || urlVal;
+  const wrap = document.getElementById("bn-img-prev-wrap");
+  const img = document.getElementById("bn-img-prev");
+  if (wrap && img) {
+    if (src) {
+      img.src = src;
+      wrap.style.display = "block";
+    } else {
+      img.src = "";
+      wrap.style.display = "none";
+    }
+  }
+}
+
+document.getElementById("bn-img-file")?.addEventListener("change", (e) => {
+  leerImagenComprimida(e.target.files[0], 900, 0.8, (dataUrl) => {
+    blogNacImgBase64 = dataUrl;
+    actualizarPreviewBlogNac();
+  });
+});
+
+document.getElementById("bn-img")?.addEventListener("input", actualizarPreviewBlogNac);
+
 document.getElementById("blog-nac-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const st = document.getElementById("bn-status");
+  const urlInp = document.getElementById("bn-img").value.trim();
+  const imgFinal = blogNacImgBase64 || urlInp;
   try {
     await addDoc(collection(db, "nacional_blog"), {
       titulo: document.getElementById("bn-titulo").value.trim(),
       fecha: document.getElementById("bn-fecha").value.trim(),
       fechaOrden: new Date().toISOString().slice(0, 10),
       tags: document.getElementById("bn-tags").value.split(",").map(t => t.trim()).filter(Boolean),
-      imagen: document.getElementById("bn-img").value.trim(),
+      imagen: imgFinal,
+      imagenes: imgFinal ? [imgFinal] : [],
       resumen: document.getElementById("bn-resumen").value.trim(),
       contenido: document.getElementById("bn-contenido").value.trim(),
       creadoEn: Date.now()
     });
     st.textContent = "Publicado en Blog Nacional."; st.className = "status-msg ok";
-    e.target.reset(); cargarMuro();
+    blogNacImgBase64 = "";
+    e.target.reset();
+    actualizarPreviewBlogNac();
+    cargarMuro();
   } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
 });
