@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validación Oficial de Constancia | Red Nacional MUSA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --musa-navy: #1b365d;
+      --musa-blue: #4a76b8;
+      --musa-pastel-blue: #a8c5eb;
+      --musa-sky-soft: #f4f8ff;
+      --musa-deep-purple: #4a145c;
+      --musa-cream: #fcfbf5;
+      --text-dark: #162235;
+      --text-muted: #465872;
+      --success: #067647;
+      --danger: #b42318;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--musa-cream);
+      color: var(--text-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .display-title { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+
+    .topbar {
+      max-width: 780px;
+      margin: 0 auto 1.5rem;
+      background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue);
+      border-radius: 18px;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .brand { font-family: 'Anton', sans-serif; font-size: 1.35rem; color: var(--musa-navy); text-decoration: none; }
+    .btn {
+      background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy);
+      padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: 0.82rem;
+      text-decoration: none; display: inline-block;
+    }
+
+    .cert-sheet {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 4px double var(--musa-navy);
+      border-radius: 22px;
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(27, 54, 93, 0.1);
+    }
+    .verified-badge {
+      display: inline-block;
+      background: #ecfdf3;
+      color: var(--success);
+      border: 1.5px solid var(--success);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .cert-org { font-size: 0.8rem; font-weight: 800; color: var(--musa-blue); letter-spacing: 0.1em; text-transform: uppercase; }
+    .cert-title { font-size: clamp(1.65rem, 4.5vw, 2.3rem); color: var(--musa-navy); margin: 0.4rem 0 0.85rem; }
+    .cert-person {
+      display: inline-block;
+      font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+      font-weight: 800;
+      color: var(--musa-deep-purple);
+      border-bottom: 2px solid var(--musa-pastel-blue);
+      padding: 0.2rem 1.5rem;
+      margin: 0.5rem 0 1rem;
+    }
+    .cert-body { max-width: 620px; margin: 0 auto 1.1rem; font-size: 0.98rem; color: var(--text-dark); white-space: pre-wrap; }
+    .cert-meta { font-size: 0.86rem; color: var(--text-muted); font-weight: 700; margin-bottom: 1rem; }
+    .aval-box {
+      display: inline-block;
+      background: var(--musa-sky-soft);
+      border: 1.5px solid var(--musa-blue);
+      border-radius: 12px;
+      padding: 0.5rem 1.15rem;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--musa-navy);
+      margin-bottom: 1.25rem;
+    }
+    .signs-row { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .sign-item { min-width: 180px; font-size: 0.82rem; }
+    .sign-line { border-top: 1.5px solid var(--musa-navy); padding-top: 0.35rem; font-weight: 800; color: var(--musa-navy); }
+    .folio-foot {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--musa-pastel-blue);
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .err-box {
+      max-width: 520px;
+      margin: 3rem auto;
+      background: #ffffff;
+      border: 2px solid var(--danger);
+      border-radius: 20px;
+      padding: 1.75rem;
+      text-align: center;
+    }
+    .err-box h1 { color: var(--danger); font-size: 1.5rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">RED NACIONAL MUSA</a>
+    <a href="index.html" class="btn">Ir a somosmusa.com.mx</a>
+  </header>
+
+  <div id="loading-box" class="cert-sheet">
+    <p style="color:var(--text-muted); font-weight:600;">Verificando autenticidad del documento...</p>
+  </div>
+
+  <main id="cert-valid-box" class="cert-sheet" style="display:none;">
+    <div class="verified-badge">✓ Documento Oficial Validado</div>
+    <div class="cert-org">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
+    <h1 class="display-title cert-title" id="c-titulo">CONSTANCIA DE PARTICIPACIÓN</h1>
+    <div style="font-size:0.88rem; color:var(--text-muted);">Otorgada a:</div>
+    <div class="cert-person" id="c-persona"></div>
+    <p class="cert-body" id="c-cuerpo"></p>
+    <div class="cert-meta" id="c-meta"></div>
+    <div id="c-aval-wrap" style="display:none;"><div class="aval-box" id="c-aval"></div></div>
+    <div class="signs-row" id="c-firmas"></div>
+    <div class="folio-foot" id="c-folio"></div>
+  </main>
+
+  <div id="cert-invalid-box" class="err-box" style="display:none;">
+    <h1 class="display-title">FOLIO NO ENCONTRADO</h1>
+    <p style="font-size:0.9rem; color:var(--text-muted);">No se encontró ningún documento válido asociado a este código o enlace.</p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function validarConstancia() {
+      const id = (new URLSearchParams(window.location.search).get("id") || "").trim();
+      const loading = document.getElementById("loading-box");
+      const validBox = document.getElementById("cert-valid-box");
+      const invalidBox = document.getElementById("cert-invalid-box");
+
+      if (!id) {
+        loading.style.display = "none";
+        invalidBox.style.display = "block";
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "nacional_constancias", id));
+        loading.style.display = "none";
+        if (!snap.exists()) {
+          invalidBox.style.display = "block";
+          return;
+        }
+
+        const d = snap.data();
+        const esAgradecimiento = d.tipo === "agradecimiento";
+        document.getElementById("c-titulo").textContent = esAgradecimiento
+          ? "RECONOCIMIENTO Y AGRADECIMIENTO"
+          : "CONSTANCIA DE PARTICIPACIÓN";
+        document.getElementById("c-persona").textContent = d.destinatarioNombre || "";
+        document.getElementById("c-cuerpo").textContent = d.textoCuerpo || "";
+
+        const partesMeta = [];
+        if (d.actividad) partesMeta.push(`Actividad: ${d.actividad}`);
+        if (!esAgradecimiento && d.horas) partesMeta.push(`Duración: ${d.horas} horas`);
+        if (d.fecha) partesMeta.push(d.fecha);
+        document.getElementById("c-meta").textContent = partesMeta.join(" · ");
+
+        const avalClean = (d.avalAcademico || "").trim();
+        if (avalClean) {
+          document.getElementById("c-aval").textContent = `AVAL ACADÉMICO: ${avalClean}`;
+          document.getElementById("c-aval-wrap").style.display = "block";
+        } else {
+          document.getElementById("c-aval-wrap").style.display = "none";
+        }
+
+        const firmas = Array.isArray(d.firmas) ? d.firmas : [];
+        document.getElementById("c-firmas").innerHTML = firmas.map(f => `
+          <div class="sign-item">
+            <div class="sign-line">${f.nombre || ""}</div>
+            <div style="color:var(--text-muted);">${f.cargo || ""}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("c-folio").textContent = `FOLIO OFICIAL: ${id} · EMITIDO POR: ${d.emitidoPor || "enfermeria@somosmusa.com.mx"}`;
+        validBox.style.display = "block";
+      } catch (err) {
+        loading.style.display = "none";
+        invalidBox.style.display = "block";
+      }
+    }
+
+    validarConstancia();
+  </script>
+</body>
+</html>
