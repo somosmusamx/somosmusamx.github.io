@@ -22,6 +22,10 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    img, video, iframe { max-width: 100%; }
+    h1, h2, h3, h4, p, a, span, div { overflow-wrap: anywhere; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    :focus-visible { outline: 3px solid var(--musa-blue); outline-offset: 3px; }
     body {
       font-family: 'Inter', sans-serif;
       background-color: var(--musa-cream);
@@ -128,6 +132,18 @@
       text-align: center;
     }
     .err-box h1 { color: var(--danger); font-size: 1.5rem; margin-bottom: 0.5rem; }
+    @media (max-width: 600px) {
+      body { padding: 0.75rem 0.65rem 2rem; }
+      .topbar { padding: 0.75rem; margin-bottom: 0.85rem; }
+      .topbar .btn { width: 100%; }
+      .cert-sheet { padding: 1.35rem 1rem; border-width: 3px; border-radius: 18px; }
+      .cert-org { font-size: 0.72rem; letter-spacing: 0.06em; }
+      .cert-person { padding: 0.2rem 0.35rem; max-width: 100%; }
+      .cert-body { font-size: 0.94rem; }
+      .signs-row { grid-template-columns: 1fr; gap: 1.25rem; }
+      .folio-foot { font-size: 0.72rem; }
+      .err-box { padding: 1.25rem; }
+    }
   </style>
 </head>
 <body>
