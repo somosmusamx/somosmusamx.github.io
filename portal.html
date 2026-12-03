@@ -6,7 +6,7 @@
   <title>Portal Red MUSA | Acceso Miembros y Líderes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -24,6 +24,7 @@
       --text-dark: #162235;
       --text-muted: #465872;
       --success: #067647;
+      --step-green: #3b6928;
       --danger: #b42318;
       --warning: #b54708;
     }
@@ -80,9 +81,16 @@
       background: var(--musa-navy); color: #ffffff; font-size: 0.7rem; font-weight: 800;
       text-transform: uppercase; padding: 0.22rem 0.65rem; border-radius: 999px;
     }
+    .topbar-actions {
+      display: flex; align-items: center; gap: 0.5rem; margin-left: auto; flex-wrap: wrap;
+    }
+    .topbar-chat-btn.is-active {
+      background: var(--musa-navy);
+      color: #ffffff;
+    }
 
     /* MENÚ DESPLEGABLE */
-    .admin-menu-dropdown { position: relative; margin-left: auto; }
+    .admin-menu-dropdown { position: relative; }
     .admin-menu-panel {
       position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
       border: 2px solid var(--musa-pastel-blue); border-radius: 16px; padding: 0.5rem;
@@ -135,7 +143,7 @@
       display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.15rem;
     }
 
-    /* TARJETAS COLAPSABLES */
+    /* TARJETAS */
     .card-collapsible {
       background: #ffffff;
       border: 2px solid var(--musa-pastel-blue);
@@ -154,6 +162,228 @@
     .card-body { padding: 0 1.35rem 1.35rem; }
     .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
 
+    /* TARJETAS ESTILO MOCKUP (MURO COMUNIDAD Y AVISOS OFICIALES) */
+    .musa-post-shell {
+      position: relative;
+      border: 1.5px solid var(--musa-navy);
+      border-radius: 26px;
+      padding: 1.35rem 1.25rem 1.15rem;
+      background: #f4f8ff;
+      margin-top: 1.5rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 6px 18px rgba(27, 54, 93, 0.06);
+    }
+    .musa-post-shell.cat-invitacion { background: #edf4ff; border-color: #1b365d; }
+    .musa-post-shell.cat-idea { background: #f6eff9; border-color: #4a145c; }
+    .musa-post-shell.cat-apoyo { background: #fff7ed; border-color: #b45309; }
+    .musa-post-shell.cat-experiencia { background: #ecfdf5; border-color: #067647; }
+    .musa-post-shell.cat-sede { background: #eff6ff; border-color: #1d4ed8; }
+    .musa-post-shell.is-importante { background: #f8a7a2; border-color: #4a145c; }
+
+    .musa-floating-badge {
+      position: absolute;
+      top: -15px;
+      right: 22px;
+      padding: 0.3rem 1.35rem;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--musa-navy);
+      box-shadow: 0 4px 10px rgba(27, 54, 93, 0.14);
+      background: #5395d8;
+      color: #ffffff;
+      z-index: 2;
+      max-width: calc(100% - 2rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .musa-floating-badge.cat-invitacion { background: #2563eb; border-color: #1b365d; color: #ffffff; }
+    .musa-floating-badge.cat-idea { background: #6b21a8; border-color: #4a145c; color: #ffffff; }
+    .musa-floating-badge.cat-apoyo { background: #d97706; border-color: #92400e; color: #ffffff; }
+    .musa-floating-badge.cat-experiencia { background: #059669; border-color: #065f46; color: #ffffff; }
+    .musa-floating-badge.cat-sede { background: #0284c7; border-color: #075985; color: #ffffff; }
+    .musa-floating-badge.aviso-normal { background: #5395d8; border-color: #1b365d; color: #121212; }
+    .musa-floating-badge.aviso-importante { background: #dd5d5d; border-color: #4a145c; color: #121212; }
+
+    .musa-post-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+    }
+    .musa-post-title {
+      font-size: 1.26rem;
+      color: #121212;
+      font-weight: 900;
+      line-height: 1.22;
+      margin-top: 0.1rem;
+    }
+    .musa-inner-box {
+      background: #ffffff;
+      border: 1.3px solid var(--musa-navy);
+      border-radius: 22px;
+      padding: 1.1rem 1.15rem;
+      margin-bottom: 0.85rem;
+    }
+    .musa-post-body {
+      font-size: 0.95rem;
+      color: #162235;
+      white-space: pre-wrap;
+      margin-bottom: 1rem;
+      word-wrap: break-word;
+    }
+    .musa-inner-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .musa-author-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .musa-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--musa-pastel-blue);
+      color: #121212;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .musa-avatar.sm { width: 24px; height: 24px; font-size: 0.7rem; }
+    .musa-author-meta {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: #121212;
+      line-height: 1.25;
+    }
+    .musa-action-pill {
+      background: #a8db9f;
+      color: #121212;
+      border: 1.3px solid var(--musa-navy);
+      padding: 0.45rem 1.3rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 40px;
+      font-family: inherit;
+      transition: transform 140ms ease, filter 140ms ease;
+    }
+    .musa-action-pill:hover { transform: translateY(-1px); filter: brightness(0.97); }
+    .musa-action-pill.is-checked {
+      background: var(--step-green);
+      border-color: var(--step-green);
+      color: #ffffff;
+    }
+    .musa-sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed rgba(27, 54, 93, 0.22);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* COMENTARIOS Y RESPUESTAS */
+    .aviso-comments { margin-top: 0.35rem; }
+    .aviso-comments-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #121212;
+      margin-bottom: 0.5rem;
+    }
+    .aviso-comment-item {
+      background: #ffffff;
+      border: 1.2px solid var(--musa-navy);
+      border-radius: 20px;
+      padding: 0.65rem 0.95rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.86rem;
+    }
+    .aviso-comment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .aviso-comment-head {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.25rem;
+    }
+    .aviso-comment-meta { font-size: 0.76rem; font-weight: 800; color: #121212; }
+    .aviso-comment-text { color: #162235; word-wrap: break-word; padding-left: 0.15rem; }
+    .aviso-comment-actions { display: flex; gap: 0.5rem; flex-shrink: 0; align-items: center; }
+    .comment-mini-btn {
+      background: none; border: none; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; text-decoration: underline; font-family: inherit; padding: 0.15rem 0.25rem;
+      color: var(--musa-navy);
+    }
+    .comment-mini-btn.del { color: var(--danger); }
+    .aviso-replies-wrap {
+      margin-top: 0.55rem;
+      margin-left: 0.85rem;
+      padding-left: 0.75rem;
+      border-left: 2.5px solid var(--musa-pastel-blue);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .aviso-reply-item {
+      background: #f4f8ff;
+      border: 1px solid rgba(27, 54, 93, 0.22);
+      border-radius: 14px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    .replying-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #ffffff;
+      border: 1px dashed var(--musa-navy);
+      border-radius: 12px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--musa-navy);
+      margin-top: 0.5rem;
+    }
+    .replying-banner.is-visible { display: flex; }
+    .aviso-comment-form { display: flex; gap: 0.5rem; margin-top: 0.55rem; flex-wrap: wrap; width: 100%; }
+    .aviso-comment-form input {
+      flex: 1 1 180px; min-width: 0; padding: 0.58rem 0.95rem;
+      border: 1.3px solid var(--musa-navy); border-radius: 999px;
+      font-size: 16px; background: #ffffff; font-family: inherit;
+    }
+
     /* FILTROS */
     .filters-bar {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -166,102 +396,29 @@
       border-radius: 10px; font-size: 0.88rem; background: #ffffff; font-family: inherit;
     }
 
-    /* CALENDARIO INTERNO ESTILO GOOGLE CALENDAR CON COLORES MUSA NACIONAL */
+    /* CALENDARIO INTERNO */
     .gcal-shell {
-      background: #ffffff;
-      border: 1.5px solid var(--musa-pastel-blue);
-      border-radius: 16px;
-      padding: 1rem;
-      margin-bottom: 1.35rem;
-      box-shadow: 0 6px 18px rgba(27, 54, 93, 0.06);
+      background: #ffffff; border: 1.5px solid var(--musa-pastel-blue); border-radius: 16px;
+      padding: 1rem; margin-bottom: 1.35rem; box-shadow: 0 6px 18px rgba(27, 54, 93, 0.06);
     }
-    .gcal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 0.9rem;
-      padding-bottom: 0.65rem;
-      border-bottom: 1px solid var(--musa-sky);
-    }
-    .gcal-month-title {
-      font-weight: 800;
-      font-size: 1.12rem;
-      color: var(--musa-navy);
-      text-transform: capitalize;
-    }
+    .gcal-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.9rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--musa-sky); }
+    .gcal-month-title { font-weight: 800; font-size: 1.12rem; color: var(--musa-navy); text-transform: capitalize; }
     .gcal-nav-group { display: flex; align-items: center; gap: 0.4rem; }
     .gcal-grid-wrap { width: 100%; overflow-x: auto; }
-    .gcal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(105px, 1fr));
-      border-top: 1px solid #d9e5f5;
-      border-left: 1px solid #d9e5f5;
-      background: #ffffff;
-    }
-    .gcal-dow {
-      background: var(--musa-sky-soft);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      text-align: center;
-      padding: 0.5rem 0.25rem;
-      border-right: 1px solid #d9e5f5;
-      border-bottom: 1px solid #d9e5f5;
-      letter-spacing: 0.04em;
-    }
-    .gcal-cell {
-      min-height: 96px;
-      padding: 0.35rem;
-      border-right: 1px solid #d9e5f5;
-      border-bottom: 1px solid #d9e5f5;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
+    .gcal-grid { display: grid; grid-template-columns: repeat(7, minmax(105px, 1fr)); border-top: 1px solid #d9e5f5; border-left: 1px solid #d9e5f5; background: #ffffff; }
+    .gcal-dow { background: var(--musa-sky-soft); color: var(--text-muted); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; text-align: center; padding: 0.5rem 0.25rem; border-right: 1px solid #d9e5f5; border-bottom: 1px solid #d9e5f5; letter-spacing: 0.04em; }
+    .gcal-cell { min-height: 96px; padding: 0.35rem; border-right: 1px solid #d9e5f5; border-bottom: 1px solid #d9e5f5; background: #ffffff; display: flex; flex-direction: column; gap: 0.25rem; }
     .gcal-cell.is-other-month { background: #f9fbfe; color: #8a9bb3; }
-    .gcal-day-num {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-dark);
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      align-self: flex-end;
-    }
+    .gcal-day-num { font-size: 0.76rem; font-weight: 700; color: var(--text-dark); width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; align-self: flex-end; }
     .gcal-cell.is-other-month .gcal-day-num { color: #94a3b8; }
-    .gcal-cell.is-today .gcal-day-num {
-      background: var(--musa-navy);
-      color: #ffffff;
-      font-weight: 800;
-    }
-    .gcal-event-chip {
-      width: 100%;
-      border: none;
-      border-radius: 6px;
-      padding: 0.22rem 0.45rem;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-family: inherit;
-      transition: transform 0.12s ease, filter 0.12s ease;
-    }
+    .gcal-cell.is-today .gcal-day-num { background: var(--musa-navy); color: #ffffff; font-weight: 800; }
+    .gcal-event-chip { width: 100%; border: none; border-radius: 6px; padding: 0.22rem 0.45rem; font-size: 0.72rem; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; transition: transform 0.12s ease, filter 0.12s ease; }
     .gcal-event-chip:hover { filter: brightness(0.96); transform: translateY(-1px); }
     .gcal-chip-navy { background: var(--musa-navy); color: #ffffff; }
     .gcal-chip-blue { background: var(--musa-sky); color: var(--musa-navy); border-left: 3px solid var(--musa-blue); }
     .gcal-chip-purple { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); border-left: 3px solid var(--musa-deep-purple); }
 
-    /* TARJETAS FEED Y COMUNIDAD */
+    /* TARJETAS FEED GENERALES */
     .feed-card {
       border: 1.5px solid var(--musa-pastel-blue);
       border-radius: 14px;
@@ -283,64 +440,22 @@
     .pill-tag.warn { background: var(--warning); }
     .pill-tag.chapter { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); }
 
-    /* INTERACCIONES MURO COMUNIDAD */
-    .post-actions-bar {
-      display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
-      margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(27, 54, 93, 0.12);
-    }
-    .like-btn {
-      background: #ffffff; color: var(--musa-navy); border: 1.5px solid var(--musa-pastel-blue);
-      padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .like-btn.liked { background: var(--musa-navy); color: #ffffff; border-color: var(--musa-navy); }
-    .comments-wrap { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--musa-pastel-blue); }
-    .comment-item {
-      background: #ffffff; border: 1px solid var(--musa-sky); border-radius: 10px;
-      padding: 0.55rem 0.8rem; margin-bottom: 0.45rem; font-size: 0.84rem;
-    }
-    .comment-author { font-size: 0.74rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.15rem; }
-    .comment-form { display: flex; gap: 0.45rem; margin-top: 0.55rem; flex-wrap: wrap; }
-    .comment-form input {
-      flex: 1 1 180px; min-width: 0; padding: 0.5rem 0.85rem; border: 1.5px solid var(--musa-pastel-blue);
-      border-radius: 999px; font-size: 16px; background: #ffffff; font-family: inherit;
-    }
-
     /* CHAT DE LA RED */
     .chat-layout { display: grid; grid-template-columns: 270px 1fr; gap: 1.15rem; min-height: 480px; }
     @media (max-width: 780px) { .chat-layout { grid-template-columns: 1fr; } }
-    .chat-sidebar-wrap {
-      border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-sky-soft);
-      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.55rem; max-height: 480px;
-    }
-    .chat-search {
-      width: 100%; padding: 0.52rem 0.85rem; border: 1.5px solid var(--musa-pastel-blue);
-      border-radius: 999px; font-size: 0.85rem; background: #ffffff; font-family: inherit;
-    }
+    .chat-sidebar-wrap { border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-sky-soft); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.55rem; max-height: 480px; }
+    .chat-search { width: 100%; padding: 0.52rem 0.85rem; border: 1.5px solid var(--musa-pastel-blue); border-radius: 999px; font-size: 0.85rem; background: #ffffff; font-family: inherit; }
     .chat-sidebar { display: flex; flex-direction: column; gap: 0.35rem; overflow-y: auto; flex: 1; }
     .chat-section-lbl { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--musa-blue); margin: 0.4rem 0 0.15rem 0.35rem; }
-    .chat-contact-btn {
-      width: 100%; text-align: left; background: #ffffff; border: 1.5px solid transparent;
-      border-radius: 12px; padding: 0.58rem 0.75rem; cursor: pointer; font-family: inherit;
-    }
+    .chat-contact-btn { width: 100%; text-align: left; background: #ffffff; border: 1.5px solid transparent; border-radius: 12px; padding: 0.58rem 0.75rem; cursor: pointer; font-family: inherit; }
     .chat-contact-btn:hover { border-color: var(--musa-pastel-blue); }
     .chat-contact-btn.is-active { background: var(--musa-navy); color: #ffffff; }
     .chat-contact-name { font-size: 0.86rem; font-weight: 700; display: block; }
     .chat-contact-sub { font-size: 0.72rem; opacity: 0.8; display: block; }
-
-    .chat-window {
-      border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-cream);
-      display: flex; flex-direction: column; height: 480px; overflow: hidden;
-    }
-    .chat-header {
-      background: #ffffff; border-bottom: 1.5px solid var(--musa-sky);
-      padding: 0.8rem 1rem; font-weight: 800; color: var(--musa-navy); font-size: 0.94rem;
-    }
+    .chat-window { border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-cream); display: flex; flex-direction: column; height: 480px; overflow: hidden; }
+    .chat-header { background: #ffffff; border-bottom: 1.5px solid var(--musa-sky); padding: 0.8rem 1rem; font-weight: 800; color: var(--musa-navy); font-size: 0.94rem; }
     .chat-messages { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.55rem; }
-    .chat-bubble {
-      max-width: 82%; padding: 0.6rem 0.9rem; border-radius: 14px; font-size: 0.87rem;
-      line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; align-self: flex-start;
-      background: #ffffff; border: 1px solid var(--musa-pastel-blue);
-    }
+    .chat-bubble { max-width: 82%; padding: 0.6rem 0.9rem; border-radius: 14px; font-size: 0.87rem; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; align-self: flex-start; background: #ffffff; border: 1px solid var(--musa-pastel-blue); }
     .chat-bubble.mine { align-self: flex-end; background: var(--musa-navy); color: #ffffff; border-color: var(--musa-navy); }
     .chat-bubble-meta { font-size: 0.69rem; opacity: 0.78; margin-bottom: 0.18rem; font-weight: 700; }
     .chat-input-bar { display: flex; gap: 0.5rem; padding: 0.7rem; background: #ffffff; border-top: 1.5px solid var(--musa-sky); }
@@ -349,46 +464,19 @@
     /* PERFIL Y CREDENCIAL MUSA */
     .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
     @media (max-width: 780px) { .profile-grid { grid-template-columns: 1fr; } }
-
     .id-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-    .musa-id-card {
-      width: 100%; max-width: 340px; border-radius: 18px; overflow: hidden;
-      background: #ffffff; border: 2px solid var(--musa-navy);
-      box-shadow: 0 10px 26px rgba(27, 54, 93, 0.14); text-align: center;
-    }
-    .id-card-top {
-      background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
-      color: #ffffff; padding: 1.25rem 1rem 4rem;
-    }
+    .musa-id-card { width: 100%; max-width: 340px; border-radius: 18px; overflow: hidden; background: #ffffff; border: 2px solid var(--musa-navy); box-shadow: 0 10px 26px rgba(27, 54, 93, 0.14); text-align: center; }
+    .id-card-top { background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%); color: #ffffff; padding: 1.25rem 1rem 4rem; }
     .id-card-top h3 { font-family: 'Anton', sans-serif; font-size: 1.45rem; letter-spacing: 0.04em; margin: 0; line-height: 1.15; }
-
-    .id-card-photo {
-      width: 108px; height: 108px; border-radius: 50%; border: 4px solid #ffffff;
-      margin: -54px auto 0.65rem; overflow: hidden; background: var(--musa-sky);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; font-weight: 800; color: var(--musa-navy);
-      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.18);
-    }
+    .id-card-photo { width: 108px; height: 108px; border-radius: 50%; border: 4px solid #ffffff; margin: -54px auto 0.65rem; overflow: hidden; background: var(--musa-sky); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: var(--musa-navy); box-shadow: 0 4px 12px rgba(27, 54, 93, 0.18); }
     .id-card-photo img { width: 100%; height: 100%; object-fit: cover; }
-
     .id-card-body { padding: 0 1.25rem 1.25rem; }
     .id-card-name { font-size: 1.12rem; font-weight: 800; color: var(--musa-navy); line-height: 1.2; }
-    .id-card-role {
-      display: inline-block; margin: 0.4rem 0; background: var(--musa-sky); color: var(--musa-navy);
-      font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.75rem; border-radius: 999px; text-transform: uppercase;
-    }
+    .id-card-role { display: inline-block; margin: 0.4rem 0; background: var(--musa-sky); color: var(--musa-navy); font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.75rem; border-radius: 999px; text-transform: uppercase; }
     .id-card-sede { font-size: 0.84rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.75rem; }
-    .id-card-matricula {
-      background: var(--musa-sky-soft); border: 1.5px dashed var(--musa-blue); border-radius: 10px;
-      padding: 0.45rem; font-family: monospace; font-size: 1rem; font-weight: 800;
-      color: var(--musa-navy); letter-spacing: 0.06em; margin-bottom: 0.85rem;
-    }
+    .id-card-matricula { background: var(--musa-sky-soft); border: 1.5px dashed var(--musa-blue); border-radius: 10px; padding: 0.45rem; font-family: monospace; font-size: 1rem; font-weight: 800; color: var(--musa-navy); letter-spacing: 0.06em; margin-bottom: 0.85rem; }
     .id-card-qr { width: 98px; height: 98px; margin: 0 auto; display: block; border-radius: 8px; }
-    .id-card-foot {
-      background: var(--musa-navy); color: var(--musa-pastel-blue);
-      font-size: 0.68rem; font-weight: 700; padding: 0.55rem 0.75rem; letter-spacing: 0.03em; text-transform: uppercase;
-    }
-
+    .id-card-foot { background: var(--musa-navy); color: var(--musa-pastel-blue); font-size: 0.68rem; font-weight: 700; padding: 0.55rem 0.75rem; letter-spacing: 0.03em; text-transform: uppercase; }
     .musa-id-card.is-chapter { border-color: var(--musa-deep-purple); box-shadow: 0 10px 26px rgba(74, 20, 92, 0.15); }
     .musa-id-card.is-chapter .id-card-top { background: linear-gradient(135deg, var(--musa-deep-purple) 0%, var(--musa-lilac) 100%); }
     .musa-id-card.is-chapter .id-card-photo { background: var(--musa-lilac-soft); color: var(--musa-deep-purple); }
@@ -399,33 +487,15 @@
 
     /* CONSTANCIA CARTA HORIZONTAL */
     .cert-landscape-wrapper { width: 100%; overflow-x: auto; margin: 1rem 0; }
-    .cert-preview-sheet {
-      position: relative; width: 100%; min-width: 740px; aspect-ratio: 11 / 8.5;
-      background-color: #ffffff; background-size: 100% 100%; background-position: center; background-repeat: no-repeat;
-      border: 4px double var(--musa-navy); border-radius: 16px; padding: 1.75rem 2.25rem;
-      text-align: center; box-shadow: 0 10px 26px rgba(27, 54, 93, 0.12);
-      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-    }
+    .cert-preview-sheet { position: relative; width: 100%; min-width: 740px; aspect-ratio: 11 / 8.5; background-color: #ffffff; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; border: 4px double var(--musa-navy); border-radius: 16px; padding: 1.75rem 2.25rem; text-align: center; box-shadow: 0 10px 26px rgba(27, 54, 93, 0.12); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
     .cert-preview-sheet.has-bg-template { border: 2px solid var(--musa-pastel-blue); }
-    .cert-content-layer {
-      position: relative; z-index: 2; background: rgba(255, 255, 255, 0.82);
-      border-radius: 14px; padding: 1rem 1.4rem; margin: auto 0;
-    }
+    .cert-content-layer { position: relative; z-index: 2; background: rgba(255, 255, 255, 0.82); border-radius: 14px; padding: 1rem 1.4rem; margin: auto 0; }
     .cert-preview-sheet .cert-top-tag { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; color: var(--musa-blue); text-transform: uppercase; }
     .cert-preview-sheet h2 { font-family: 'Anton', sans-serif; font-size: 1.9rem; color: var(--musa-navy); margin: 0.2rem 0 0.5rem; }
-    .cert-preview-sheet .cert-person {
-      font-size: 1.42rem; font-weight: 800; color: var(--musa-deep-purple);
-      border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.1rem 1.4rem; margin: 0.3rem 0 0.7rem;
-    }
+    .cert-preview-sheet .cert-person { font-size: 1.42rem; font-weight: 800; color: var(--musa-deep-purple); border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.1rem 1.4rem; margin: 0.3rem 0 0.7rem; }
     .cert-preview-sheet .cert-body-txt { font-size: 0.92rem; color: var(--text-dark); max-width: 680px; margin: 0 auto 0.7rem; white-space: pre-wrap; }
-    .cert-aval-box {
-      display: inline-block; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-blue);
-      border-radius: 10px; padding: 0.32rem 0.9rem; font-size: 0.78rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.6rem;
-    }
-    .cert-signs-row {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 2rem; margin-top: 1rem; align-items: end; max-width: 720px; margin-left: auto; margin-right: auto;
-    }
+    .cert-aval-box { display: inline-block; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-blue); border-radius: 10px; padding: 0.32rem 0.9rem; font-size: 0.78rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.6rem; }
+    .cert-signs-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2rem; margin-top: 1rem; align-items: end; max-width: 720px; margin-left: auto; margin-right: auto; }
     .cert-sign-col { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 0.78rem; }
     .cert-sign-slot { height: 50px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
     .cert-sign-img { max-height: 46px; max-width: 145px; object-fit: contain; display: block; }
@@ -439,16 +509,9 @@
       @page { size: letter landscape; margin: 0.4cm; }
       body * { visibility: hidden; }
       #credencial-imprimible, #credencial-imprimible * { visibility: visible; }
-      #credencial-imprimible {
-        position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-        box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
+      #credencial-imprimible { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       #cert-preview-box, #cert-preview-box * { visibility: visible; }
-      #cert-preview-box {
-        position: fixed; inset: 0; width: 100%; height: 100%; min-width: 0; aspect-ratio: auto;
-        box-shadow: none; border-radius: 0;
-        -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
+      #cert-preview-box { position: fixed; inset: 0; width: 100%; height: 100%; min-width: 0; aspect-ratio: auto; box-shadow: none; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
     /* GUÍA Y CAMPOS DE SEDE */
@@ -463,21 +526,13 @@
     /* FORMULARIOS Y BOTONES */
     .form-group { margin-bottom: 0.9rem; }
     .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--musa-navy); margin-bottom: 0.3rem; }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 0.68rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue);
-      border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 16px; background: var(--musa-cream);
-    }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.68rem 0.9rem; border: 1.5px solid var(--musa-pastel-blue); border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 16px; background: var(--musa-cream); }
     .form-group input[readonly] { background: #eef3fa; color: var(--text-muted); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
     @media (max-width: 720px) { .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 0; } }
 
-    .btn {
-      background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy);
-      padding: 0.58rem 1.2rem; border-radius: 999px; font-weight: 700; font-size: 0.84rem;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit;
-      min-height: 44px;
-    }
+    .btn { background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy); padding: 0.58rem 1.2rem; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; font-family: inherit; min-height: 44px; }
     .btn.light { background: #ffffff; color: var(--musa-navy); border-color: #ffffff; }
     .btn.outline { background: transparent; color: var(--musa-navy); }
     .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
@@ -495,21 +550,12 @@
     table.musa-table th { background: var(--musa-sky); color: var(--musa-navy); font-size: 0.74rem; text-transform: uppercase; }
 
     /* MODALES */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(22, 34, 53, 0.78);
-      z-index: 120; display: none; align-items: center; justify-content: center; padding: 0.75rem;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(22, 34, 53, 0.78); z-index: 120; display: none; align-items: center; justify-content: center; padding: 0.75rem; }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #ffffff; border: 2px solid var(--musa-pastel-blue); border-radius: 20px;
-      max-width: 860px; width: 100%; padding: 1.5rem; max-height: 94vh; overflow-y: auto;
-    }
+    .modal-box { background: #ffffff; border: 2px solid var(--musa-pastel-blue); border-radius: 20px; max-width: 860px; width: 100%; padding: 1.5rem; max-height: 94vh; overflow-y: auto; }
     .modal-box.video-modal { max-width: 1200px; padding: 1rem; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.75rem; flex-wrap: wrap; }
-    .modal-close {
-      background: var(--musa-sky); color: var(--musa-navy); border: none;
-      width: 44px; height: 44px; border-radius: 50%; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    }
+    .modal-close { background: var(--musa-sky); color: var(--musa-navy); border: none; width: 44px; height: 44px; border-radius: 50%; font-weight: 800; cursor: pointer; flex-shrink: 0; }
     .blog-modal-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
     .blog-modal-body p { margin-bottom: 0.85rem; }
     .blog-modal-body h1, .blog-modal-body h2, .blog-modal-body h3 { color: var(--musa-navy); margin: 1rem 0 0.5rem; }
@@ -517,10 +563,7 @@
     .live-room-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 0.9rem; align-items: stretch; }
     @media (max-width: 900px) { .live-room-grid { grid-template-columns: 1fr; } }
     .video-frame { width: 100%; height: 66vh; min-height: 360px; border: none; border-radius: 14px; background: #101828; }
-    .live-side-panel {
-      border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-sky-soft);
-      display: flex; flex-direction: column; height: 66vh; min-height: 360px; overflow: hidden;
-    }
+    .live-side-panel { border: 1.5px solid var(--musa-pastel-blue); border-radius: 14px; background: var(--musa-sky-soft); display: flex; flex-direction: column; height: 66vh; min-height: 360px; overflow: hidden; }
     .attendance-banner { background: #ffffff; border-bottom: 1.5px solid var(--musa-pastel-blue); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem; }
     .attendance-active-box { background: #ecfdf3; border: 1.5px solid var(--success); border-radius: 10px; padding: 0.6rem; text-align: center; }
     .master-att-controls { display: flex; gap: 0.4rem; flex-wrap: wrap; }
@@ -535,7 +578,9 @@
       .topbar-left { width: 100%; }
       .topbar-brand { font-size: 1.25rem; }
       .user-chip { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .admin-menu-dropdown { width: auto; flex-basis: auto; }
+      .topbar-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+      .topbar-actions > .btn, .admin-menu-dropdown { flex: 1 1 auto; }
+      #admin-menu-trigger { width: 100%; }
       .admin-menu-panel { min-width: 0; width: min(320px, calc(100vw - 1.5rem)); }
       .menu-nav-btn { padding: 0.55rem 0.65rem; font-size: 0.82rem; }
       .portal-main { margin-top: 1rem; padding: 0 0.75rem; }
@@ -543,6 +588,10 @@
       .card-collapsible { border-radius: 14px; }
       .card-heading { padding: 0.95rem 1rem; }
       .card-body { padding: 0 1rem 1.1rem; }
+      .musa-post-shell { padding: 1.35rem 0.95rem 1rem; }
+      .musa-floating-badge { right: 14px; font-size: 0.72rem; padding: 0.25rem 1rem; }
+      .aviso-comment-form { flex-direction: column; }
+      .aviso-comment-form input, .aviso-comment-form button { width: 100%; justify-content: center; }
       .modal-box { padding: 1rem; max-height: 96vh; }
       .master-popup-bar .btn { flex: 1 1 100%; justify-content: center; }
       .gcal-shell { padding: 0.65rem; }
@@ -590,29 +639,33 @@
         <span class="user-chip" id="topbar-user-name">Cargando...</span>
         <span class="role-badge" id="topbar-role-badge">MIEMBRO</span>
       </div>
-      <div class="admin-menu-dropdown" id="admin-menu-dropdown">
-        <button type="button" class="btn small" id="admin-menu-trigger" aria-expanded="false" aria-controls="admin-menu-panel">Menú del Portal ▾</button>
-        <div class="admin-menu-panel" id="admin-menu-panel">
-          <div class="menu-group-lbl">1. Comunicación y Red</div>
-          <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro Comunidad</button>
-          <button type="button" class="menu-nav-btn" data-tab="actividades-red">Próximas Actividades</button>
-          <button type="button" class="menu-nav-btn" data-tab="chat">Chat de la Red</button>
+      <div class="topbar-actions">
+        <button type="button" class="btn outline small topbar-chat-btn" id="topbar-chat-btn">Chat</button>
+        <div class="admin-menu-dropdown" id="admin-menu-dropdown">
+          <button type="button" class="btn small" id="admin-menu-trigger" aria-expanded="false" aria-controls="admin-menu-panel">Menú del Portal ▾</button>
+          <div class="admin-menu-panel" id="admin-menu-panel">
+            <div class="menu-group-lbl">1. Comunicación y Red</div>
+            <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro Comunidad</button>
+            <button type="button" class="menu-nav-btn" data-tab="actividades-red">Próximas Actividades</button>
 
-          <div class="menu-group-lbl">2. Salas y Constancias</div>
-          <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Salas y Congresos</button>
-          <button type="button" class="menu-nav-btn" data-tab="constancias" id="nav-btn-constancias" style="display:none;">Constancias y Agradecimientos</button>
+            <div class="menu-group-lbl">2. Salas y Constancias</div>
+            <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Salas y Congresos</button>
+            <button type="button" class="menu-nav-btn" data-tab="constancias" id="nav-btn-constancias" style="display:none;">Constancias y Agradecimientos</button>
 
-          <div class="menu-group-lbl">3. Identidad</div>
-          <button type="button" class="menu-nav-btn" data-tab="perfil">Mi Perfil y Credencial</button>
+            <div class="menu-group-lbl">3. Identidad</div>
+            <button type="button" class="menu-nav-btn" data-tab="perfil">Mi Perfil y Credencial</button>
 
-          <div class="menu-group-lbl" id="menu-grp-admin" style="display:none;">4. Gestión Nacional</div>
-          <button type="button" class="menu-nav-btn" data-tab="solicitudes" id="nav-btn-solicitudes" style="display:none;">Solicitudes por Ciudad</button>
-          <button type="button" class="menu-nav-btn" data-tab="master" id="nav-btn-master" style="display:none;">Administración y Sedes (Master)</button>
+            <div class="menu-group-lbl" id="menu-grp-admin" style="display:none;">4. Gestión Nacional</div>
+            <button type="button" class="menu-nav-btn" data-tab="solicitudes" id="nav-btn-solicitudes" style="display:none;">Solicitudes por Ciudad</button>
+            <button type="button" class="menu-nav-btn" data-tab="nueva-sede" id="nav-btn-nueva-sede" style="display:none;">Registrar Nueva Sede (.zip)</button>
+            <button type="button" class="menu-nav-btn" data-tab="blog-nac" id="nav-btn-blog-nac" style="display:none;">Blog Nacional</button>
+            <button type="button" class="menu-nav-btn" data-tab="master" id="nav-btn-master" style="display:none;">Sitio Público y Accesos</button>
 
-          <hr style="border:none; border-top:1px solid var(--musa-sky); margin:0.25rem 0;">
-          <a href="https://correo.somosmusa.com.mx" target="_blank" rel="noopener" class="menu-nav-btn">Correo MUSA ↗</a>
-          <a href="index.html" target="_blank" rel="noopener" class="menu-nav-btn">Ver sitio público ↗</a>
-          <button type="button" class="menu-nav-btn" id="logout-btn" style="color:var(--danger);">Cerrar sesión</button>
+            <hr style="border:none; border-top:1px solid var(--musa-sky); margin:0.25rem 0;">
+            <a href="https://correo.somosmusa.com.mx" target="_blank" rel="noopener" class="menu-nav-btn">Correo MUSA ↗</a>
+            <a href="index.html" target="_blank" rel="noopener" class="menu-nav-btn">Ver sitio público ↗</a>
+            <button type="button" class="menu-nav-btn" id="logout-btn" style="color:var(--danger);">Cerrar sesión</button>
+          </div>
         </div>
       </div>
     </header>
@@ -626,7 +679,7 @@
         <button type="button" class="btn light small" id="open-qr-verifier-btn" style="display:none;" onclick="abrirVerificadorQR()">Escanear QR de Credencial</button>
       </div>
 
-      <!-- BLOQUE 1A: MURO INTERNO -->
+      <!-- BLOQUE 1A: INICIO / MURO COMUNIDAD Y AVISOS OFICIALES -->
       <section id="tab-muro" class="panel-section is-active">
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">MURO DE INVITACIONES, IDEAS Y APOYO ENTRE SEDES</span></div>
@@ -641,7 +694,13 @@
 
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">AVISOS OFICIALES DE DIRECCIÓN NACIONAL</span></div>
-          <div class="card-body"><div id="muro-avisos-list">Cargando avisos...</div></div>
+          <div class="card-body">
+            <div class="section-toolbar">
+              <p class="card-desc" style="margin-bottom:0;">Comunicados oficiales sincronizados con los portales locales y la Red Nacional.</p>
+              <button type="button" class="btn small" id="open-aviso-nac-modal-btn" style="display:none;">+ Aviso oficial</button>
+            </div>
+            <div id="muro-avisos-list">Cargando avisos...</div>
+          </div>
         </div>
 
         <div class="card-collapsible">
@@ -650,7 +709,7 @@
         </div>
       </section>
 
-      <!-- BLOQUE 1B: PRÓXIMAS ACTIVIDADES DE TODA LA RED + CALENDARIO INTERNO -->
+      <!-- BLOQUE 1B: PRÓXIMAS ACTIVIDADES DE TODA LA RED (SIN CAMBIOS) -->
       <section id="tab-actividades-red" class="panel-section">
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">CALENDARIO Y PRÓXIMAS ACTIVIDADES DE LA RED</span></div>
@@ -720,7 +779,7 @@
         </div>
       </section>
 
-      <!-- BLOQUE 2A: SALAS Y CONGRESOS (EN LÍNEA Y PRESENCIALES) -->
+      <!-- BLOQUE 2A: SALAS Y CONGRESOS (SIN CAMBIOS) -->
       <section id="tab-capacitaciones" class="panel-section">
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">AGENDA DE CONGRESOS, SALAS Y EVENTOS NACIONALES</span></div>
@@ -734,7 +793,7 @@
         </div>
       </section>
 
-      <!-- BLOQUE 2B: CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL) -->
+      <!-- BLOQUE 2B: CONSTANCIAS Y AGRADECIMIENTOS (SIN CAMBIOS) -->
       <section id="tab-constancias" class="panel-section">
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL)</span></div>
@@ -802,18 +861,9 @@
             </div>
 
             <div class="form-row-3">
-              <div class="form-group">
-                <label for="cert-firma1-nom">Firma 1 — Nombre</label>
-                <input type="text" id="cert-firma1-nom" value="Alex Daniel Castillo Texeira" />
-              </div>
-              <div class="form-group">
-                <label for="cert-firma1-cargo">Firma 1 — Puesto</label>
-                <input type="text" id="cert-firma1-cargo" value="Representante de Relaciones Públicas" />
-              </div>
-              <div class="form-group">
-                <label for="cert-firma1-grupo">Firma 1 — Grupo / Instancia</label>
-                <input type="text" id="cert-firma1-grupo" value="Red Nacional MUSA" />
-              </div>
+              <div class="form-group"><label for="cert-firma1-nom">Firma 1 — Nombre</label><input type="text" id="cert-firma1-nom" value="Alex Daniel Castillo Texeira" /></div>
+              <div class="form-group"><label for="cert-firma1-cargo">Firma 1 — Puesto</label><input type="text" id="cert-firma1-cargo" value="Representante de Relaciones Públicas" /></div>
+              <div class="form-group"><label for="cert-firma1-grupo">Firma 1 — Grupo / Instancia</label><input type="text" id="cert-firma1-grupo" value="Red Nacional MUSA" /></div>
             </div>
             <div class="form-group">
               <label for="cert-firma1-file">Firma 1 — Imagen digitalizada (opcional)</label>
@@ -821,25 +871,15 @@
             </div>
 
             <div class="form-row-3">
-              <div class="form-group">
-                <label for="cert-firma2-nom">Firma 2 — Nombre (Opcional)</label>
-                <input type="text" id="cert-firma2-nom" value="Carolina Ríos Tejeda" />
-              </div>
-              <div class="form-group">
-                <label for="cert-firma2-cargo">Firma 2 — Puesto (Opcional)</label>
-                <input type="text" id="cert-firma2-cargo" value="Líder General" />
-              </div>
-              <div class="form-group">
-                <label for="cert-firma2-grupo">Firma 2 — Grupo / Instancia (Opcional)</label>
-                <input type="text" id="cert-firma2-grupo" value="Red Nacional MUSA" />
-              </div>
+              <div class="form-group"><label for="cert-firma2-nom">Firma 2 — Nombre (Opcional)</label><input type="text" id="cert-firma2-nom" value="Carolina Ríos Tejeda" /></div>
+              <div class="form-group"><label for="cert-firma2-cargo">Firma 2 — Puesto (Opcional)</label><input type="text" id="cert-firma2-cargo" value="Líder General" /></div>
+              <div class="form-group"><label for="cert-firma2-grupo">Firma 2 — Grupo / Instancia (Opcional)</label><input type="text" id="cert-firma2-grupo" value="Red Nacional MUSA" /></div>
             </div>
             <div class="form-group">
               <label for="cert-firma2-file">Firma 2 — Imagen digitalizada (opcional)</label>
               <input type="file" id="cert-firma2-file" accept="image/*" />
             </div>
 
-            <!-- VISTA PREVIA EDITABLE EN CARTA HORIZONTAL -->
             <div class="cert-landscape-wrapper">
               <div class="cert-preview-sheet" id="cert-preview-box">
                 <div class="cert-content-layer">
@@ -866,7 +906,6 @@
               <button type="button" class="btn outline small" onclick="window.print()">Imprimir / Guardar Carta Horizontal (PDF)</button>
             </div>
 
-            <!-- MODO SIN REGISTRO PREVIO -->
             <div id="cert-sin-registro-box" style="display:none; background:var(--musa-sky-soft); border:1.5px solid var(--musa-pastel-blue); border-radius:14px; padding:1rem; margin-top:1rem;">
               <h4 style="color:var(--musa-navy); margin-bottom:0.4rem;">Actividad sin registro previo (envío manual)</h4>
               <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.65rem;">
@@ -881,7 +920,6 @@
               <p id="cert-manual-status" class="status-msg"></p>
             </div>
 
-            <!-- MODO A: AGRADECIMIENTO INDIVIDUAL -->
             <div id="cert-individual-box" style="display:none; background:var(--musa-sky-soft); border:1.5px solid var(--musa-pastel-blue); border-radius:14px; padding:1rem; margin-top:1rem;">
               <h4 style="color:var(--musa-navy); margin-bottom:0.6rem;">Datos del Ponente o Colaborador</h4>
               <div class="form-row">
@@ -892,7 +930,6 @@
               <p id="cert-ind-status" class="status-msg"></p>
             </div>
 
-            <!-- MODO B: LISTA DE ASISTENTES DEL EVENTO -->
             <div id="cert-asistentes-box" style="margin-top:1rem;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                 <h4 style="color:var(--musa-navy);">Asistentes registrados en la actividad</h4>
@@ -907,7 +944,7 @@
         </div>
       </section>
 
-      <!-- BLOQUE 3: MI PERFIL Y CREDENCIAL -->
+      <!-- BLOQUE 3: MI PERFIL Y CREDENCIAL (SIN CAMBIOS) -->
       <section id="tab-perfil" class="panel-section">
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">MI PERFIL, MATRÍCULA Y CREDENCIAL MUSA</span></div>
@@ -915,31 +952,17 @@
             <p class="card-desc">Completa tu fecha de nacimiento y sube tu fotografía para generar automáticamente tu <strong>Matrícula Interna MUSA</strong> y tu <strong>Credencial Oficial</strong> (sirve también para pase de lista QR en eventos presenciales).</p>
             <div class="profile-grid">
               <form id="perfil-nacional-form">
-                <div class="form-group">
-                  <label for="perf-nombre">Nombre completo (como saldrá en credencial y constancias)</label>
-                  <input type="text" id="perf-nombre" required />
-                </div>
-                <div class="form-group">
-                  <label for="perf-nacimiento">Fecha de nacimiento (genera tu matrícula)</label>
-                  <input type="date" id="perf-nacimiento" required />
-                </div>
-                <div class="form-group">
-                  <label for="perf-sede">Capítulo / Club / Sede</label>
-                  <input type="text" id="perf-sede" required placeholder="Ej. MUSA La Salle Bajío / Red Nacional MUSA" />
-                </div>
-                <div class="form-group">
-                  <label for="perf-foto-file">Fotografía de perfil (se comprime automáticamente)</label>
-                  <input type="file" id="perf-foto-file" accept="image/*" />
-                </div>
+                <div class="form-group"><label for="perf-nombre">Nombre completo (como saldrá en credencial y constancias)</label><input type="text" id="perf-nombre" required /></div>
+                <div class="form-group"><label for="perf-nacimiento">Fecha de nacimiento (genera tu matrícula)</label><input type="date" id="perf-nacimiento" required /></div>
+                <div class="form-group"><label for="perf-sede">Capítulo / Club / Sede</label><input type="text" id="perf-sede" required placeholder="Ej. MUSA La Salle Bajío / Red Nacional MUSA" /></div>
+                <div class="form-group"><label for="perf-foto-file">Fotografía de perfil (se comprime automáticamente)</label><input type="file" id="perf-foto-file" accept="image/*" /></div>
                 <button type="submit" class="btn" id="perf-save-btn">Guardar perfil y actualizar credencial</button>
                 <p id="perf-status" class="status-msg"></p>
               </form>
 
               <div class="id-card-wrap">
                 <div class="musa-id-card" id="credencial-imprimible">
-                  <div class="id-card-top">
-                    <h3 id="cred-header-title">RED NACIONAL MUSA</h3>
-                  </div>
+                  <div class="id-card-top"><h3 id="cred-header-title">RED NACIONAL MUSA</h3></div>
                   <div class="id-card-photo" id="cred-foto">M</div>
                   <div class="id-card-body">
                     <div class="id-card-name" id="cred-nombre">Nombre del Integrante</div>
@@ -962,10 +985,7 @@
             <p class="card-desc">Configura cómo aparecerá la credencial de los integrantes de un capítulo (tema lila, etiqueta inferior y lema propio).</p>
             <form id="config-cred-sede-form">
               <div class="form-row">
-                <div class="form-group">
-                  <label for="ccs-sede-key">Nombre exacto de la Sede / Capítulo</label>
-                  <input type="text" id="ccs-sede-key" required placeholder="Ej. MUSA La Salle Bajío" />
-                </div>
+                <div class="form-group"><label for="ccs-sede-key">Nombre exacto de la Sede / Capítulo</label><input type="text" id="ccs-sede-key" required placeholder="Ej. MUSA La Salle Bajío" /></div>
                 <div class="form-group">
                   <label for="ccs-etiqueta">Etiqueta debajo del rol</label>
                   <select id="ccs-etiqueta" required>
@@ -983,10 +1003,7 @@
                     <option value="azul">Azul Institucional (Red Nacional)</option>
                   </select>
                 </div>
-                <div class="form-group">
-                  <label for="ccs-lema">Lema en pie de credencial</label>
-                  <input type="text" id="ccs-lema" required placeholder="Ej. Fraternidad a través del arte" />
-                </div>
+                <div class="form-group"><label for="ccs-lema">Lema en pie de credencial</label><input type="text" id="ccs-lema" required placeholder="Ej. Fraternidad a través del arte" /></div>
               </div>
               <button type="submit" class="btn small">Guardar estilo de credencial</button>
               <p id="ccs-status" class="status-msg"></p>
@@ -995,7 +1012,7 @@
         </div>
       </section>
 
-      <!-- BLOQUE 4A: SOLICITUDES POR CIUDAD -->
+      <!-- BLOQUE 4A: SOLICITUDES POR CIUDAD (SIN CAMBIOS) -->
       <section id="tab-solicitudes" class="panel-section">
         <div class="card-collapsible">
           <div class="card-heading"><span class="summary-title">SOLICITUDES INSTITUCIONALES POR CIUDAD</span></div>
@@ -1006,20 +1023,15 @@
         </div>
       </section>
 
-      <!-- BLOQUE 4B: GESTIÓN NACIONAL (SOLO MASTER) -->
-      <section id="tab-master" class="panel-section">
+      <!-- BLOQUE 4B: REGISTRAR NUEVA SEDE (.ZIP) (SECCIÓN PROPIA) -->
+      <section id="tab-nueva-sede" class="panel-section">
         <div class="card-collapsible">
-          <div class="card-heading"><span class="summary-title">ADMINISTRACIÓN NACIONAL Y SEDES (MASTER)</span></div>
+          <div class="card-heading"><span class="summary-title">REGISTRAR NUEVA SEDE Y GENERAR PAQUETE (.ZIP)</span></div>
           <div class="card-body">
-            <p class="card-desc">Usa los botones para abrir cada formulario en pop-up sin saturar la pantalla.</p>
-            <div class="master-popup-bar">
-              <button type="button" class="btn small" id="open-temp-modal-btn">+ Credencial temporal</button>
+            <div class="section-toolbar">
+              <p class="card-desc" style="margin-bottom:0;">Registra nuevos Capítulos, Grupos Estudiantiles o Clubes MUSA y descarga su paquete listo para publicar con el diseño actualizado.</p>
               <button type="button" class="btn small" id="open-sede-modal-btn">+ Nueva sede (.zip)</button>
-              <button type="button" class="btn small" id="open-aviso-nac-modal-btn">+ Aviso oficial</button>
-              <button type="button" class="btn outline small" id="open-cms-modal-btn">+ Editar sitio público</button>
-              <button type="button" class="btn outline small" id="open-blog-nac-modal-btn">+ Nueva entrada blog nacional</button>
             </div>
-
             <div class="deploy-guide-box" style="margin-top:0;">
               <h4>Guía paso a paso para activar la nueva sede y su correo máster</h4>
               <ol>
@@ -1030,6 +1042,34 @@
                 <li><strong>Configurar remitente en <code>api.somosmusa.com.mx</code>:</strong> Mapea <code>&lt;slug&gt;@somosmusa.com.mx</code> para credenciales y confirmaciones.</li>
                 <li><strong>Subir el <code>.zip</code> a GitHub:</strong> Extrae los archivos en el repositorio de la sede.</li>
               </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 4C: BLOG NACIONAL (SECCIÓN PROPIA) -->
+      <section id="tab-blog-nac" class="panel-section">
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">PUBLICACIONES DEL BLOG NACIONAL</span></div>
+          <div class="card-body">
+            <div class="section-toolbar">
+              <p class="card-desc" style="margin-bottom:0;">Administra y publica nuevas entradas en el blog oficial de somosmusa.com.mx.</p>
+              <button type="button" class="btn small" id="open-blog-nac-modal-btn">+ Nueva entrada blog nacional</button>
+            </div>
+            <div id="master-blog-nac-list">Cargando publicaciones...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 4D: SITIO PÚBLICO, CREDENCIALES TEMPORALES Y POSTULACIONES -->
+      <section id="tab-master" class="panel-section">
+        <div class="card-collapsible">
+          <div class="card-heading"><span class="summary-title">SITIO PÚBLICO Y ACCESOS TEMPORALES</span></div>
+          <div class="card-body">
+            <p class="card-desc">Edita la portada de somosmusa.com.mx o genera credenciales temporales para ponentes e invitados externos.</p>
+            <div class="master-popup-bar">
+              <button type="button" class="btn small" id="open-cms-modal-btn">+ Editar sitio público</button>
+              <button type="button" class="btn outline small" id="open-temp-modal-btn">+ Credencial temporal</button>
             </div>
           </div>
         </div>
@@ -1294,7 +1334,7 @@ Pedagogía</textarea>
     </div>
   </div>
 
-  <!-- MODAL DETALLE DE EVENTO EN CALENDARIO CON REGISTRO AUTOLLENADO -->
+  <!-- MODAL DETALLE DE EVENTO EN CALENDARIO -->
   <div id="cal-event-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:560px;">
       <div class="modal-header">
@@ -1371,7 +1411,7 @@ Pedagogía</textarea>
     </div>
   </div>
 
-  <!-- MODAL PASE DE LISTA PRESENCIAL POR QR DE CREDENCIAL -->
+  <!-- MODAL PASE DE LISTA PRESENCIAL POR QR -->
   <div id="qr-presencial-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:540px;">
       <div class="modal-header">
