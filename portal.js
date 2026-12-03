@@ -1466,7 +1466,6 @@ async function enviarConstanciaRegistro(destNombre, destCorreo, enviarCorreo = t
   return { folioId, verifyUrl };
 }
 
-// Preparar lista manual sin registro previo (envío a mano)
 const prepManualBtn = document.getElementById("btn-preparar-lista-manual");
 if (prepManualBtn) {
   prepManualBtn.addEventListener("click", () => {
@@ -1741,8 +1740,8 @@ export const ORG_CONFIG = {
       lemaParte2: ciudad.toUpperCase(),
       subtitulo: `${estado} · ${nombre}`,
       bannerDerecho: `CONOCE A ${nombre.toUpperCase()} · ${ciudad.toUpperCase()}`,
-      logo: "/img/LOGO_2026 (1).png",
-      fotoPortada: "/img/Ejes_MUSA.png"
+      logo: "/img/logo_musa.png",
+      fotoPortada: "/img/ejes_musa.png"
     },
     identidad: {
       quienesTitulo: "¿QUIÉNES SOMOS?",
