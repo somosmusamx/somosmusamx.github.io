@@ -38,6 +38,10 @@ let allNationalSessions = [];
 let currentCertAttendees = [];
 let fotoPerfilBase64 = "";
 
+let certBgBase64 = "";
+let firma1ImgBase64 = "";
+let firma2ImgBase64 = "";
+
 let sedesCredencialesConfig = {
   "MUSA La Salle Bajío": {
     etiqueta: "Grupo Estudiantil",
@@ -67,6 +71,26 @@ function generarPasswordTemporal(len = 10) {
     pass += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return pass;
+}
+
+function leerImagenComprimida(file, maxDim = 900, quality = 0.8, callback) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+      callback(canvas.toDataURL(mime, quality));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 // Menú desplegable
@@ -847,7 +871,7 @@ window.abrirPasePresencialQR = (eventId, titulo) => {
     const emailEscaneado = clean.startsWith("MUSA_VERIFY:")
       ? clean.replace("MUSA_VERIFY:", "").toLowerCase()
       : clean.toLowerCase();
-    const fase = document.getElementById("qrp-fase").value; // "inicio" o "cierre"
+    const fase = document.getElementById("qrp-fase").value;
 
     try {
       const attRef = doc(db, "nacional_capacitaciones", activePresencialEventId, "asistencia", emailEscaneado);
@@ -1015,24 +1039,10 @@ async function cargarPerfilNacional(preloaded = null) {
 }
 
 document.getElementById("perf-foto-file").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const max = 320;
-      const scale = Math.min(max / img.width, max / img.height, 1);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      fotoPerfilBase64 = canvas.toDataURL("image/jpeg", 0.78);
-      renderCredencial();
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+  leerImagenComprimida(e.target.files[0], 320, 0.78, (dataUrl) => {
+    fotoPerfilBase64 = dataUrl;
+    renderCredencial();
+  });
 });
 
 document.getElementById("perfil-nacional-form").addEventListener("submit", async (e) => {
@@ -1122,7 +1132,7 @@ window.cerrarVerificadorQR = () => {
   }
 };
 
-// ================= 6. CONSTANCIAS Y AGRADECIMIENTOS EDITABLES + QR PÚBLICO =================
+// ================= 6. CONSTANCIAS Y AGRADECIMIENTOS EDITABLES (CARTA HORIZONTAL + FIRMAS + FONDO + QR) =================
 function poblarSelectorEventosConstancias() {
   const sel = document.getElementById("cert-evento-select");
   if (!sel) return;
@@ -1215,6 +1225,12 @@ async function cargarTablaAsistentesConstancia(eventId) {
   }
 }
 
+function obtenerFondoPlantillaActivo() {
+  if (certBgBase64) return certBgBase64;
+  const urlInp = (document.getElementById("cert-bg-url")?.value || "").trim();
+  return urlInp || "";
+}
+
 function actualizarVistaPreviaConstancia() {
   const tipo = document.getElementById("cert-tipo-doc")?.value || "constancia";
   const act = document.getElementById("cert-actividad-nombre")?.value.trim() || "[Nombre de la actividad]";
@@ -1227,6 +1243,18 @@ function actualizarVistaPreviaConstancia() {
     cuerpoInp.value = tipo === "agradecimiento"
       ? `Por su valiosa participación y apoyo como ponente/colaborador en "${act}", impulsando la integración del arte y la salud.`
       : `Por haber concluido satisfactoriamente su participación en "${act}", con una duración total de ${horas} horas.`;
+  }
+
+  const sheetEl = document.getElementById("cert-preview-box");
+  const bgSrc = obtenerFondoPlantillaActivo();
+  if (sheetEl) {
+    if (bgSrc) {
+      sheetEl.style.backgroundImage = `url("${bgSrc}")`;
+      sheetEl.classList.add("has-bg-template");
+    } else {
+      sheetEl.style.backgroundImage = "none";
+      sheetEl.classList.remove("has-bg-template");
+    }
   }
 
   document.getElementById("prev-cert-titulo").textContent = tipo === "agradecimiento"
@@ -1258,10 +1286,47 @@ function actualizarVistaPreviaConstancia() {
   const f2c = document.getElementById("cert-firma2-cargo")?.value.trim();
 
   const firmas = [];
-  if (f1n) firmas.push(`<div class="cert-sign-col"><div class="cert-sign-line">${f1n}</div><div>${f1c || ""}</div></div>`);
-  if (f2n) firmas.push(`<div class="cert-sign-col"><div class="cert-sign-line">${f2n}</div><div>${f2c || ""}</div></div>`);
+  if (f1n || firma1ImgBase64) {
+    firmas.push(`
+      <div class="cert-sign-col">
+        ${firma1ImgBase64 ? `<img src="${firma1ImgBase64}" class="cert-sign-img" alt="Firma 1" />` : ""}
+        <div class="cert-sign-line">${f1n || "Firma 1"}</div>
+        <div>${f1c || ""}</div>
+      </div>
+    `);
+  }
+  if (f2n || firma2ImgBase64) {
+    firmas.push(`
+      <div class="cert-sign-col">
+        ${firma2ImgBase64 ? `<img src="${firma2ImgBase64}" class="cert-sign-img" alt="Firma 2" />` : ""}
+        <div class="cert-sign-line">${f2n || "Firma 2"}</div>
+        <div>${f2c || ""}</div>
+      </div>
+    `);
+  }
   document.getElementById("prev-cert-firmas").innerHTML = firmas.join("");
 }
+
+document.getElementById("cert-bg-file")?.addEventListener("change", (e) => {
+  leerImagenComprimida(e.target.files[0], 1100, 0.82, (dataUrl) => {
+    certBgBase64 = dataUrl;
+    actualizarVistaPreviaConstancia();
+  });
+});
+
+document.getElementById("cert-firma1-file")?.addEventListener("change", (e) => {
+  leerImagenComprimida(e.target.files[0], 360, 0.85, (dataUrl) => {
+    firma1ImgBase64 = dataUrl;
+    actualizarVistaPreviaConstancia();
+  });
+});
+
+document.getElementById("cert-firma2-file")?.addEventListener("change", (e) => {
+  leerImagenComprimida(e.target.files[0], 360, 0.85, (dataUrl) => {
+    firma2ImgBase64 = dataUrl;
+    actualizarVistaPreviaConstancia();
+  });
+});
 
 ["cert-evento-select", "cert-tipo-doc"].forEach(id => {
   const el = document.getElementById(id);
@@ -1272,7 +1337,7 @@ function actualizarVistaPreviaConstancia() {
   });
 });
 
-["cert-actividad-nombre", "cert-horas", "cert-fecha-txt", "cert-aval", "cert-firma1-nom", "cert-firma1-cargo", "cert-firma2-nom", "cert-firma2-cargo", "cert-ind-nombre"].forEach(id => {
+["cert-actividad-nombre", "cert-horas", "cert-fecha-txt", "cert-aval", "cert-bg-url", "cert-firma1-nom", "cert-firma1-cargo", "cert-firma2-nom", "cert-firma2-cargo", "cert-ind-nombre"].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("input", actualizarVistaPreviaConstancia);
 });
@@ -1292,16 +1357,21 @@ async function enviarConstanciaRegistro(destNombre, destCorreo) {
   const fecha = document.getElementById("cert-fecha-txt").value.trim();
   const avalAcademico = document.getElementById("cert-aval").value.trim();
   const textoCuerpo = document.getElementById("cert-texto-cuerpo").value.trim();
+  const bgSrc = obtenerFondoPlantillaActivo();
+
   const firma1 = {
     nombre: document.getElementById("cert-firma1-nom").value.trim(),
-    cargo: document.getElementById("cert-firma1-cargo").value.trim()
+    cargo: document.getElementById("cert-firma1-cargo").value.trim(),
+    imagenUrl: firma1ImgBase64.startsWith("http") ? firma1ImgBase64 : ""
   };
   const firma2 = {
     nombre: document.getElementById("cert-firma2-nom").value.trim(),
-    cargo: document.getElementById("cert-firma2-cargo").value.trim()
+    cargo: document.getElementById("cert-firma2-cargo").value.trim(),
+    imagenUrl: firma2ImgBase64.startsWith("http") ? firma2ImgBase64 : ""
   };
 
   const folioRef = await addDoc(collection(db, "nacional_constancias"), {
+    formato: "carta_horizontal",
     tipo,
     destinatarioNombre: destNombre,
     destinatarioCorreo: destCorreo.toLowerCase(),
@@ -1310,6 +1380,7 @@ async function enviarConstanciaRegistro(destNombre, destCorreo) {
     fecha,
     avalAcademico,
     textoCuerpo,
+    fondoUrl: bgSrc.startsWith("http") ? bgSrc : "",
     firmas: [firma1, firma2].filter(f => f.nombre),
     emitidoPor: "enfermeria@somosmusa.com.mx",
     emitidoEn: Date.now()
