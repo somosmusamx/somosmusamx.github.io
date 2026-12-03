@@ -286,47 +286,83 @@
     .musa-id-card.is-chapter .id-card-matricula { background: var(--musa-lilac-soft); border-color: var(--musa-lilac); color: var(--musa-deep-purple); }
     .musa-id-card.is-chapter .id-card-foot { background: var(--musa-deep-purple); color: var(--musa-lilac); }
 
+    /* CONSTANCIA CARTA HORIZONTAL (11in x 8.5in) + PLANTILLA DE FONDO + FIRMAS DIGITALIZADAS */
+    .cert-landscape-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    .cert-preview-sheet {
+      position: relative;
+      width: 100%;
+      min-width: 740px;
+      aspect-ratio: 11 / 8.5;
+      background-color: #ffffff;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 4px double var(--musa-navy);
+      border-radius: 16px;
+      padding: 2rem 2.5rem;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(27, 54, 93, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .cert-preview-sheet.has-bg-template {
+      border: 2px solid var(--musa-pastel-blue);
+    }
+    .cert-content-layer {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      padding: 1.1rem 1.5rem;
+      margin: auto 0;
+    }
+    .cert-preview-sheet .cert-top-tag {
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; color: var(--musa-blue); text-transform: uppercase;
+    }
+    .cert-preview-sheet h2 {
+      font-family: 'Anton', sans-serif; font-size: 1.95rem; color: var(--musa-navy); margin: 0.25rem 0 0.55rem;
+    }
+    .cert-preview-sheet .cert-person {
+      font-size: 1.45rem; font-weight: 800; color: var(--musa-deep-purple);
+      border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.1rem 1.4rem; margin: 0.35rem 0 0.75rem;
+    }
+    .cert-preview-sheet .cert-body-txt {
+      font-size: 0.94rem; color: var(--text-dark); max-width: 680px; margin: 0 auto 0.75rem; white-space: pre-wrap;
+    }
+    .cert-aval-box {
+      display: inline-block; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-blue);
+      border-radius: 10px; padding: 0.35rem 0.95rem; font-size: 0.78rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.65rem;
+    }
+    .cert-signs-row {
+      display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-top: 0.85rem; align-items: flex-end;
+    }
+    .cert-sign-col { min-width: 185px; font-size: 0.78rem; text-align: center; }
+    .cert-sign-img {
+      max-height: 48px; max-width: 140px; object-fit: contain; display: block; margin: 0 auto -6px;
+    }
+    .cert-sign-line { border-top: 1.5px solid var(--musa-navy); padding-top: 0.25rem; font-weight: 800; color: var(--musa-navy); }
+
     @media print {
+      @page { size: letter landscape; margin: 0.4cm; }
       body * { visibility: hidden; }
       #credencial-imprimible, #credencial-imprimible * { visibility: visible; }
       #credencial-imprimible {
         position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
         box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
+      #cert-preview-box, #cert-preview-box * { visibility: visible; }
+      #cert-preview-box {
+        position: fixed; inset: 0; width: 100%; height: 100%; min-width: 0; aspect-ratio: auto;
+        box-shadow: none; border-radius: 0;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
     }
-
-    /* CONSTANCIAS Y VISTA PREVIA */
-    .cert-preview-sheet {
-      background: #ffffff;
-      border: 4px double var(--musa-navy);
-      border-radius: 16px;
-      padding: 1.75rem 1.5rem;
-      text-align: center;
-      margin: 1rem 0;
-      box-shadow: 0 8px 22px rgba(27, 54, 93, 0.1);
-    }
-    .cert-preview-sheet .cert-top-tag {
-      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; color: var(--musa-blue); text-transform: uppercase;
-    }
-    .cert-preview-sheet h2 {
-      font-family: 'Anton', sans-serif; font-size: 1.85rem; color: var(--musa-navy); margin: 0.35rem 0 0.75rem;
-    }
-    .cert-preview-sheet .cert-person {
-      font-size: 1.35rem; font-weight: 800; color: var(--musa-deep-purple);
-      border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.15rem 1.25rem; margin: 0.5rem 0 0.85rem;
-    }
-    .cert-preview-sheet .cert-body-txt {
-      font-size: 0.92rem; color: var(--text-dark); max-width: 620px; margin: 0 auto 0.85rem; white-space: pre-wrap;
-    }
-    .cert-aval-box {
-      display: inline-block; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-blue);
-      border-radius: 10px; padding: 0.45rem 1rem; font-size: 0.8rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 1rem;
-    }
-    .cert-signs-row {
-      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 1.1rem;
-    }
-    .cert-sign-col { min-width: 170px; font-size: 0.8rem; }
-    .cert-sign-line { border-top: 1.5px solid var(--musa-navy); padding-top: 0.3rem; font-weight: 800; color: var(--musa-navy); }
 
     /* GUÍA Y CAMPOS DE SEDE */
     .deploy-preview-box {
@@ -719,12 +755,12 @@
         </details>
       </section>
 
-      <!-- PESTAÑA NUEVA: CONSTANCIAS Y AGRADECIMIENTOS (SOLO MASTER NACIONAL) -->
+      <!-- PESTAÑA NUEVA: CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL) -->
       <section id="tab-constancias" class="panel-section">
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (ENFERMERÍA MUSA)</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Selecciona una actividad para autollenar sus datos y revisar quiénes completaron <strong>Inicio y Cierre</strong>, o crea un <strong>Agradecimiento</strong> individual para ponentes y colaboradores. Cada documento genera un folio con <strong>QR verificable</strong> y se envía automáticamente desde <code>enfermeria@somosmusa.com.mx</code>.</p>
+            <p class="card-desc">Formato <strong>Carta Horizontal</strong>. Selecciona una actividad para autollenar o personaliza el diseño, sube la <strong>plantilla de fondo</strong> (ej. manitas) y las <strong>firmas digitalizadas</strong> de quienes firman, y envía automáticamente desde <code>enfermeria@somosmusa.com.mx</code> con <strong>QR de validación</strong>.</p>
 
             <div class="form-row">
               <div class="form-group">
@@ -764,6 +800,17 @@
               </div>
             </div>
 
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cert-bg-file">Fondo / Plantilla de hoja (opcional — ej. manitas horizontal)</label>
+                <input type="file" id="cert-bg-file" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label for="cert-bg-url">O URL de imagen de fondo</label>
+                <input type="url" id="cert-bg-url" placeholder="https://... (opcional)" />
+              </div>
+            </div>
+
             <div class="form-group">
               <label for="cert-texto-cuerpo">Texto editable del documento</label>
               <textarea id="cert-texto-cuerpo" rows="3"></textarea>
@@ -779,6 +826,10 @@
                 <input type="text" id="cert-firma1-cargo" value="Representante de Relaciones Públicas · Red Nacional MUSA" />
               </div>
             </div>
+            <div class="form-group">
+              <label for="cert-firma1-file">Firma 1 — Imagen digitalizada (opcional)</label>
+              <input type="file" id="cert-firma1-file" accept="image/*" />
+            </div>
 
             <div class="form-row">
               <div class="form-group">
@@ -790,17 +841,29 @@
                 <input type="text" id="cert-firma2-cargo" value="Líder General · Red Nacional MUSA" />
               </div>
             </div>
+            <div class="form-group">
+              <label for="cert-firma2-file">Firma 2 — Imagen digitalizada (opcional)</label>
+              <input type="file" id="cert-firma2-file" accept="image/*" />
+            </div>
 
-            <!-- VISTA PREVIA EDITABLE EN VIVO -->
-            <div class="cert-preview-sheet" id="cert-preview-box">
-              <div class="cert-top-tag">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
-              <h2 id="prev-cert-titulo">CONSTANCIA DE PARTICIPACIÓN</h2>
-              <div style="font-size:0.84rem; color:var(--text-muted);">Se otorga la presente a:</div>
-              <div class="cert-person" id="prev-cert-persona">[Nombre del Participante / Ponente]</div>
-              <p class="cert-body-txt" id="prev-cert-texto"></p>
-              <div id="prev-cert-aval-wrap" style="display:none;"><span class="cert-aval-box" id="prev-cert-aval"></span></div>
-              <div style="font-size:0.78rem; color:var(--text-muted);" id="prev-cert-fecha"></div>
-              <div class="cert-signs-row" id="prev-cert-firmas"></div>
+            <!-- VISTA PREVIA EDITABLE EN CARTA HORIZONTAL -->
+            <div class="cert-landscape-wrapper">
+              <div class="cert-preview-sheet" id="cert-preview-box">
+                <div class="cert-content-layer">
+                  <div class="cert-top-tag">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
+                  <h2 id="prev-cert-titulo">CONSTANCIA DE PARTICIPACIÓN</h2>
+                  <div style="font-size:0.84rem; color:var(--text-muted);">Se otorga la presente a:</div>
+                  <div class="cert-person" id="prev-cert-persona">[Nombre del Participante / Ponente]</div>
+                  <p class="cert-body-txt" id="prev-cert-texto"></p>
+                  <div id="prev-cert-aval-wrap" style="display:none;"><span class="cert-aval-box" id="prev-cert-aval"></span></div>
+                  <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;" id="prev-cert-fecha"></div>
+                  <div class="cert-signs-row" id="prev-cert-firmas"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-bottom:0.75rem;">
+              <button type="button" class="btn outline small" onclick="window.print()">Imprimir / Guardar Carta Horizontal (PDF)</button>
             </div>
 
             <!-- MODO A: AGRADECIMIENTO INDIVIDUAL (PONENTE / APOYO) -->
@@ -831,7 +894,6 @@
 
       <!-- PESTAÑA 6: GESTIÓN NACIONAL (SOLO MASTER) -->
       <section id="tab-master" class="panel-section">
-        <!-- CREACIÓN DE CREDENCIALES TEMPORALES PARA EXTERNOS -->
         <details class="card-collapsible" open>
           <summary><span class="summary-title">CREDENCIALES TEMPORALES PARA EXTERNOS (RED NACIONAL)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -851,7 +913,6 @@
           </div>
         </details>
 
-        <!-- GENERADOR DE CAPÍTULOS, GRUPOS Y CLUBES (.ZIP) -->
         <details class="card-collapsible">
           <summary><span class="summary-title">GENERADOR DE CAPÍTULOS, GRUPOS Y CLUBES (.ZIP GITHUB)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -955,7 +1016,6 @@ Pedagogía</textarea>
           </div>
         </details>
 
-        <!-- PUBLICAR AVISO OFICIAL NACIONAL -->
         <details class="card-collapsible">
           <summary><span class="summary-title">PUBLICAR AVISO OFICIAL EN EL MURO Y SEDES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -982,7 +1042,6 @@ Pedagogía</textarea>
           </div>
         </details>
 
-        <!-- EDITOR CMS -->
         <details class="card-collapsible">
           <summary><span class="summary-title">EDITOR DEL SITIO PÚBLICO (SOMOSMUSA.COM.MX)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -1000,7 +1059,6 @@ Pedagogía</textarea>
           </div>
         </details>
 
-        <!-- BLOG NACIONAL -->
         <details class="card-collapsible">
           <summary><span class="summary-title">PUBLICAR EN BLOG NACIONAL</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -1021,7 +1079,6 @@ Pedagogía</textarea>
           </div>
         </details>
 
-        <!-- POSTULACIONES -->
         <details class="card-collapsible" open>
           <summary><span class="summary-title">POSTULACIONES DE MEMBRESÍA Y NUEVAS SEDES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
