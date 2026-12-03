@@ -83,7 +83,7 @@
     .admin-menu-panel {
       position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
       border: 2px solid var(--musa-pastel-blue); border-radius: 16px; padding: 0.5rem;
-      min-width: 255px; display: none; flex-direction: column; gap: 0.25rem;
+      min-width: 265px; display: none; flex-direction: column; gap: 0.25rem;
       box-shadow: 0 12px 28px rgba(27, 54, 93, 0.16); z-index: 80;
     }
     .admin-menu-dropdown.open .admin-menu-panel { display: flex; }
@@ -96,7 +96,7 @@
     .menu-nav-btn.is-active { background: var(--musa-navy); color: #ffffff; }
 
     /* CONTENEDOR PRINCIPAL */
-    .portal-main { max-width: 1040px; margin: 1.5rem auto 4rem; padding: 0 1rem; }
+    .portal-main { max-width: 1060px; margin: 1.5rem auto 4rem; padding: 0 1rem; }
     .welcome-banner {
       background: linear-gradient(135deg, var(--musa-navy) 0%, var(--musa-blue) 100%);
       color: #ffffff;
@@ -138,7 +138,7 @@
     .card-body { padding: 0 1.35rem 1.35rem; }
     .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
 
-    /* FILTROS DE ACTIVIDADES */
+    /* FILTROS */
     .filters-bar {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 0.75rem; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-pastel-blue);
@@ -295,6 +295,39 @@
       }
     }
 
+    /* CONSTANCIAS Y VISTA PREVIA */
+    .cert-preview-sheet {
+      background: #ffffff;
+      border: 4px double var(--musa-navy);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+      box-shadow: 0 8px 22px rgba(27, 54, 93, 0.1);
+    }
+    .cert-preview-sheet .cert-top-tag {
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; color: var(--musa-blue); text-transform: uppercase;
+    }
+    .cert-preview-sheet h2 {
+      font-family: 'Anton', sans-serif; font-size: 1.85rem; color: var(--musa-navy); margin: 0.35rem 0 0.75rem;
+    }
+    .cert-preview-sheet .cert-person {
+      font-size: 1.35rem; font-weight: 800; color: var(--musa-deep-purple);
+      border-bottom: 2px solid var(--musa-pastel-blue); display: inline-block; padding: 0.15rem 1.25rem; margin: 0.5rem 0 0.85rem;
+    }
+    .cert-preview-sheet .cert-body-txt {
+      font-size: 0.92rem; color: var(--text-dark); max-width: 620px; margin: 0 auto 0.85rem; white-space: pre-wrap;
+    }
+    .cert-aval-box {
+      display: inline-block; background: var(--musa-sky-soft); border: 1.5px solid var(--musa-blue);
+      border-radius: 10px; padding: 0.45rem 1rem; font-size: 0.8rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 1rem;
+    }
+    .cert-signs-row {
+      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 1.1rem;
+    }
+    .cert-sign-col { min-width: 170px; font-size: 0.8rem; }
+    .cert-sign-line { border-top: 1.5px solid var(--musa-navy); padding-top: 0.3rem; font-weight: 800; color: var(--musa-navy); }
+
     /* GUÍA Y CAMPOS DE SEDE */
     .deploy-preview-box {
       background: var(--musa-sky-soft); border: 1.5px solid var(--musa-pastel-blue);
@@ -336,6 +369,12 @@
     .status-msg.ok { color: var(--success); }
     .status-msg.err { color: var(--danger); }
 
+    /* TABLA ASISTENTES */
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
+    table.musa-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 560px; }
+    table.musa-table th, table.musa-table td { padding: 0.65rem 0.55rem; border-bottom: 1px solid var(--musa-sky); text-align: left; }
+    table.musa-table th { background: var(--musa-sky); color: var(--musa-navy); font-size: 0.74rem; text-transform: uppercase; }
+
     /* MODALES */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(22, 34, 53, 0.78);
@@ -344,7 +383,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       background: #ffffff; border: 2px solid var(--musa-pastel-blue); border-radius: 20px;
-      max-width: 840px; width: 100%; padding: 1.5rem; max-height: 94vh; overflow-y: auto;
+      max-width: 860px; width: 100%; padding: 1.5rem; max-height: 94vh; overflow-y: auto;
     }
     .modal-box.video-modal { max-width: 1200px; padding: 1rem; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.75rem; flex-wrap: wrap; }
@@ -373,7 +412,7 @@
     }
     .master-att-controls { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
-    #qr-verify-reader { width: 100%; max-width: 400px; margin: 0 auto 1rem; border-radius: 14px; overflow: hidden; border: 2px solid var(--musa-pastel-blue); }
+    #qr-verify-reader, #qr-presencial-reader { width: 100%; max-width: 400px; margin: 0 auto 1rem; border-radius: 14px; overflow: hidden; border: 2px solid var(--musa-pastel-blue); }
     .verify-result-box { display: none; border-radius: 16px; padding: 1.25rem; text-align: center; margin-top: 0.75rem; }
     .verify-result-box.valid { display: block; background: #ecfdf3; border: 2px solid var(--success); }
     .verify-result-box.invalid { display: block; background: #fef3f2; border: 2px solid var(--danger); }
@@ -392,7 +431,7 @@
   <div id="login-view" class="login-wrap">
     <div class="login-card">
       <h1 class="display-title">PORTAL RED MUSA</h1>
-      <p class="login-sub">Inicia sesión con las mismas credenciales de tu Capítulo, Club o cuenta Nacional.</p>
+      <p class="login-sub">Inicia sesión con las mismas credenciales de tu Capítulo, Club, cuenta Nacional o acceso temporal.</p>
       <form id="login-form">
         <div class="form-group">
           <label for="login-email">Correo registrado</label>
@@ -424,9 +463,10 @@
           <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro Comunidad</button>
           <button type="button" class="menu-nav-btn" data-tab="actividades-red">Próximas Actividades</button>
           <button type="button" class="menu-nav-btn" data-tab="chat">Chat de la Red</button>
-          <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Salas y Congresos en Línea</button>
+          <button type="button" class="menu-nav-btn" data-tab="capacitaciones">Salas y Congresos</button>
           <button type="button" class="menu-nav-btn" data-tab="perfil">Mi Perfil y Credencial</button>
           <button type="button" class="menu-nav-btn" data-tab="solicitudes" id="nav-btn-solicitudes" style="display:none;">Solicitudes por Ciudad</button>
+          <button type="button" class="menu-nav-btn" data-tab="constancias" id="nav-btn-constancias" style="display:none;">Constancias y Agradecimientos</button>
           <button type="button" class="menu-nav-btn" data-tab="master" id="nav-btn-master" style="display:none;">Gestión Nacional (Master)</button>
           <hr style="border:none; border-top:1px solid var(--musa-sky); margin:0.2rem 0;">
           <a href="https://correo.somosmusa.com.mx" target="_blank" rel="noopener" class="menu-nav-btn">Correo MUSA ↗</a>
@@ -440,35 +480,37 @@
       <div class="welcome-banner">
         <div>
           <h1 class="display-title">BIENVENIDO A PORTAL MUSA</h1>
-          <p id="welcome-sub">Comunidad interna de la Red Nacional MUSA: comparte ideas, conéctate con otros capítulos/clubes y participa en capacitaciones en vivo.</p>
+          <p id="welcome-sub">Comunidad interna de la Red Nacional MUSA: comparte ideas, conéctate con otros capítulos/clubes y participa en capacitaciones.</p>
         </div>
         <button type="button" class="btn light small" id="open-qr-verifier-btn" style="display:none;" onclick="abrirVerificadorQR()">Escanear QR de Credencial</button>
       </div>
 
+      <!-- PESTAÑA 1: MURO INTERNO -->
       <section id="tab-muro" class="panel-section is-active">
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">COMPARTIR EN LA COMUNIDAD MUSA</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">COMPARTIR EN LA COMUNIDAD E INVITACIONES ENTRE SEDES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
             <form id="comunidad-form">
               <div class="form-row">
                 <div class="form-group">
                   <label for="com-categoria">Categoría</label>
                   <select id="com-categoria">
+                    <option value="Invitación a Programa / Sesión">Invitación a Programa / Sesión</option>
                     <option value="Idea / Propuesta">Idea / Propuesta</option>
                     <option value="Busco apoyo">Busco apoyo</option>
                     <option value="Experiencia / Brigada">Experiencia / Brigada</option>
-                    <option value="Pregunta a la Red">Pregunta a la Red</option>
+                    <option value="Actualización / Aviso de Sede">Actualización / Aviso de Sede</option>
                   </select>
                 </div>
                 <div class="form-group">
                   <label for="com-titulo">Asunto breve (opcional)</label>
-                  <input type="text" id="com-titulo" placeholder="Ej. Ideas para taller de salud mental" />
+                  <input type="text" id="com-titulo" placeholder="Ej. Invitación abierta a taller de salud mental" />
                 </div>
               </div>
               <div class="form-group">
-                <textarea id="com-texto" rows="2" required placeholder="¿Qué quieres compartir, preguntar o proponer a la Red MUSA?"></textarea>
+                <textarea id="com-texto" rows="2" required placeholder="Comparte invitaciones a sesiones, programas, ideas o avisos para toda la Red MUSA..."></textarea>
               </div>
-              <button type="submit" class="btn small">Publicar en el muro</button>
+              <button type="submit" class="btn small">Publicar en la Red</button>
               <span id="com-status" class="status-msg" style="margin-left:0.6rem;"></span>
             </form>
           </div>
@@ -480,7 +522,7 @@
         </details>
 
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">MURO DE IDEAS Y APOYO ENTRE SEDES</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">MURO DE INVITACIONES, IDEAS Y APOYO ENTRE SEDES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body"><div id="muro-comunidad-list">Cargando publicaciones...</div></div>
         </details>
 
@@ -490,6 +532,7 @@
         </details>
       </section>
 
+      <!-- PESTAÑA PRÓXIMAS ACTIVIDADES DE TODA LA RED -->
       <section id="tab-actividades-red" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">PRÓXIMAS ACTIVIDADES DE LA RED (POR FECHA)</span><span class="summary-chevron">▾</span></summary>
@@ -498,15 +541,11 @@
             <div class="filters-bar">
               <div>
                 <label for="filtro-actividad-sede">Sede / Capítulo / Club</label>
-                <select id="filtro-actividad-sede">
-                  <option value="">Todas las sedes</option>
-                </select>
+                <select id="filtro-actividad-sede"><option value="">Todas las sedes</option></select>
               </div>
               <div>
                 <label for="filtro-actividad-ciudad">Ciudad</label>
-                <select id="filtro-actividad-ciudad">
-                  <option value="">Todas las ciudades</option>
-                </select>
+                <select id="filtro-actividad-ciudad"><option value="">Todas las ciudades</option></select>
               </div>
               <div>
                 <label for="filtro-actividad-texto">Buscar actividad</label>
@@ -518,6 +557,7 @@
         </details>
       </section>
 
+      <!-- PESTAÑA 2: CHAT DE LA RED -->
       <section id="tab-chat" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">CHAT INTERNO · CAPÍTULOS Y CLUBES</span><span class="summary-chevron">▾</span></summary>
@@ -543,38 +583,49 @@
         </details>
       </section>
 
+      <!-- PESTAÑA 3: SALAS Y CONGRESOS (EN LÍNEA Y PRESENCIALES) -->
       <section id="tab-capacitaciones" class="panel-section">
         <details class="card-collapsible" id="crear-cap-box" style="display:none;">
-          <summary><span class="summary-title">CREAR SALA DE CONFERENCIA O CAPACITACIÓN</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">CREAR CONGRESO, CAPACITACIÓN O EVENTO NACIONAL</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Los asistentes deberán registrarse antes de entrar. Si dejas el enlace vacío, se creará automáticamente una sala privada de <strong>Jitsi Meet</strong> con chat en vivo y pase de lista.</p>
+            <p class="card-desc">Puedes crear sesiones <strong>en línea</strong> (sala Jitsi Meet integrada) o <strong>presenciales</strong> (pase de lista con 2 escaneos QR: Inicio y Cierre usando la credencial oficial).</p>
             <form id="cap-sesion-form">
               <div class="form-row">
-                <div class="form-group"><label for="ses-titulo">Nombre del congreso o capacitación</label><input type="text" id="ses-titulo" required placeholder="Ej. Congreso Nacional de Arteterapia" /></div>
-                <div class="form-group"><label for="ses-fecha">Fecha y hora</label><input type="text" id="ses-fecha" required placeholder="Ej. 15 de diciembre · 18:00 hrs" /></div>
+                <div class="form-group"><label for="ses-titulo">Nombre del evento o capacitación</label><input type="text" id="ses-titulo" required placeholder="Ej. Congreso Nacional de Arteterapia" /></div>
+                <div class="form-group">
+                  <label for="ses-modalidad">Modalidad</label>
+                  <select id="ses-modalidad">
+                    <option value="online">En línea (Sala Portal MUSA)</option>
+                    <option value="presencial">Presencial (Pase de lista QR Credencial)</option>
+                  </select>
+                </div>
               </div>
-              <div class="form-group"><label for="ses-link">Enlace externo (Opcional — vacío = sala automática en Portal MUSA)</label><input type="url" id="ses-link" placeholder="https://..." /></div>
+              <div class="form-row">
+                <div class="form-group"><label for="ses-fecha">Fecha y hora</label><input type="text" id="ses-fecha" required placeholder="Ej. 15 de diciembre · 18:00 hrs" /></div>
+                <div class="form-group"><label for="ses-lugar">Sede / Enlace externo (opcional)</label><input type="text" id="ses-lugar" placeholder="Ej. Auditorio Principal o https://..." /></div>
+              </div>
               <div class="form-group"><label for="ses-desc">Ponente y descripción</label><textarea id="ses-desc" rows="2" required placeholder="Detalles de la sesión..."></textarea></div>
-              <button type="submit" class="btn">Publicar sala</button>
+              <button type="submit" class="btn">Publicar actividad</button>
               <p id="ses-status" class="status-msg"></p>
             </form>
           </div>
         </details>
 
         <details class="card-collapsible" open>
-          <summary><span class="summary-title">SALAS EN VIVO Y AGENDA DE FORMACIÓN</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">AGENDA DE CONGRESOS, SALAS Y EVENTOS NACIONALES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Regístrate con un clic para desbloquear el acceso a la sala. Asegúrate de tener tu <strong>Matrícula MUSA</strong> generada en <em>Mi Perfil</em> para tus constancias.</p>
-            <div id="capacitaciones-list">Cargando salas...</div>
+            <p class="card-desc">Regístrate con un clic para confirmar tu asistencia. Para obtener constancia, debes registrar <strong>Inicio y Cierre</strong>.</p>
+            <div id="capacitaciones-list">Cargando agenda...</div>
           </div>
         </details>
       </section>
 
+      <!-- PESTAÑA 4: MI PERFIL Y CREDENCIAL -->
       <section id="tab-perfil" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">MI PERFIL, MATRÍCULA Y CREDENCIAL MUSA</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Completa tu fecha de nacimiento y sube tu fotografía para generar automáticamente tu <strong>Matrícula Interna MUSA</strong> y tu <strong>Credencial Oficial</strong>.</p>
+            <p class="card-desc">Completa tu fecha de nacimiento y sube tu fotografía para generar automáticamente tu <strong>Matrícula Interna MUSA</strong> y tu <strong>Credencial Oficial</strong> (sirve también para pase de lista QR en eventos presenciales).</p>
             <div class="profile-grid">
               <form id="perfil-nacional-form">
                 <div class="form-group">
@@ -657,6 +708,7 @@
         </details>
       </section>
 
+      <!-- PESTAÑA 5: SOLICITUDES POR CIUDAD -->
       <section id="tab-solicitudes" class="panel-section">
         <details class="card-collapsible" open>
           <summary><span class="summary-title">SOLICITUDES INSTITUCIONALES POR CIUDAD</span><span class="summary-chevron">▾</span></summary>
@@ -667,8 +719,140 @@
         </details>
       </section>
 
-      <section id="tab-master" class="panel-section">
+      <!-- PESTAÑA NUEVA: CONSTANCIAS Y AGRADECIMIENTOS (SOLO MASTER NACIONAL) -->
+      <section id="tab-constancias" class="panel-section">
         <details class="card-collapsible" open>
+          <summary><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (ENFERMERÍA MUSA)</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Selecciona una actividad para autollenar sus datos y revisar quiénes completaron <strong>Inicio y Cierre</strong>, o crea un <strong>Agradecimiento</strong> individual para ponentes y colaboradores. Cada documento genera un folio con <strong>QR verificable</strong> y se envía automáticamente desde <code>enfermeria@somosmusa.com.mx</code>.</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cert-evento-select">1. Seleccionar actividad para autollenar (o dejar libre)</label>
+                <select id="cert-evento-select">
+                  <option value="">-- Modo libre / Agradecimiento individual --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cert-tipo-doc">2. Tipo de documento</label>
+                <select id="cert-tipo-doc">
+                  <option value="constancia">Constancia de Participación</option>
+                  <option value="agradecimiento">Reconocimiento / Agradecimiento (Ponente o Apoyo)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cert-actividad-nombre">Nombre del evento / actividad</label>
+                <input type="text" id="cert-actividad-nombre" required placeholder="Ej. Congreso Nacional de Arteterapia" />
+              </div>
+              <div class="form-group">
+                <label for="cert-horas">Duración total en horas</label>
+                <input type="number" id="cert-horas" min="1" step="0.5" value="2" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cert-fecha-txt">Fecha y sede de emisión</label>
+                <input type="text" id="cert-fecha-txt" placeholder="Ej. León, Guanajuato · 2 de diciembre de 2026" />
+              </div>
+              <div class="form-group">
+                <label for="cert-aval">Aval Académico (Opcional — si lo dejas vacío no aparece)</label>
+                <input type="text" id="cert-aval" placeholder="Ej. Avalado por Universidad / Colegio..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cert-texto-cuerpo">Texto editable del documento</label>
+              <textarea id="cert-texto-cuerpo" rows="3"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cert-firma1-nom">Firma 1 — Nombre y grado</label>
+                <input type="text" id="cert-firma1-nom" value="Alex Daniel Castillo Texeira" />
+              </div>
+              <div class="form-group">
+                <label for="cert-firma1-cargo">Firma 1 — Cargo</label>
+                <input type="text" id="cert-firma1-cargo" value="Representante de Relaciones Públicas · Red Nacional MUSA" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cert-firma2-nom">Firma 2 — Nombre y grado (Opcional)</label>
+                <input type="text" id="cert-firma2-nom" value="Carolina Ríos Tejeda" />
+              </div>
+              <div class="form-group">
+                <label for="cert-firma2-cargo">Firma 2 — Cargo (Opcional)</label>
+                <input type="text" id="cert-firma2-cargo" value="Líder General · Red Nacional MUSA" />
+              </div>
+            </div>
+
+            <!-- VISTA PREVIA EDITABLE EN VIVO -->
+            <div class="cert-preview-sheet" id="cert-preview-box">
+              <div class="cert-top-tag">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
+              <h2 id="prev-cert-titulo">CONSTANCIA DE PARTICIPACIÓN</h2>
+              <div style="font-size:0.84rem; color:var(--text-muted);">Se otorga la presente a:</div>
+              <div class="cert-person" id="prev-cert-persona">[Nombre del Participante / Ponente]</div>
+              <p class="cert-body-txt" id="prev-cert-texto"></p>
+              <div id="prev-cert-aval-wrap" style="display:none;"><span class="cert-aval-box" id="prev-cert-aval"></span></div>
+              <div style="font-size:0.78rem; color:var(--text-muted);" id="prev-cert-fecha"></div>
+              <div class="cert-signs-row" id="prev-cert-firmas"></div>
+            </div>
+
+            <!-- MODO A: AGRADECIMIENTO INDIVIDUAL (PONENTE / APOYO) -->
+            <div id="cert-individual-box" style="display:none; background:var(--musa-sky-soft); border:1.5px solid var(--musa-pastel-blue); border-radius:14px; padding:1rem; margin-top:1rem;">
+              <h4 style="color:var(--musa-navy); margin-bottom:0.6rem;">Datos del Ponente o Colaborador</h4>
+              <div class="form-row">
+                <div class="form-group"><label for="cert-ind-nombre">Nombre completo</label><input type="text" id="cert-ind-nombre" placeholder="Ej. Dra. María López" /></div>
+                <div class="form-group"><label for="cert-ind-correo">Correo electrónico</label><input type="email" id="cert-ind-correo" placeholder="ponente@ejemplo.com" /></div>
+              </div>
+              <button type="button" class="btn success" id="btn-enviar-agradecimiento">Generar folio QR y enviar Agradecimiento</button>
+              <p id="cert-ind-status" class="status-msg"></p>
+            </div>
+
+            <!-- MODO B: LISTA DE ASISTENTES DEL EVENTO (INICIO + CIERRE) -->
+            <div id="cert-asistentes-box" style="margin-top:1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <h4 style="color:var(--musa-navy);">Asistentes registrados en la actividad</h4>
+                <button type="button" class="btn success small" id="btn-enviar-lote-constancias" style="display:none;">Enviar constancia a todos los aptos (Inicio + Cierre)</button>
+              </div>
+              <div id="cert-asistentes-tabla" class="table-wrap">
+                <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">Selecciona un evento arriba para cargar la lista de asistencia y emitir constancias.</p>
+              </div>
+              <p id="cert-lote-status" class="status-msg"></p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- PESTAÑA 6: GESTIÓN NACIONAL (SOLO MASTER) -->
+      <section id="tab-master" class="panel-section">
+        <!-- CREACIÓN DE CREDENCIALES TEMPORALES PARA EXTERNOS -->
+        <details class="card-collapsible" open>
+          <summary><span class="summary-title">CREDENCIALES TEMPORALES PARA EXTERNOS (RED NACIONAL)</span><span class="summary-chevron">▾</span></summary>
+          <div class="card-body">
+            <p class="card-desc">Crea un acceso temporal para invitados, ponentes o participantes externos en actividades abiertas de Red Nacional MUSA. Se genera una contraseña automática y se envía por correo.</p>
+            <form id="temp-user-form">
+              <div class="form-row">
+                <div class="form-group"><label for="tmp-nombre">Nombre completo del externo</label><input type="text" id="tmp-nombre" required placeholder="Ej. Luis Fernando Pérez" /></div>
+                <div class="form-group"><label for="tmp-correo">Correo electrónico</label><input type="email" id="tmp-correo" required placeholder="invitado@ejemplo.com" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label for="tmp-expira">Fecha límite de acceso</label><input type="date" id="tmp-expira" required /></div>
+                <div class="form-group"><label for="tmp-motivo">Actividad / Motivo</label><input type="text" id="tmp-motivo" required placeholder="Ej. Congreso Nacional de Arteterapia" /></div>
+              </div>
+              <button type="submit" class="btn" id="tmp-submit-btn">Generar cuenta temporal y enviar por correo</button>
+              <p id="tmp-status" class="status-msg"></p>
+            </form>
+          </div>
+        </details>
+
+        <!-- GENERADOR DE CAPÍTULOS, GRUPOS Y CLUBES (.ZIP) -->
+        <details class="card-collapsible">
           <summary><span class="summary-title">GENERADOR DE CAPÍTULOS, GRUPOS Y CLUBES (.ZIP GITHUB)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
             <p class="card-desc">Registra una nueva sede y descarga un <strong>.zip</strong> con su micrositio y portal interno adaptados a su modelo académico y estructura institucional.</p>
@@ -743,7 +927,7 @@
 
               <div class="form-group">
                 <label for="sede-carreras">Carreras / Programas académicos (uno por línea)</label>
-                <textarea id="sede-carreras" rows="4" placeholder="Enfermería&#10;Psicología&#10;Medicina&#10;Pedagogía">Enfermería
+                <textarea id="sede-carreras" rows="4">Enfermería
 Psicología
 Pedagogía</textarea>
               </div>
@@ -763,16 +947,17 @@ Pedagogía</textarea>
                 <li><strong>Crear casilla de correo en Webuzo:</strong> Crea <code>&lt;slug&gt;@somosmusa.com.mx</code> en Webuzo para gestionar avisos y comunicación local.</li>
                 <li><strong>Crear subdominio en Webuzo:</strong> Agrega <code>&lt;slug&gt;.somosmusa.com.mx</code> apuntando a tu hosting/GitHub.</li>
                 <li><strong>Crear usuario en Firebase Authentication:</strong> Da de alta <code>&lt;slug&gt;@somosmusa.com.mx</code> en Firebase Authentication con su contraseña inicial.</li>
-                <li><strong>Agregar reglas de Firestore para <code>sede_&lt;slug&gt;_*</code>:</strong> En Firebase Console → <strong>Firestore Database → Reglas</strong>, pega los bloques de <code>sede_&lt;slug&gt;_sitio</code>, <code>sede_&lt;slug&gt;_eventos</code>, <code>sede_&lt;slug&gt;_registros_eventos</code>, <code>sede_&lt;slug&gt;_usuarios</code>, <code>sede_&lt;slug&gt;_avisos</code>, <code>sede_&lt;slug&gt;_propuestas</code> y <code>sede_&lt;slug&gt;_chats</code> (incluidos en <code>REGLAS_FIRESTORE_SEDE.txt</code> dentro del <code>.zip</code>).</li>
-                <li><strong>Configurar remitente en <code>api.somosmusa.com.mx</code>:</strong> En <code>enviar_credenciales.php</code> y <code>enviar_confirmacion.php</code>, mapea <code>&lt;slug&gt;@somosmusa.com.mx</code> (o deja un remitente de respaldo mientras activas la casilla) para el envío de credenciales y confirmaciones de registro de eventos.</li>
-                <li><strong>Subir el <code>.zip</code> a GitHub y editar ajustes:</strong> Descomprime <code>paquete-musa-&lt;slug&gt;.zip</code> en el repositorio de la sede; desde el portal local también se pueden ajustar carreras, periodicidad y área de aprobación.</li>
+                <li><strong>Agregar reglas de Firestore para <code>sede_&lt;slug&gt;_*</code>:</strong> En Firebase Console → <strong>Firestore Database → Reglas</strong>, pega los bloques de <code>REGLAS_FIRESTORE_SEDE.txt</code> incluidos en el <code>.zip</code>.</li>
+                <li><strong>Configurar remitente en <code>api.somosmusa.com.mx</code>:</strong> Mapea <code>&lt;slug&gt;@somosmusa.com.mx</code> para credenciales y confirmaciones.</li>
+                <li><strong>Subir el <code>.zip</code> a GitHub:</strong> Extrae los archivos en el repositorio de la sede.</li>
               </ol>
             </div>
           </div>
         </details>
 
+        <!-- PUBLICAR AVISO OFICIAL NACIONAL -->
         <details class="card-collapsible">
-          <summary><span class="summary-title">PUBLICAR AVISO OFICIAL EN EL MURO</span><span class="summary-chevron">▾</span></summary>
+          <summary><span class="summary-title">PUBLICAR AVISO OFICIAL EN EL MURO Y SEDES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
             <form id="aviso-nacional-form">
               <div class="form-row">
@@ -782,6 +967,14 @@ Pedagogía</textarea>
                   <select id="av-tipo"><option value="normal">Aviso general</option><option value="importante">Importante (resaltado)</option></select>
                 </div>
               </div>
+              <div class="form-group">
+                <label for="av-audiencia">Dirigido a (se sincroniza en portales locales y nacional)</label>
+                <select id="av-audiencia">
+                  <option value="ambos">Líderes y miembros</option>
+                  <option value="lideres">Solo líderes</option>
+                  <option value="miembros">Solo miembros</option>
+                </select>
+              </div>
               <div class="form-group"><label for="av-texto">Mensaje</label><textarea id="av-texto" rows="3" required></textarea></div>
               <button type="submit" class="btn">Publicar aviso oficial</button>
               <p id="av-status" class="status-msg"></p>
@@ -789,6 +982,7 @@ Pedagogía</textarea>
           </div>
         </details>
 
+        <!-- EDITOR CMS -->
         <details class="card-collapsible">
           <summary><span class="summary-title">EDITOR DEL SITIO PÚBLICO (SOMOSMUSA.COM.MX)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -806,6 +1000,7 @@ Pedagogía</textarea>
           </div>
         </details>
 
+        <!-- BLOG NACIONAL -->
         <details class="card-collapsible">
           <summary><span class="summary-title">PUBLICAR EN BLOG NACIONAL</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -826,6 +1021,7 @@ Pedagogía</textarea>
           </div>
         </details>
 
+        <!-- POSTULACIONES -->
         <details class="card-collapsible" open>
           <summary><span class="summary-title">POSTULACIONES DE MEMBRESÍA Y NUEVAS SEDES</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
@@ -839,6 +1035,7 @@ Pedagogía</textarea>
     </main>
   </div>
 
+  <!-- MODAL LECTURA DE BLOG -->
   <div id="blog-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -851,6 +1048,7 @@ Pedagogía</textarea>
     </div>
   </div>
 
+  <!-- MODAL SALA EN VIVO -->
   <div id="video-modal" class="modal-backdrop">
     <div class="modal-box video-modal">
       <div class="modal-header">
@@ -867,7 +1065,7 @@ Pedagogía</textarea>
             <div id="master-att-controls" class="master-att-controls" style="display:none;">
               <button type="button" class="btn small" onclick="activarPaseLista('inicio')">Activar INICIO (5m)</button>
               <button type="button" class="btn small outline" onclick="activarPaseLista('cierre')">Activar CIERRE (5m)</button>
-              <button type="button" class="btn small success" onclick="descargarAsistenciaCSV()">CSV Constancias</button>
+              <button type="button" class="btn small success" onclick="irAConstanciasDeSesion()">Emitir Constancias</button>
             </div>
             <div id="attendee-att-box" style="display:none;" class="attendance-active-box">
               <div id="att-label" style="font-size:0.8rem; font-weight:800; color:var(--success); margin-bottom:0.35rem;">PASE DE LISTA ACTIVO</div>
@@ -888,6 +1086,27 @@ Pedagogía</textarea>
     </div>
   </div>
 
+  <!-- MODAL PASE DE LISTA PRESENCIAL POR QR DE CREDENCIAL -->
+  <div id="qr-presencial-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header">
+        <h2 class="display-title" style="font-size:1.3rem; color:var(--musa-navy);" id="qrp-title">PASE DE LISTA PRESENCIAL (QR)</h2>
+        <button type="button" class="modal-close" onclick="cerrarPasePresencialQR()">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="qrp-fase">Momento del pase de lista (se requieren ambos para constancia)</label>
+        <select id="qrp-fase">
+          <option value="inicio">1er Registro: INICIO de actividad</option>
+          <option value="cierre">2do Registro: CIERRE de actividad</option>
+        </select>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.8rem;">Escanea el código QR de la credencial oficial del participante. El sistema comprobará que esté en la lista de inscritos confirmados.</p>
+      <div id="qr-presencial-reader"></div>
+      <div id="qr-presencial-result" class="verify-result-box"></div>
+    </div>
+  </div>
+
+  <!-- MODAL VERIFICADOR OFICIAL DE CREDENCIALES (QR) -->
   <div id="qr-verify-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:520px;">
       <div class="modal-header">
