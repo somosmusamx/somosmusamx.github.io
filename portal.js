@@ -39,6 +39,10 @@ let currentCertAttendees = [];
 let fotoPerfilBase64 = "";
 let blogNacImgBase64 = "";
 
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalEvent = null;
+
 let certBgBase64 = "";
 let firma1ImgBase64 = "";
 let firma2ImgBase64 = "";
@@ -64,6 +68,9 @@ let currentAttendancePhase = null;
 let qrScannerInstance = null;
 let qrPresencialScanner = null;
 let activePresencialEventId = null;
+
+const abrirModal = (id) => document.getElementById(id)?.classList.add("open");
+const cerrarModal = (id) => document.getElementById(id)?.classList.remove("open");
 
 function generarPasswordTemporal(len = 10) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
@@ -94,6 +101,30 @@ function leerImagenComprimida(file, maxDim = 900, quality = 0.8, callback) {
   reader.readAsDataURL(file);
 }
 
+// ================= POP-UPS DE CREACIÓN =================
+const POPUP_MAP = [
+  { btn: "open-comunidad-modal-btn", modal: "comunidad-modal", close: "close-comunidad-modal" },
+  { btn: "crear-cap-box", modal: "cap-sesion-modal", close: "close-cap-sesion-modal" },
+  { btn: "open-temp-modal-btn", modal: "temp-user-modal", close: "close-temp-user-modal" },
+  { btn: "open-sede-modal-btn", modal: "alta-sede-modal", close: "close-alta-sede-modal" },
+  { btn: "open-aviso-nac-modal-btn", modal: "aviso-nac-modal", close: "close-aviso-nac-modal" },
+  { btn: "open-cms-modal-btn", modal: "cms-modal", close: "close-cms-modal" },
+  { btn: "open-blog-nac-modal-btn", modal: "blog-nac-modal", close: "close-blog-nac-modal" }
+];
+
+POPUP_MAP.forEach(({ btn, modal, close }) => {
+  document.getElementById(btn)?.addEventListener("click", () => abrirModal(modal));
+  document.getElementById(close)?.addEventListener("click", () => cerrarModal(modal));
+  document.getElementById(modal)?.addEventListener("click", (e) => {
+    if (e.target.id === modal) cerrarModal(modal);
+  });
+});
+
+document.getElementById("close-cal-event-modal")?.addEventListener("click", () => cerrarModal("cal-event-modal"));
+document.getElementById("cal-event-modal")?.addEventListener("click", (e) => {
+  if (e.target.id === "cal-event-modal") cerrarModal("cal-event-modal");
+});
+
 // Menú desplegable
 const menuDrop = document.getElementById("admin-menu-dropdown");
 document.getElementById("admin-menu-trigger").addEventListener("click", (e) => {
@@ -112,6 +143,7 @@ function activarPestanaPortal(tab) {
     b.classList.toggle("is-active", b.getAttribute("data-tab") === tab);
   });
   menuDrop.classList.remove("open");
+  if (tab === "actividades-red") renderCalendarioInterno();
 }
 
 document.querySelectorAll(".menu-nav-btn[data-tab]").forEach(btn => {
@@ -222,7 +254,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("nav-btn-solicitudes").style.display = esLiderOMaster ? "flex" : "none";
   document.getElementById("nav-btn-constancias").style.display = esMaster ? "flex" : "none";
   document.getElementById("nav-btn-master").style.display = esMaster ? "flex" : "none";
-  document.getElementById("crear-cap-box").style.display = esMaster ? "block" : "none";
+  document.getElementById("crear-cap-box").style.display = esMaster ? "inline-flex" : "none";
   document.getElementById("open-qr-verifier-btn").style.display = esLiderOMaster ? "inline-flex" : "none";
   document.getElementById("config-cred-sede-card").style.display = esLiderOMaster ? "block" : "none";
 
@@ -238,6 +270,150 @@ onAuthStateChanged(auth, async (user) => {
     cargarDatosMaster();
     poblarSelectorEventosConstancias();
     actualizarVistaPreviaConstancia();
+  }
+});
+
+// ================= CALENDARIO INTERNO ESTILO GOOGLE CALENDAR + ACTIVIDADES =================
+function normalizarFechaISO(rawFecha, creadoEn) {
+  if (rawFecha && /^\d{4}-\d{2}-\d{2}/.test(rawFecha.trim())) {
+    return rawFecha.trim().slice(0, 10);
+  }
+  if (creadoEn) {
+    return new Date(creadoEn).toISOString().slice(0, 10);
+  }
+  return "";
+}
+
+function renderCalendarioInterno() {
+  const grid = document.getElementById("gcal-grid");
+  const titleEl = document.getElementById("gcal-month-title");
+  if (!grid || !titleEl) return;
+
+  const primerDiaMes = new Date(calYear, calMonth, 1);
+  titleEl.textContent = primerDiaMes.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+
+  const diasSemana = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  let html = diasSemana.map(d => `<div class="gcal-dow">${d}</div>`).join("");
+
+  const startOffset = (primerDiaMes.getDay() + 6) % 7;
+  const fechaInicioGrid = new Date(calYear, calMonth, 1 - startOffset);
+
+  const hoy = new Date();
+  const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+
+  const porFecha = new Map();
+  allNetworkActivities.forEach(ev => {
+    const iso = normalizarFechaISO(ev.fechaOrden, ev.creadoEn);
+    if (!iso) return;
+    if (!porFecha.has(iso)) porFecha.set(iso, []);
+    porFecha.get(iso).push(ev);
+  });
+
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(fechaInicioGrid.getFullYear(), fechaInicioGrid.getMonth(), fechaInicioGrid.getDate() + i);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const esOtroMes = d.getMonth() !== calMonth;
+    const esHoy = iso === hoyISO;
+    const eventosDia = porFecha.get(iso) || [];
+
+    const chipsHtml = eventosDia.map(ev => {
+      const esNacional = (ev.sede || "").toLowerCase().includes("nacional") || Boolean(ev.sesionId);
+      const chipClass = esNacional ? "gcal-chip-navy" : "gcal-chip-purple";
+      const label = d.getDate() === 1 ? `${d.getDate()} · ${ev.titulo}` : ev.titulo;
+      return `<button type="button" class="gcal-event-chip ${chipClass}" onclick="abrirModalEventoCalendario('${ev.id}')">${label}</button>`;
+    }).join("");
+
+    const dayLabel = d.getDate() === 1
+      ? d.toLocaleDateString("es-MX", { day: "numeric", month: "short" })
+      : String(d.getDate());
+
+    html += `
+      <div class="gcal-cell ${esOtroMes ? "is-other-month" : ""} ${esHoy ? "is-today" : ""}">
+        <span class="gcal-day-num">${dayLabel}</span>
+        ${chipsHtml}
+      </div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+document.getElementById("gcal-prev-btn")?.addEventListener("click", () => {
+  calMonth -= 1;
+  if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+  renderCalendarioInterno();
+});
+document.getElementById("gcal-next-btn")?.addEventListener("click", () => {
+  calMonth += 1;
+  if (calMonth > 11) { calMonth = 0; calYear += 1; }
+  renderCalendarioInterno();
+});
+document.getElementById("gcal-today-btn")?.addEventListener("click", () => {
+  const ahora = new Date();
+  calYear = ahora.getFullYear();
+  calMonth = ahora.getMonth();
+  renderCalendarioInterno();
+});
+
+window.abrirModalEventoCalendario = (evId) => {
+  const ev = allNetworkActivities.find(x => x.id === evId);
+  if (!ev) return;
+  selectedCalEvent = ev;
+
+  document.getElementById("cal-ev-title").textContent = ev.titulo || "Actividad MUSA";
+  document.getElementById("cal-ev-badges").innerHTML = `
+    <span class="pill-tag">${ev.tipoEtiqueta || "Actividad"}</span>
+    <span class="pill-tag chapter">${ev.sede || "Red MUSA"}</span>
+    ${ev.ciudad ? `<span class="pill-tag ok">${ev.ciudad}</span>` : ""}
+  `;
+  document.getElementById("cal-ev-meta").textContent = `${ev.fechaVisible || ev.fechaOrden || ""}${ev.lugar ? ` · ${ev.lugar}` : ""}`;
+  document.getElementById("cal-ev-desc").textContent = ev.descripcion || "Sin descripción adicional.";
+  document.getElementById("cal-ev-reg-status").textContent = "";
+  document.getElementById("cal-ev-custom-form").style.display = "none";
+  abrirModal("cal-event-modal");
+};
+
+document.getElementById("cal-ev-autoreg-btn")?.addEventListener("click", async () => {
+  if (!selectedCalEvent || !currentUserData) return;
+  const st = document.getElementById("cal-ev-reg-status");
+  document.getElementById("cal-reg-nombre").value = currentUserData.nombre || "";
+  document.getElementById("cal-reg-correo").value = currentUserData.email || "";
+  document.getElementById("cal-ev-custom-form").style.display = "block";
+
+  if (selectedCalEvent.sesionId) {
+    st.textContent = "Registrando con tus datos...";
+    st.className = "status-msg";
+    await window.registrarEnSesion(selectedCalEvent.sesionId);
+    st.textContent = "✓ Registro confirmado con tus datos.";
+    st.className = "status-msg ok";
+  } else {
+    st.textContent = "Datos autollenados. Confirma tu inscripción abajo.";
+    st.className = "status-msg ok";
+  }
+});
+
+document.getElementById("cal-ev-custom-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!selectedCalEvent) return;
+  const st = document.getElementById("cal-ev-reg-status");
+  const nombre = document.getElementById("cal-reg-nombre").value.trim();
+  const correo = document.getElementById("cal-reg-correo").value.trim().toLowerCase();
+
+  try {
+    await addDoc(collection(db, "nacional_registro_actividades"), {
+      actividadId: selectedCalEvent.id,
+      actividadTitulo: selectedCalEvent.titulo || "",
+      sede: selectedCalEvent.sede || "",
+      nombre,
+      correo,
+      registradoPor: currentUserData?.email || correo,
+      registradoEn: Date.now()
+    });
+    st.textContent = "✓ Inscripción guardada correctamente.";
+    st.className = "status-msg ok";
+    e.target.style.display = "none";
+  } catch (err) {
+    st.textContent = "No se pudo guardar el registro.";
+    st.className = "status-msg err";
   }
 });
 
@@ -269,9 +445,11 @@ async function cargarActividadesRed() {
       const x = d.data();
       allNetworkActivities.push({
         id: d.id,
+        sesionId: d.id,
         titulo: x.titulo || "Sesión Nacional",
         fechaVisible: x.fecha || "",
-        fechaOrden: x.fechaOrden || (x.creadoEn ? new Date(x.creadoEn).toISOString().slice(0, 10) : "9999-99-99"),
+        fechaOrden: normalizarFechaISO(x.fechaOrden, x.creadoEn),
+        creadoEn: x.creadoEn || 0,
         lugar: x.lugar || (x.modalidad === "presencial" ? "Presencial" : "En línea (Portal MUSA)"),
         descripcion: x.descripcion || "",
         sede: "Red Nacional MUSA",
@@ -289,7 +467,8 @@ async function cargarActividadesRed() {
         id: d.id,
         titulo: x.titulo || "Actividad",
         fechaVisible: x.fecha || "",
-        fechaOrden: x.fechaOrden || "9999-99-99",
+        fechaOrden: normalizarFechaISO(x.fechaOrden, x.creadoEn),
+        creadoEn: x.creadoEn || 0,
         lugar: x.lugar || "",
         descripcion: x.descripcionRapida || "",
         sede: "MUSA La Salle Bajío",
@@ -309,7 +488,8 @@ async function cargarActividadesRed() {
           id: d.id,
           titulo: x.titulo || "Actividad",
           fechaVisible: x.fecha || "",
-          fechaOrden: x.fechaOrden || "9999-99-99",
+          fechaOrden: normalizarFechaISO(x.fechaOrden, x.creadoEn),
+          creadoEn: x.creadoEn || 0,
           lugar: x.lugar || "",
           descripcion: x.descripcionRapida || "",
           sede: meta.nombre,
@@ -321,6 +501,7 @@ async function cargarActividadesRed() {
   }
 
   allNetworkActivities.sort((a, b) => (a.fechaOrden || "9999-99-99").localeCompare(b.fechaOrden || "9999-99-99"));
+  renderCalendarioInterno();
 
   const sedesUnicas = [...new Set(allNetworkActivities.map(a => a.sede).filter(Boolean))].sort();
   const ciudadesUnicas = [...new Set(allNetworkActivities.map(a => a.ciudad).filter(Boolean))].sort();
@@ -349,7 +530,7 @@ async function cargarActividadesRed() {
     }
 
     listEl.innerHTML = filtradas.map(a => `
-      <div class="feed-card">
+      <div class="feed-card clickable" onclick="abrirModalEventoCalendario('${a.id}')">
         <span class="pill-tag">${a.tipoEtiqueta}</span>
         <span class="pill-tag chapter">${a.sede}</span>
         ${a.ciudad ? `<span class="pill-tag ok">${a.ciudad}</span>` : ""}
@@ -498,6 +679,7 @@ document.getElementById("comunidad-form").addEventListener("submit", async (e) =
     });
     st.textContent = "¡Publicado!"; st.className = "status-msg ok";
     e.target.reset();
+    cerrarModal("comunidad-modal");
     cargarComunidad();
   } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
 });
@@ -846,6 +1028,7 @@ document.getElementById("cap-sesion-form").addEventListener("submit", async (e) 
     st.textContent = "Actividad publicada.";
     st.className = "status-msg ok";
     e.target.reset();
+    cerrarModal("cap-sesion-modal");
     await cargarCapacitaciones();
     poblarSelectorEventosConstancias();
     cargarActividadesRed();
@@ -1134,7 +1317,7 @@ window.cerrarVerificadorQR = () => {
   }
 };
 
-// ================= 6. CONSTANCIAS Y AGRADECIMIENTOS EDITABLES (CARTA HORIZONTAL + FIRMAS + FONDO + QR) =================
+// ================= 6. CONSTANCIAS Y AGRADECIMIENTOS EDITABLES =================
 function poblarSelectorEventosConstancias() {
   const sel = document.getElementById("cert-evento-select");
   if (!sel) return;
@@ -1477,11 +1660,7 @@ if (prepManualBtn) {
       wrap.innerHTML = `<p style="color:var(--danger); font-size:0.84rem;">Escribe al menos un nombre.</p>`;
       return;
     }
-    const nombres = raw
-      .split(/\n|,/)
-      .map(s => s.trim())
-      .filter(Boolean);
-
+    const nombres = raw.split(/\n|,/).map(s => s.trim()).filter(Boolean);
     if (!nombres.length) {
       wrap.innerHTML = `<p style="color:var(--danger); font-size:0.84rem;">No se detectaron nombres válidos.</p>`;
       return;
@@ -1650,6 +1829,7 @@ if (tempUserForm) {
       }).catch(() => {});
 
       tempUserForm.reset();
+      cerrarModal("temp-user-modal");
       st.textContent = `Acceso temporal creado para ${correo} (vence el ${fechaExp}).`;
       st.className = "status-msg ok";
     } catch (err) {
@@ -2248,6 +2428,7 @@ document.getElementById("alta-sede-form").addEventListener("submit", async (e) =
     });
 
     cargarActividadesRed();
+    cerrarModal("alta-sede-modal");
     st.textContent = `¡Listo! Sede registrada y paquete-musa-${slug}.zip descargado.`;
     st.className = "status-msg ok";
   } catch (err) {
@@ -2336,7 +2517,9 @@ document.getElementById("aviso-nacional-form").addEventListener("submit", async 
       creadoEn: Date.now()
     });
     st.textContent = "Aviso publicado."; st.className = "status-msg ok";
-    e.target.reset(); cargarMuro();
+    e.target.reset();
+    cerrarModal("aviso-nac-modal");
+    cargarMuro();
   } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
 });
 
@@ -2354,6 +2537,7 @@ document.getElementById("cms-form").addEventListener("submit", async (e) => {
       identidad: { quienesTexto: document.getElementById("cms-quienes").value.trim() }
     }, { merge: true });
     st.textContent = "¡Cambios guardados en somosmusa.com.mx!"; st.className = "status-msg ok";
+    cerrarModal("cms-modal");
   } catch (err) { st.textContent = "Error al guardar."; st.className = "status-msg err"; }
 });
 
@@ -2403,6 +2587,7 @@ document.getElementById("blog-nac-form").addEventListener("submit", async (e) =>
     blogNacImgBase64 = "";
     e.target.reset();
     actualizarPreviewBlogNac();
+    cerrarModal("blog-nac-modal");
     cargarMuro();
   } catch (err) { st.textContent = "Error al publicar."; st.className = "status-msg err"; }
 });
