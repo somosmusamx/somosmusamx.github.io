@@ -5,7 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion,
-  arrayRemove, collection, getDocs, addDoc, query, orderBy, onSnapshot
+  arrayRemove, collection, getDocs, addDoc, deleteDoc, query, orderBy, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, ORG_CONFIG } from "./config.js";
 
@@ -72,6 +72,68 @@ let activePresencialEventId = null;
 const abrirModal = (id) => document.getElementById(id)?.classList.add("open");
 const cerrarModal = (id) => document.getElementById(id)?.classList.remove("open");
 
+const MODERABLE_COLLECTIONS = new Set([
+  "eventos",
+  "nacional_avisos",
+  "nacional_blog",
+  "nacional_capacitaciones",
+  "nacional_comunidad",
+  "sitio"
+]);
+
+function escaparAtributoHTML(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function botonEliminarPublicacion(collectionName, id) {
+  if (currentUserData?.rol !== "master" || !collectionName || id == null) return "";
+  return `<button type="button" class="btn danger small" data-delete-collection="${escaparAtributoHTML(collectionName)}" data-delete-id="${escaparAtributoHTML(id)}">Eliminar</button>`;
+}
+
+function esColeccionModerable(collectionName) {
+  return MODERABLE_COLLECTIONS.has(collectionName) || /^sede_[a-z0-9_-]+_eventos$/.test(collectionName);
+}
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-delete-collection]");
+  if (!button) return;
+  event.stopPropagation();
+
+  if (currentUserData?.rol !== "master") return;
+  const collectionName = button.dataset.deleteCollection;
+  const documentId = button.dataset.deleteId;
+  if (!esColeccionModerable(collectionName) || !documentId) {
+    alert("No se pudo identificar el contenido que quieres eliminar.");
+    return;
+  }
+  if (!window.confirm("¿Eliminar este contenido publicado? Esta acción no se puede deshacer.")) return;
+
+  button.disabled = true;
+  try {
+    await deleteDoc(doc(db, collectionName, documentId));
+  } catch (error) {
+    button.disabled = false;
+    alert(`No se pudo eliminar el contenido: ${error.message}`);
+    return;
+  }
+
+  try {
+    if (collectionName === "nacional_comunidad") {
+      await cargarComunidad();
+    } else if (collectionName === "nacional_avisos" || collectionName === "nacional_blog" || collectionName === "sitio") {
+      await cargarMuro();
+    } else if (collectionName === "nacional_capacitaciones") {
+      if (activeLiveSessionId === documentId) window.cerrarSalaVideo();
+      await Promise.all([cargarCapacitaciones(), cargarActividadesRed()]);
+      poblarSelectorEventosConstancias();
+    } else if (collectionName === "eventos" || /^sede_[a-z0-9_-]+_eventos$/.test(collectionName)) {
+      await cargarActividadesRed();
+    }
+  } catch (error) {
+    alert(`El contenido se eliminó, pero no se pudo actualizar la vista: ${error.message}`);
+  }
+});
+
 function generarPasswordTemporal(len = 10) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
   let pass = "";
@@ -129,10 +191,14 @@ document.getElementById("cal-event-modal")?.addEventListener("click", (e) => {
 const menuDrop = document.getElementById("admin-menu-dropdown");
 document.getElementById("admin-menu-trigger").addEventListener("click", (e) => {
   e.stopPropagation();
-  menuDrop.classList.toggle("open");
+  const isOpen = menuDrop.classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", String(isOpen));
 });
 document.addEventListener("click", (e) => {
-  if (!menuDrop.contains(e.target)) menuDrop.classList.remove("open");
+  if (!menuDrop.contains(e.target)) {
+    menuDrop.classList.remove("open");
+    document.getElementById("admin-menu-trigger").setAttribute("aria-expanded", "false");
+  }
 });
 
 function activarPestanaPortal(tab) {
@@ -143,6 +209,7 @@ function activarPestanaPortal(tab) {
     b.classList.toggle("is-active", b.getAttribute("data-tab") === tab);
   });
   menuDrop.classList.remove("open");
+  document.getElementById("admin-menu-trigger").setAttribute("aria-expanded", "false");
   if (tab === "actividades-red") renderCalendarioInterno();
 }
 
@@ -454,7 +521,8 @@ async function cargarActividadesRed() {
         descripcion: x.descripcion || "",
         sede: "Red Nacional MUSA",
         ciudad: x.ciudad || "Nacional / Varias sedes",
-        tipoEtiqueta: x.modalidad === "presencial" ? "Evento Presencial Nacional" : "Sesión Nacional"
+        tipoEtiqueta: x.modalidad === "presencial" ? "Evento Presencial Nacional" : "Sesión Nacional",
+        coleccion: "nacional_capacitaciones"
       });
     });
   } catch (e) {}
@@ -473,7 +541,8 @@ async function cargarActividadesRed() {
         descripcion: x.descripcionRapida || "",
         sede: "MUSA La Salle Bajío",
         ciudad: "León, Guanajuato",
-        tipoEtiqueta: "Capítulo / Grupo"
+        tipoEtiqueta: "Capítulo / Grupo",
+        coleccion: "eventos"
       });
     });
   } catch (e) {}
@@ -494,7 +563,8 @@ async function cargarActividadesRed() {
           descripcion: x.descripcionRapida || "",
           sede: meta.nombre,
           ciudad: meta.ciudad || "Sin ciudad",
-          tipoEtiqueta: "Sede"
+          tipoEtiqueta: "Sede",
+          coleccion: `${meta.sedeId}_eventos`
         });
       });
     } catch (e) {}
@@ -537,6 +607,7 @@ async function cargarActividadesRed() {
         <div class="feed-meta">${a.fechaVisible || a.fechaOrden}${a.lugar ? ` · ${a.lugar}` : ""}</div>
         <h3>${a.titulo}</h3>
         <p style="font-size:0.88rem; color:var(--text-muted);">${a.descripcion}</p>
+        ${botonEliminarPublicacion(a.coleccion, a.id)}
       </div>
     `).join("");
   }
@@ -572,6 +643,7 @@ async function cargarMuro() {
           <span class="pill-tag chapter">${audLbl}</span>
           <h3>${a.titulo}</h3>
           <p style="font-size:0.9rem; white-space:pre-wrap;">${a.texto}</p>
+          ${botonEliminarPublicacion("nacional_avisos", a.id)}
         </div>`;
     }).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay avisos nacionales publicados aún.</p>`;
   } catch (e) { avList.innerHTML = "Error al cargar avisos."; }
@@ -580,24 +652,26 @@ async function cargarMuro() {
   cachedBlogPosts = [];
   try {
     const s1 = await getDocs(collection(db, "nacional_blog"));
-    s1.forEach(d => cachedBlogPosts.push({ origen: "Red Nacional", ...d.data() }));
+    s1.forEach(d => cachedBlogPosts.push({ ...d.data(), id: d.id, coleccion: "nacional_blog", origen: "Red Nacional" }));
   } catch (e) {}
   try {
     const s2 = await getDocs(collection(db, "sitio"));
     s2.forEach(d => {
       const x = d.data();
-      if (d.id.startsWith("post_") || x.tipo === "post") cachedBlogPosts.push({ origen: "MUSA La Salle Bajío", ...x });
+      if (d.id.startsWith("post_") || x.tipo === "post") cachedBlogPosts.push({ ...x, id: d.id, coleccion: "sitio", origen: "MUSA La Salle Bajío" });
     });
   } catch (e) {}
   cachedBlogPosts.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
 
-  blList.innerHTML = cachedBlogPosts.slice(0, 6).map((p, idx) => `
+  const postsVisibles = currentUserData?.rol === "master" ? cachedBlogPosts : cachedBlogPosts.slice(0, 6);
+  blList.innerHTML = postsVisibles.map((p, idx) => `
     <div class="feed-card clickable" onclick="abrirModalBlog(${idx})">
       <span class="pill-tag chapter">${p.origen}</span>
       <div class="feed-meta">${p.fecha || ""}</div>
       <h3>${p.titulo || ""}</h3>
       <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.5rem;">${p.resumen || ""}</p>
       <span style="font-size:0.8rem; font-weight:800; color:var(--musa-blue);">Leer artículo completo →</span>
+      ${botonEliminarPublicacion(p.coleccion, p.id)}
     </div>`).join("") || `<p style="color:var(--text-muted); font-size:0.9rem;">Sin publicaciones recientes.</p>`;
 }
 
@@ -644,6 +718,7 @@ async function cargarComunidad() {
               ♥ Apoyar (${likes.length})
             </button>
             <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${comentarios.length} comentarios</span>
+            ${botonEliminarPublicacion("nacional_comunidad", p.id)}
           </div>
           <div class="comments-wrap">
             ${comentarios.map(c => `
@@ -844,6 +919,7 @@ async function cargarCapacitaciones() {
             ${esMaster
               ? `<button type="button" class="btn outline small" onclick="abrirConstanciasParaEvento('${c.id}')">Asistencias / Constancias</button>`
               : ""}
+            ${botonEliminarPublicacion("nacional_capacitaciones", c.id)}
           </div>
         </div>`;
     }).join("");

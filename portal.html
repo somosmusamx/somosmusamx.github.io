@@ -82,15 +82,17 @@
     }
 
     /* MENÚ DESPLEGABLE */
-    .admin-menu-dropdown { position: relative; width: 100%; flex-basis: 100%; }
+    .admin-menu-dropdown { position: relative; margin-left: auto; }
     .admin-menu-panel {
-      position: static; background: #ffffff;
-      border: 0; border-top: 1px solid var(--musa-sky); border-radius: 0; padding: 0.6rem 0 0;
-      min-width: 0; width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.3rem;
-      box-shadow: none; z-index: 80;
+      position: absolute; top: calc(100% + 0.45rem); right: 0; background: #ffffff;
+      border: 2px solid var(--musa-pastel-blue); border-radius: 16px; padding: 0.5rem;
+      min-width: 265px; width: max-content; max-width: calc(100vw - 1.5rem);
+      max-height: min(78vh, 640px); overflow-y: auto;
+      display: none; flex-direction: column; gap: 0.25rem;
+      box-shadow: 0 12px 28px rgba(27, 54, 93, 0.16); z-index: 80;
     }
-    #admin-menu-trigger { display: none; }
-    .admin-menu-panel hr { display: none; }
+    .admin-menu-dropdown.open .admin-menu-panel { display: flex; }
+    #admin-menu-trigger { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .menu-nav-btn {
       background: transparent; color: var(--musa-navy); border: none; padding: 0.6rem 0.9rem;
       border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-decoration: none;
@@ -101,7 +103,7 @@
     .menu-nav-btn.is-active { background: var(--musa-navy); color: #ffffff; }
     .menu-group-lbl {
       font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-      color: var(--text-muted); padding: 0.35rem 0.25rem 0.05rem; letter-spacing: 0.04em; flex-basis: 100%;
+      color: var(--text-muted); padding: 0.45rem 0.9rem 0.15rem; letter-spacing: 0.04em;
     }
 
     /* CONTENEDOR PRINCIPAL */
@@ -533,6 +535,8 @@
       .topbar-left { width: 100%; }
       .topbar-brand { font-size: 1.25rem; }
       .user-chip { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .admin-menu-dropdown { width: auto; flex-basis: auto; }
+      .admin-menu-panel { min-width: 0; width: min(320px, calc(100vw - 1.5rem)); }
       .menu-nav-btn { padding: 0.55rem 0.65rem; font-size: 0.82rem; }
       .portal-main { margin-top: 1rem; padding: 0 0.75rem; }
       .welcome-banner { padding: 1.25rem 1rem; }
@@ -587,8 +591,8 @@
         <span class="role-badge" id="topbar-role-badge">MIEMBRO</span>
       </div>
       <div class="admin-menu-dropdown" id="admin-menu-dropdown">
-        <button type="button" class="btn small" id="admin-menu-trigger">Menú del Portal ▾</button>
-        <div class="admin-menu-panel">
+        <button type="button" class="btn small" id="admin-menu-trigger" aria-expanded="false" aria-controls="admin-menu-panel">Menú del Portal ▾</button>
+        <div class="admin-menu-panel" id="admin-menu-panel">
           <div class="menu-group-lbl">1. Comunicación y Red</div>
           <button type="button" class="menu-nav-btn is-active" data-tab="muro">Inicio / Muro Comunidad</button>
           <button type="button" class="menu-nav-btn" data-tab="actividades-red">Próximas Actividades</button>
