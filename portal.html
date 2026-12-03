@@ -286,7 +286,7 @@
     .musa-id-card.is-chapter .id-card-matricula { background: var(--musa-lilac-soft); border-color: var(--musa-lilac); color: var(--musa-deep-purple); }
     .musa-id-card.is-chapter .id-card-foot { background: var(--musa-deep-purple); color: var(--musa-lilac); }
 
-    /* CONSTANCIA CARTA HORIZONTAL (11in x 8.5in) + PLANTILLA DE FONDO + FIRMAS DIGITALIZADAS */
+    /* CONSTANCIA CARTA HORIZONTAL (11in x 8.5in) + PLANTILLA DE FONDO + FIRMAS SIMÉTRICAS */
     .cert-landscape-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -340,13 +340,53 @@
       border-radius: 10px; padding: 0.35rem 0.95rem; font-size: 0.78rem; font-weight: 800; color: var(--musa-navy); margin-bottom: 0.65rem;
     }
     .cert-signs-row {
-      display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-top: 0.85rem; align-items: flex-end;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      margin-top: 1.15rem;
+      align-items: end;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
     }
-    .cert-sign-col { min-width: 185px; font-size: 0.78rem; text-align: center; }
+    .cert-sign-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .cert-sign-slot {
+      height: 52px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
     .cert-sign-img {
-      max-height: 48px; max-width: 140px; object-fit: contain; display: block; margin: 0 auto -6px;
+      max-height: 48px;
+      max-width: 145px;
+      object-fit: contain;
+      display: block;
     }
-    .cert-sign-line { border-top: 1.5px solid var(--musa-navy); padding-top: 0.25rem; font-weight: 800; color: var(--musa-navy); }
+    .cert-sign-line {
+      width: 100%;
+      max-width: 240px;
+      border-top: 1.5px solid var(--musa-navy);
+      padding-top: 0.35rem;
+      font-weight: 800;
+      color: var(--musa-navy);
+    }
+    .cert-sign-role {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-top: 0.1rem;
+    }
+    .cert-sign-group {
+      font-weight: 700;
+      color: var(--musa-blue);
+      margin-top: 0.05rem;
+    }
 
     @media print {
       @page { size: letter landscape; margin: 0.4cm; }
@@ -388,7 +428,8 @@
     }
     .form-group input[readonly] { background: #eef3fa; color: var(--text-muted); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+    @media (max-width: 720px) { .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 0; } }
 
     .btn {
       background: var(--musa-navy); color: #ffffff; border: 2px solid var(--musa-navy);
@@ -760,13 +801,14 @@
         <details class="card-collapsible" open>
           <summary><span class="summary-title">EMISOR DE CONSTANCIAS Y AGRADECIMIENTOS (CARTA HORIZONTAL)</span><span class="summary-chevron">▾</span></summary>
           <div class="card-body">
-            <p class="card-desc">Formato <strong>Carta Horizontal</strong>. Selecciona una actividad para autollenar o personaliza el diseño, sube la <strong>plantilla de fondo</strong> (ej. manitas) y las <strong>firmas digitalizadas</strong> de quienes firman, y envía automáticamente desde <code>enfermeria@somosmusa.com.mx</code> con <strong>QR de validación</strong>.</p>
+            <p class="card-desc">Formato <strong>Carta Horizontal</strong>. Selecciona una actividad para autollenar o personaliza el diseño, sube la <strong>plantilla de fondo</strong> y las <strong>firmas digitalizadas</strong> de quienes firman, y emite con <strong>QR de validación</strong>.</p>
 
             <div class="form-row">
               <div class="form-group">
-                <label for="cert-evento-select">1. Seleccionar actividad para autollenar (o dejar libre)</label>
+                <label for="cert-evento-select">1. Seleccionar actividad para autollenar</label>
                 <select id="cert-evento-select">
                   <option value="">-- Modo libre / Agradecimiento individual --</option>
+                  <option value="__SIN_REGISTRO__">Actividad sin registro previo (lista manual)</option>
                 </select>
               </div>
               <div class="form-group">
@@ -776,6 +818,11 @@
                   <option value="agradecimiento">Reconocimiento / Agradecimiento (Ponente o Apoyo)</option>
                 </select>
               </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cert-encabezado">Encabezado / Nombre del Grupo, Capítulo, Club o Instancia emisora</label>
+              <input type="text" id="cert-encabezado" value="RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA" placeholder="Ej. MUSA La Salle Bajío · Grupo Estudiantil" />
             </div>
 
             <div class="form-row">
@@ -802,7 +849,7 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="cert-bg-file">Fondo / Plantilla de hoja (opcional — ej. manitas horizontal)</label>
+                <label for="cert-bg-file">Fondo / Plantilla de hoja (opcional — carta horizontal)</label>
                 <input type="file" id="cert-bg-file" accept="image/*" />
               </div>
               <div class="form-group">
@@ -816,14 +863,18 @@
               <textarea id="cert-texto-cuerpo" rows="3"></textarea>
             </div>
 
-            <div class="form-row">
+            <div class="form-row-3">
               <div class="form-group">
-                <label for="cert-firma1-nom">Firma 1 — Nombre y grado</label>
+                <label for="cert-firma1-nom">Firma 1 — Nombre</label>
                 <input type="text" id="cert-firma1-nom" value="Alex Daniel Castillo Texeira" />
               </div>
               <div class="form-group">
-                <label for="cert-firma1-cargo">Firma 1 — Cargo</label>
-                <input type="text" id="cert-firma1-cargo" value="Representante de Relaciones Públicas · Red Nacional MUSA" />
+                <label for="cert-firma1-cargo">Firma 1 — Puesto</label>
+                <input type="text" id="cert-firma1-cargo" value="Representante de Relaciones Públicas" />
+              </div>
+              <div class="form-group">
+                <label for="cert-firma1-grupo">Firma 1 — Grupo / Instancia</label>
+                <input type="text" id="cert-firma1-grupo" value="Red Nacional MUSA" />
               </div>
             </div>
             <div class="form-group">
@@ -831,14 +882,18 @@
               <input type="file" id="cert-firma1-file" accept="image/*" />
             </div>
 
-            <div class="form-row">
+            <div class="form-row-3">
               <div class="form-group">
-                <label for="cert-firma2-nom">Firma 2 — Nombre y grado (Opcional)</label>
+                <label for="cert-firma2-nom">Firma 2 — Nombre (Opcional)</label>
                 <input type="text" id="cert-firma2-nom" value="Carolina Ríos Tejeda" />
               </div>
               <div class="form-group">
-                <label for="cert-firma2-cargo">Firma 2 — Cargo (Opcional)</label>
-                <input type="text" id="cert-firma2-cargo" value="Líder General · Red Nacional MUSA" />
+                <label for="cert-firma2-cargo">Firma 2 — Puesto (Opcional)</label>
+                <input type="text" id="cert-firma2-cargo" value="Líder General" />
+              </div>
+              <div class="form-group">
+                <label for="cert-firma2-grupo">Firma 2 — Grupo / Instancia (Opcional)</label>
+                <input type="text" id="cert-firma2-grupo" value="Red Nacional MUSA" />
               </div>
             </div>
             <div class="form-group">
@@ -850,7 +905,7 @@
             <div class="cert-landscape-wrapper">
               <div class="cert-preview-sheet" id="cert-preview-box">
                 <div class="cert-content-layer">
-                  <div class="cert-top-tag">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
+                  <div class="cert-top-tag" id="prev-cert-encabezado">RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA</div>
                   <h2 id="prev-cert-titulo">CONSTANCIA DE PARTICIPACIÓN</h2>
                   <div style="font-size:0.84rem; color:var(--text-muted);">Se otorga la presente a:</div>
                   <div class="cert-person" id="prev-cert-persona">[Nombre del Participante / Ponente]</div>
@@ -864,6 +919,21 @@
 
             <div style="display:flex; justify-content:flex-end; margin-bottom:0.75rem;">
               <button type="button" class="btn outline small" onclick="window.print()">Imprimir / Guardar Carta Horizontal (PDF)</button>
+            </div>
+
+            <!-- MODO SIN REGISTRO PREVIO (LISTA MANUAL + ENVÍO A MANO) -->
+            <div id="cert-sin-registro-box" style="display:none; background:var(--musa-sky-soft); border:1.5px solid var(--musa-pastel-blue); border-radius:14px; padding:1rem; margin-top:1rem;">
+              <h4 style="color:var(--musa-navy); margin-bottom:0.4rem;">Actividad sin registro previo (envío manual)</h4>
+              <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.65rem;">
+                Escribe los nombres de los participantes separados por coma o salto de línea (ej. <code>Ana Sofía López, Carlos Ruiz</code> o uno por renglón). Los envíos se realizan manualmente uno por uno para que revises cada folio y correo.
+              </p>
+              <div class="form-group">
+                <label for="cert-manual-nombres">Nombres de participantes</label>
+                <textarea id="cert-manual-nombres" rows="3" placeholder="Ej. Ana Sofía López, Carlos Ruiz&#10;O un nombre por línea..."></textarea>
+              </div>
+              <button type="button" class="btn small" id="btn-preparar-lista-manual">Generar lista para envío manual</button>
+              <div id="cert-manual-lista-wrap" class="table-wrap"></div>
+              <p id="cert-manual-status" class="status-msg"></p>
             </div>
 
             <!-- MODO A: AGRADECIMIENTO INDIVIDUAL (PONENTE / APOYO) -->
