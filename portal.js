@@ -1136,7 +1136,9 @@ window.cerrarVerificadorQR = () => {
 function poblarSelectorEventosConstancias() {
   const sel = document.getElementById("cert-evento-select");
   if (!sel) return;
-  sel.innerHTML = `<option value="">-- Modo libre / Agradecimiento individual --</option>` +
+  sel.innerHTML =
+    `<option value="">-- Modo libre / Agradecimiento individual --</option>` +
+    `<option value="__SIN_REGISTRO__">Actividad sin registro previo (lista manual)</option>` +
     allNationalSessions.map(s => `<option value="${s.id}">${s.titulo} (${s.fecha || ""})</option>`).join("");
 }
 
@@ -1153,27 +1155,31 @@ async function onCambioEventoConstancia() {
   const eventId = document.getElementById("cert-evento-select").value;
   const tipo = document.getElementById("cert-tipo-doc").value;
   const indBox = document.getElementById("cert-individual-box");
+  const sinRegBox = document.getElementById("cert-sin-registro-box");
   const astBox = document.getElementById("cert-asistentes-box");
+
+  indBox.style.display = "none";
+  sinRegBox.style.display = "none";
+  astBox.style.display = "none";
 
   if (tipo === "agradecimiento") {
     indBox.style.display = "block";
-    astBox.style.display = "none";
+  } else if (eventId === "__SIN_REGISTRO__") {
+    sinRegBox.style.display = "block";
   } else {
-    indBox.style.display = "none";
     astBox.style.display = "block";
-  }
-
-  if (eventId) {
-    const ev = allNationalSessions.find(x => x.id === eventId);
-    if (ev) {
-      document.getElementById("cert-actividad-nombre").value = ev.titulo || "";
-      document.getElementById("cert-fecha-txt").value = ev.fecha || "";
+    if (eventId) {
+      const ev = allNationalSessions.find(x => x.id === eventId);
+      if (ev) {
+        document.getElementById("cert-actividad-nombre").value = ev.titulo || "";
+        document.getElementById("cert-fecha-txt").value = ev.fecha || "";
+      }
+      await cargarTablaAsistentesConstancia(eventId);
+    } else {
+      currentCertAttendees = [];
+      document.getElementById("btn-enviar-lote-constancias").style.display = "none";
+      document.getElementById("cert-asistentes-tabla").innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">Selecciona un evento arriba para cargar la lista de asistencia.</p>`;
     }
-    await cargarTablaAsistentesConstancia(eventId);
-  } else {
-    currentCertAttendees = [];
-    document.getElementById("btn-enviar-lote-constancias").style.display = "none";
-    document.getElementById("cert-asistentes-tabla").innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">Selecciona un evento arriba para cargar la lista de asistencia.</p>`;
   }
   actualizarVistaPreviaConstancia();
 }
@@ -1232,6 +1238,7 @@ function obtenerFondoPlantillaActivo() {
 }
 
 function actualizarVistaPreviaConstancia() {
+  const encabezado = document.getElementById("cert-encabezado")?.value.trim() || "RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA";
   const tipo = document.getElementById("cert-tipo-doc")?.value || "constancia";
   const act = document.getElementById("cert-actividad-nombre")?.value.trim() || "[Nombre de la actividad]";
   const horas = document.getElementById("cert-horas")?.value || "0";
@@ -1244,6 +1251,9 @@ function actualizarVistaPreviaConstancia() {
       ? `Por su valiosa participación y apoyo como ponente/colaborador en "${act}", impulsando la integración del arte y la salud.`
       : `Por haber concluido satisfactoriamente su participación en "${act}", con una duración total de ${horas} horas.`;
   }
+
+  const prevEnc = document.getElementById("prev-cert-encabezado");
+  if (prevEnc) prevEnc.textContent = encabezado;
 
   const sheetEl = document.getElementById("cert-preview-box");
   const bgSrc = obtenerFondoPlantillaActivo();
@@ -1282,25 +1292,34 @@ function actualizarVistaPreviaConstancia() {
 
   const f1n = document.getElementById("cert-firma1-nom")?.value.trim();
   const f1c = document.getElementById("cert-firma1-cargo")?.value.trim();
+  const f1g = document.getElementById("cert-firma1-grupo")?.value.trim();
+
   const f2n = document.getElementById("cert-firma2-nom")?.value.trim();
   const f2c = document.getElementById("cert-firma2-cargo")?.value.trim();
+  const f2g = document.getElementById("cert-firma2-grupo")?.value.trim();
 
   const firmas = [];
-  if (f1n || firma1ImgBase64) {
+  if (f1n || f1c || f1g || firma1ImgBase64) {
     firmas.push(`
       <div class="cert-sign-col">
-        ${firma1ImgBase64 ? `<img src="${firma1ImgBase64}" class="cert-sign-img" alt="Firma 1" />` : ""}
-        <div class="cert-sign-line">${f1n || "Firma 1"}</div>
-        <div>${f1c || ""}</div>
+        <div class="cert-sign-slot">
+          ${firma1ImgBase64 ? `<img src="${firma1ImgBase64}" class="cert-sign-img" alt="Firma 1" />` : ""}
+        </div>
+        <div class="cert-sign-line">${f1n || "Firmante 1"}</div>
+        ${f1c ? `<div class="cert-sign-role">${f1c}</div>` : ""}
+        ${f1g ? `<div class="cert-sign-group">${f1g}</div>` : ""}
       </div>
     `);
   }
-  if (f2n || firma2ImgBase64) {
+  if (f2n || f2c || f2g || firma2ImgBase64) {
     firmas.push(`
       <div class="cert-sign-col">
-        ${firma2ImgBase64 ? `<img src="${firma2ImgBase64}" class="cert-sign-img" alt="Firma 2" />` : ""}
-        <div class="cert-sign-line">${f2n || "Firma 2"}</div>
-        <div>${f2c || ""}</div>
+        <div class="cert-sign-slot">
+          ${firma2ImgBase64 ? `<img src="${firma2ImgBase64}" class="cert-sign-img" alt="Firma 2" />` : ""}
+        </div>
+        <div class="cert-sign-line">${f2n || "Firmante 2"}</div>
+        ${f2c ? `<div class="cert-sign-role">${f2c}</div>` : ""}
+        ${f2g ? `<div class="cert-sign-group">${f2g}</div>` : ""}
       </div>
     `);
   }
@@ -1337,7 +1356,13 @@ document.getElementById("cert-firma2-file")?.addEventListener("change", (e) => {
   });
 });
 
-["cert-actividad-nombre", "cert-horas", "cert-fecha-txt", "cert-aval", "cert-bg-url", "cert-firma1-nom", "cert-firma1-cargo", "cert-firma2-nom", "cert-firma2-cargo", "cert-ind-nombre"].forEach(id => {
+[
+  "cert-encabezado", "cert-actividad-nombre", "cert-horas", "cert-fecha-txt",
+  "cert-aval", "cert-bg-url",
+  "cert-firma1-nom", "cert-firma1-cargo", "cert-firma1-grupo",
+  "cert-firma2-nom", "cert-firma2-cargo", "cert-firma2-grupo",
+  "cert-ind-nombre"
+].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("input", actualizarVistaPreviaConstancia);
 });
@@ -1350,38 +1375,46 @@ if (cuerpoCertEl) {
   });
 }
 
-async function enviarConstanciaRegistro(destNombre, destCorreo) {
+function construirPayloadFirmas() {
+  const f1n = document.getElementById("cert-firma1-nom")?.value.trim() || "";
+  const f1c = document.getElementById("cert-firma1-cargo")?.value.trim() || "";
+  const f1g = document.getElementById("cert-firma1-grupo")?.value.trim() || "";
+  const f2n = document.getElementById("cert-firma2-nom")?.value.trim() || "";
+  const f2c = document.getElementById("cert-firma2-cargo")?.value.trim() || "";
+  const f2g = document.getElementById("cert-firma2-grupo")?.value.trim() || "";
+
+  const lista = [];
+  if (f1n || f1c || f1g) {
+    lista.push({ nombre: f1n, cargo: [f1c, f1g].filter(Boolean).join(" · "), puesto: f1c, grupo: f1g });
+  }
+  if (f2n || f2c || f2g) {
+    lista.push({ nombre: f2n, cargo: [f2c, f2g].filter(Boolean).join(" · "), puesto: f2c, grupo: f2g });
+  }
+  return lista;
+}
+
+async function enviarConstanciaRegistro(destNombre, destCorreo, enviarCorreo = true) {
+  const encabezado = document.getElementById("cert-encabezado")?.value.trim() || "RED NACIONAL MUSA · NÚCLEO DE ENFERMERÍA";
   const tipo = document.getElementById("cert-tipo-doc").value;
   const actividad = document.getElementById("cert-actividad-nombre").value.trim();
   const horas = document.getElementById("cert-horas").value || "0";
   const fecha = document.getElementById("cert-fecha-txt").value.trim();
   const avalAcademico = document.getElementById("cert-aval").value.trim();
   const textoCuerpo = document.getElementById("cert-texto-cuerpo").value.trim();
-  const bgSrc = obtenerFondoPlantillaActivo();
-
-  const firma1 = {
-    nombre: document.getElementById("cert-firma1-nom").value.trim(),
-    cargo: document.getElementById("cert-firma1-cargo").value.trim(),
-    imagenUrl: firma1ImgBase64.startsWith("http") ? firma1ImgBase64 : ""
-  };
-  const firma2 = {
-    nombre: document.getElementById("cert-firma2-nom").value.trim(),
-    cargo: document.getElementById("cert-firma2-cargo").value.trim(),
-    imagenUrl: firma2ImgBase64.startsWith("http") ? firma2ImgBase64 : ""
-  };
+  const firmas = construirPayloadFirmas();
 
   const folioRef = await addDoc(collection(db, "nacional_constancias"), {
     formato: "carta_horizontal",
+    encabezado,
     tipo,
     destinatarioNombre: destNombre,
-    destinatarioCorreo: destCorreo.toLowerCase(),
+    destinatarioCorreo: (destCorreo || "").toLowerCase(),
     actividad,
     horas: Number(horas),
     fecha,
     avalAcademico,
     textoCuerpo,
-    fondoUrl: bgSrc.startsWith("http") ? bgSrc : "",
-    firmas: [firma1, firma2].filter(f => f.nombre),
+    firmas,
     emitidoPor: "enfermeria@somosmusa.com.mx",
     emitidoEn: Date.now()
   });
@@ -1390,36 +1423,108 @@ async function enviarConstanciaRegistro(destNombre, destCorreo) {
   const verifyUrl = `${window.location.origin}/constancia.html?id=${encodeURIComponent(folioId)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(verifyUrl)}`;
 
-  await fetch(CREDENTIALS_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      modo: "constancia_musa",
-      remitente: "enfermeria@somosmusa.com.mx",
-      nombre: destNombre,
-      correo: destCorreo.toLowerCase(),
-      tipoDocumento: tipo,
-      actividad,
-      horas,
-      fecha,
-      avalAcademico,
-      textoCuerpo,
-      folioId,
-      verifyUrl,
-      qrUrl,
-      firmas: [firma1, firma2].filter(f => f.nombre)
-    })
-  }).catch(() => {});
+  if (enviarCorreo && destCorreo) {
+    await fetch(CREDENTIALS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        modo: "constancia_musa",
+        remitente: "enfermeria@somosmusa.com.mx",
+        encabezado,
+        nombre: destNombre,
+        correo: destCorreo.toLowerCase(),
+        tipoDocumento: tipo,
+        actividad,
+        horas,
+        fecha,
+        avalAcademico,
+        textoCuerpo,
+        folioId,
+        verifyUrl,
+        qrUrl,
+        firmas
+      })
+    }).catch(() => {});
+  }
 
   return { folioId, verifyUrl };
 }
+
+// Preparar lista manual sin registro previo (envío a mano)
+const prepManualBtn = document.getElementById("btn-preparar-lista-manual");
+if (prepManualBtn) {
+  prepManualBtn.addEventListener("click", () => {
+    const raw = (document.getElementById("cert-manual-nombres")?.value || "").trim();
+    const wrap = document.getElementById("cert-manual-lista-wrap");
+    if (!raw) {
+      wrap.innerHTML = `<p style="color:var(--danger); font-size:0.84rem;">Escribe al menos un nombre.</p>`;
+      return;
+    }
+    const nombres = raw
+      .split(/\n|,/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (!nombres.length) {
+      wrap.innerHTML = `<p style="color:var(--danger); font-size:0.84rem;">No se detectaron nombres válidos.</p>`;
+      return;
+    }
+
+    wrap.innerHTML = `
+      <table class="musa-table">
+        <thead><tr><th>Participante</th><th>Correo destino (opcional para envío manual)</th><th>Acción</th></tr></thead>
+        <tbody>
+          ${nombres.map((nom, idx) => {
+            const safeNom = nom.replace(/'/g, "");
+            return `
+              <tr>
+                <td><strong>${nom}</strong></td>
+                <td><input type="email" id="man-mail-${idx}" placeholder="correo@ejemplo.com" style="padding:0.4rem 0.65rem; border:1px solid var(--musa-pastel-blue); border-radius:8px; font-size:0.82rem;" /></td>
+                <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                  <button type="button" class="btn small outline" onclick="generarFolioManual('${safeNom}', ${idx}, false)">Solo folio QR</button>
+                  <button type="button" class="btn small success" onclick="generarFolioManual('${safeNom}', ${idx}, true)">Enviar a mano</button>
+                </td>
+              </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+      <div id="manual-folio-salida" style="margin-top:0.65rem; font-size:0.82rem;"></div>
+    `;
+  });
+}
+
+window.generarFolioManual = async (nombre, idx, enviarCorreo) => {
+  const st = document.getElementById("cert-manual-status");
+  const out = document.getElementById("manual-folio-salida");
+  const correo = (document.getElementById(`man-mail-${idx}`)?.value || "").trim();
+
+  if (enviarCorreo && !correo) {
+    st.textContent = `Escribe un correo para enviar a ${nombre} o usa "Solo folio QR".`;
+    st.className = "status-msg err";
+    return;
+  }
+
+  st.textContent = `Procesando ${nombre}...`;
+  st.className = "status-msg";
+  try {
+    const { folioId, verifyUrl } = await enviarConstanciaRegistro(nombre, correo, enviarCorreo);
+    st.textContent = enviarCorreo ? `Enviada a ${correo} (Folio: ${folioId}).` : `Folio generado para ${nombre}: ${folioId}`;
+    st.className = "status-msg ok";
+    if (out) {
+      out.innerHTML += `<div style="margin-bottom:0.3rem;"><strong>${nombre}:</strong> Folio <code>${folioId}</code> · <a href="${verifyUrl}" target="_blank" rel="noopener">Abrir constancia</a></div>`;
+    }
+  } catch (err) {
+    st.textContent = `Error al generar para ${nombre}.`;
+    st.className = "status-msg err";
+  }
+};
 
 window.emitirConstanciaDestinatario = async (nombre, correo) => {
   const st = document.getElementById("cert-lote-status");
   st.textContent = `Enviando a ${correo}...`;
   st.className = "status-msg";
   try {
-    const { folioId } = await enviarConstanciaRegistro(nombre, correo);
+    const { folioId } = await enviarConstanciaRegistro(nombre, correo, true);
     st.textContent = `Enviada a ${correo} (Folio: ${folioId}).`;
     st.className = "status-msg ok";
   } catch (err) {
@@ -1440,7 +1545,7 @@ if (loteConstBtn) {
     let enviados = 0;
     for (const a of aptos) {
       try {
-        await enviarConstanciaRegistro(a.nombre || a.correo, a.correo);
+        await enviarConstanciaRegistro(a.nombre || a.correo, a.correo, true);
         enviados++;
       } catch (e) {}
     }
@@ -1465,7 +1570,7 @@ if (sendAgradBtn) {
     st.textContent = "Generando QR y enviando agradecimiento...";
     st.className = "status-msg";
     try {
-      const { folioId } = await enviarConstanciaRegistro(nom, cor);
+      const { folioId } = await enviarConstanciaRegistro(nom, cor, true);
       st.textContent = `Agradecimiento enviado a ${cor} (Folio: ${folioId}).`;
       st.className = "status-msg ok";
     } catch (err) {
