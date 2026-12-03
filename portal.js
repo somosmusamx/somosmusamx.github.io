@@ -1324,6 +1324,12 @@ function actualizarVistaPreviaConstancia() {
     `);
   }
   document.getElementById("prev-cert-firmas").innerHTML = firmas.join("");
+
+  const qrImg = document.getElementById("prev-cert-qr-img");
+  if (qrImg && !qrImg.dataset.lockedFolio) {
+    const previewUrl = encodeURIComponent(`${window.location.origin}/constancia.html?id=VISTA-PREVIA`);
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${previewUrl}`;
+  }
 }
 
 document.getElementById("cert-bg-file")?.addEventListener("change", (e) => {
@@ -1422,6 +1428,16 @@ async function enviarConstanciaRegistro(destNombre, destCorreo, enviarCorreo = t
   const folioId = folioRef.id;
   const verifyUrl = `${window.location.origin}/constancia.html?id=${encodeURIComponent(folioId)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(verifyUrl)}`;
+
+  const prevQrImg = document.getElementById("prev-cert-qr-img");
+  const prevFolioTxt = document.getElementById("prev-cert-folio-txt");
+  if (prevQrImg) {
+    prevQrImg.src = qrUrl;
+    prevQrImg.dataset.lockedFolio = folioId;
+  }
+  if (prevFolioTxt) {
+    prevFolioTxt.textContent = `Folio: ${folioId}`;
+  }
 
   if (enviarCorreo && destCorreo) {
     await fetch(CREDENTIALS_API_URL, {
