@@ -1,11 +1,20 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove, collection, getDocs, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion,
+  arrayRemove, collection, getDocs, addDoc, query, orderBy, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, ORG_CONFIG } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+const secondaryApp = initializeApp(firebaseConfig, "PortalSecondaryAuth");
+const secondaryAuth = getAuth(secondaryApp);
 
 const MASTER_EMAILS = [
   "direccion@somosmusa.com.mx",
@@ -18,11 +27,17 @@ const SEDE_MASTER_EMAILS = [
   "lasallebjx@somosmusa.com.mx"
 ];
 
+const CREDENTIALS_API_URL = ORG_CONFIG?.credentialsApiUrl || "https://api.somosmusa.com.mx/enviar_credenciales.php";
+const MAIL_API_URL = ORG_CONFIG?.mailApiUrl || "https://api.somosmusa.com.mx/enviar_confirmacion.php";
+
 let currentUserData = null;
 let cachedBlogPosts = [];
 let allNetworkUsers = [];
 let allNetworkActivities = [];
+let allNationalSessions = [];
+let currentCertAttendees = [];
 let fotoPerfilBase64 = "";
+
 let sedesCredencialesConfig = {
   "MUSA La Salle Bajío": {
     etiqueta: "Grupo Estudiantil",
@@ -42,6 +57,17 @@ let attTimerInterval = null;
 let currentAttendancePhase = null;
 
 let qrScannerInstance = null;
+let qrPresencialScanner = null;
+let activePresencialEventId = null;
+
+function generarPasswordTemporal(len = 10) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
+  let pass = "";
+  for (let i = 0; i < len; i++) {
+    pass += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return pass;
+}
 
 // Menú desplegable
 const menuDrop = document.getElementById("admin-menu-dropdown");
@@ -53,13 +79,19 @@ document.addEventListener("click", (e) => {
   if (!menuDrop.contains(e.target)) menuDrop.classList.remove("open");
 });
 
+function activarPestanaPortal(tab) {
+  document.querySelectorAll(".panel-section").forEach(s => s.classList.remove("is-active"));
+  const targetSec = document.getElementById(`tab-${tab}`);
+  if (targetSec) targetSec.classList.add("is-active");
+  document.querySelectorAll(".menu-nav-btn[data-tab]").forEach(b => {
+    b.classList.toggle("is-active", b.getAttribute("data-tab") === tab);
+  });
+  menuDrop.classList.remove("open");
+}
+
 document.querySelectorAll(".menu-nav-btn[data-tab]").forEach(btn => {
   btn.addEventListener("click", () => {
-    const tab = btn.getAttribute("data-tab");
-    document.querySelectorAll(".panel-section").forEach(s => s.classList.remove("is-active"));
-    document.getElementById(`tab-${tab}`).classList.add("is-active");
-    document.querySelectorAll(".menu-nav-btn[data-tab]").forEach(b => b.classList.toggle("is-active", b === btn));
-    menuDrop.classList.remove("open");
+    activarPestanaPortal(btn.getAttribute("data-tab"));
   });
 });
 
@@ -72,7 +104,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   st.textContent = "Verificando acceso...";
   st.className = "status-msg";
   try {
-    await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
+    await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim().toLowerCase(), document.getElementById("login-password").value);
   } catch (err) {
     st.textContent = "Correo o contraseña incorrectos.";
     st.className = "status-msg err";
@@ -85,6 +117,7 @@ document.getElementById("logout-btn").addEventListener("click", () => {
   if (unsubscribeChat) unsubscribeChat();
   window.cerrarSalaVideo();
   window.cerrarVerificadorQR();
+  window.cerrarPasePresencialQR();
   signOut(auth);
 });
 
@@ -126,6 +159,30 @@ onAuthStateChanged(auth, async (user) => {
     });
   } catch (e) {}
 
+  let perfilDoc = null;
+  try {
+    const pSnap = await getDoc(doc(db, "nacional_perfiles", email));
+    if (pSnap.exists()) perfilDoc = pSnap.data();
+  } catch (e) {}
+
+  if (perfilDoc && perfilDoc.rol === "externo" && perfilDoc.expiraEn) {
+    const expMs = typeof perfilDoc.expiraEn === "number"
+      ? perfilDoc.expiraEn
+      : new Date(`${perfilDoc.expiraEn}T23:59:59`).getTime();
+    if (!isNaN(expMs) && Date.now() > expMs) {
+      await signOut(auth);
+      const st = document.getElementById("login-status");
+      if (st) {
+        st.textContent = "Tu acceso temporal ha vencido.";
+        st.className = "status-msg err";
+      }
+      return;
+    }
+    rol = "externo";
+    if (perfilDoc.nombre) nombre = perfilDoc.nombre;
+    if (perfilDoc.sede) sede = perfilDoc.sede;
+  }
+
   currentUserData = { email, nombre, rol, sede, matricula: "SIN MATRÍCULA", fechaNacimiento: "" };
 
   document.getElementById("login-view").style.display = "none";
@@ -137,20 +194,25 @@ onAuthStateChanged(auth, async (user) => {
   const esLiderOMaster = esMaster || rol === "lider" || rol === "sublider";
 
   document.getElementById("nav-btn-solicitudes").style.display = esLiderOMaster ? "flex" : "none";
+  document.getElementById("nav-btn-constancias").style.display = esMaster ? "flex" : "none";
   document.getElementById("nav-btn-master").style.display = esMaster ? "flex" : "none";
   document.getElementById("crear-cap-box").style.display = esMaster ? "block" : "none";
   document.getElementById("open-qr-verifier-btn").style.display = esLiderOMaster ? "inline-flex" : "none";
   document.getElementById("config-cred-sede-card").style.display = esLiderOMaster ? "block" : "none";
 
   await cargarConfigCredencialesSedes();
-  await cargarPerfilNacional();
+  await cargarPerfilNacional(perfilDoc);
   cargarMuro();
   cargarComunidad();
   cargarActividadesRed();
   renderChatSidebar("");
-  cargarCapacitaciones();
+  await cargarCapacitaciones();
   if (esLiderOMaster) cargarSolicitudesColab();
-  if (esMaster) cargarDatosMaster();
+  if (esMaster) {
+    cargarDatosMaster();
+    poblarSelectorEventosConstancias();
+    actualizarVistaPreviaConstancia();
+  }
 });
 
 // ================= ACTIVIDADES CONSOLIDADAS DE TODA LA RED (POR FECHA + FILTROS) =================
@@ -184,11 +246,11 @@ async function cargarActividadesRed() {
         titulo: x.titulo || "Sesión Nacional",
         fechaVisible: x.fecha || "",
         fechaOrden: x.fechaOrden || (x.creadoEn ? new Date(x.creadoEn).toISOString().slice(0, 10) : "9999-99-99"),
-        lugar: x.lugar || "En línea (Portal MUSA)",
+        lugar: x.lugar || (x.modalidad === "presencial" ? "Presencial" : "En línea (Portal MUSA)"),
         descripcion: x.descripcion || "",
         sede: "Red Nacional MUSA",
-        ciudad: "Nacional (En línea)",
-        tipoEtiqueta: "Sesión Nacional"
+        ciudad: x.ciudad || "Nacional / Varias sedes",
+        tipoEtiqueta: x.modalidad === "presencial" ? "Evento Presencial Nacional" : "Sesión Nacional"
       });
     });
   } catch (e) {}
@@ -278,7 +340,7 @@ async function cargarActividadesRed() {
   pintarActividadesFiltradas();
 }
 
-// ================= 1. MURO, AVISOS Y BLOGS CLICABLES =================
+// ================= 1. MURO, AVISOS (CON AUDIENCIA) Y BLOGS CLICABLES =================
 async function cargarMuro() {
   const avList = document.getElementById("muro-avisos-list");
   try {
@@ -286,12 +348,25 @@ async function cargarMuro() {
     const items = [];
     snap.forEach(d => items.push({ id: d.id, ...d.data() }));
     items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
-    avList.innerHTML = items.length ? items.map(a => `
-      <div class="feed-card ${a.prioridad === "importante" ? "importante" : ""}">
-        <span class="pill-tag ${a.prioridad === "importante" ? "warn" : ""}">${a.prioridad === "importante" ? "Importante" : "Aviso Oficial"}</span>
-        <h3>${a.titulo}</h3>
-        <p style="font-size:0.9rem; white-space:pre-wrap;">${a.texto}</p>
-      </div>`).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay avisos nacionales publicados aún.</p>`;
+
+    const visibles = items.filter(a => {
+      const aud = a.audiencia || "ambos";
+      if (aud === "ambos") return true;
+      if (aud === "lideres") return currentUserData.rol === "master" || currentUserData.rol === "lider" || currentUserData.rol === "sublider";
+      if (aud === "miembros") return currentUserData.rol === "miembro" || currentUserData.rol === "master";
+      return true;
+    });
+
+    avList.innerHTML = visibles.length ? visibles.map(a => {
+      const audLbl = a.audiencia === "lideres" ? "Solo líderes" : (a.audiencia === "miembros" ? "Solo miembros" : "Líderes y miembros");
+      return `
+        <div class="feed-card ${a.prioridad === "importante" ? "importante" : ""}">
+          <span class="pill-tag ${a.prioridad === "importante" ? "warn" : ""}">${a.prioridad === "importante" ? "Importante" : "Aviso Oficial"}</span>
+          <span class="pill-tag chapter">${audLbl}</span>
+          <h3>${a.titulo}</h3>
+          <p style="font-size:0.9rem; white-space:pre-wrap;">${a.texto}</p>
+        </div>`;
+    }).join("") : `<p style="color:var(--text-muted); font-size:0.9rem;">No hay avisos nacionales publicados aún.</p>`;
   } catch (e) { avList.innerHTML = "Error al cargar avisos."; }
 
   const blList = document.getElementById("muro-blog-list");
@@ -342,7 +417,7 @@ async function cargarComunidad() {
     posts.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
 
     if (!posts.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Sé la primera persona en compartir una idea o pregunta con la Red.</p>`;
+      box.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Sé la primera persona en compartir una invitación, idea o aviso con la Red.</p>`;
       return;
     }
 
@@ -520,40 +595,47 @@ document.getElementById("chat-send-form").addEventListener("submit", async (e) =
   } catch (err) { alert("Error al enviar mensaje."); }
 });
 
-// ================= 4. SALAS DE CONFERENCIA =================
+// ================= 4. SALAS EN LÍNEA Y EVENTOS PRESENCIALES (QR CREDENCIAL) =================
 async function cargarCapacitaciones() {
   const box = document.getElementById("capacitaciones-list");
   try {
     const snap = await getDocs(collection(db, "nacional_capacitaciones"));
-    const items = [];
-    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-    items.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
+    allNationalSessions = [];
+    snap.forEach(d => allNationalSessions.push({ id: d.id, ...d.data() }));
+    allNationalSessions.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
 
-    if (!items.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No hay salas programadas por el momento.</p>`;
+    if (!allNationalSessions.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No hay actividades programadas por el momento.</p>`;
       return;
     }
 
     const esMaster = currentUserData.rol === "master";
-    box.innerHTML = items.map(c => {
+    box.innerHTML = allNationalSessions.map(c => {
       const inscritos = Array.isArray(c.inscritosCorreos) ? c.inscritosCorreos : [];
       const yaRegistrado = inscritos.includes(currentUserData.email);
+      const esPresencial = c.modalidad === "presencial";
       const puedeEntrar = yaRegistrado || esMaster;
       const safeTitle = (c.titulo || "").replace(/'/g, "");
       return `
         <div class="feed-card">
-          <span class="pill-tag ok">Sala en vivo</span>
+          <span class="pill-tag ok">${esPresencial ? "Presencial · QR Credencial" : "En línea · Sala"}</span>
           <span class="pill-tag chapter">${inscritos.length} registrados</span>
-          <div class="feed-meta">${c.fecha}</div>
+          <div class="feed-meta">${c.fecha}${c.lugar ? ` · ${c.lugar}` : ""}</div>
           <h3>${c.titulo}</h3>
           <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.85rem;">${c.descripcion}</p>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             ${!yaRegistrado
-              ? `<button type="button" class="btn outline small" onclick="registrarEnSesion('${c.id}')">Registrarme a esta sesión</button>`
+              ? `<button type="button" class="btn outline small" onclick="registrarEnSesion('${c.id}')">Registrarme a esta actividad</button>`
               : `<span class="pill-tag ok" style="padding:0.4rem 0.8rem;">✓ Registrado</span>`}
-            ${puedeEntrar
+            ${!esPresencial && puedeEntrar
               ? `<button type="button" class="btn small" onclick="abrirSalaVideo('${c.id}', '${safeTitle}', '${c.link}')">Entrar a la sala</button>`
-              : `<button type="button" class="btn small" disabled>Regístrate para entrar</button>`}
+              : ""}
+            ${esPresencial && esMaster
+              ? `<button type="button" class="btn small" onclick="abrirPasePresencialQR('${c.id}', '${safeTitle}')">Pase de Lista QR (2 registros)</button>`
+              : ""}
+            ${esMaster
+              ? `<button type="button" class="btn outline small" onclick="abrirConstanciasParaEvento('${c.id}')">Asistencias / Constancias</button>`
+              : ""}
           </div>
         </div>`;
     }).join("");
@@ -575,7 +657,7 @@ window.registrarEnSesion = async (sessionId) => {
     await updateDoc(doc(db, "nacional_capacitaciones", sessionId), {
       inscritosCorreos: arrayUnion(currentUserData.email)
     });
-    alert("¡Registro exitoso! Ya puedes entrar a la sala.");
+    alert("¡Registro confirmado!");
     cargarCapacitaciones();
   } catch (e) { alert("No se pudo completar el registro."); }
 };
@@ -615,6 +697,12 @@ window.abrirSalaVideo = (sessionId, titulo, url) => {
     }).join("");
     chatBox.scrollTop = chatBox.scrollHeight;
   });
+};
+
+window.irAConstanciasDeSesion = () => {
+  const sid = activeLiveSessionId;
+  window.cerrarSalaVideo();
+  if (sid) window.abrirConstanciasParaEvento(sid);
 };
 
 function actualizarEstadoPaseListaUI(fase, expira) {
@@ -675,26 +763,6 @@ window.marcarPresente = async () => {
   } catch (e) { alert("No se pudo registrar tu asistencia."); btn.disabled = false; }
 };
 
-window.descargarAsistenciaCSV = async () => {
-  if (!activeLiveSessionId) return;
-  try {
-    const snap = await getDocs(collection(db, "nacional_capacitaciones", activeLiveSessionId, "asistencia"));
-    let csv = "Nombre,Correo,Sede,Matricula,Asistencia Inicio,Asistencia Cierre,Apto Constancia\n";
-    snap.forEach(d => {
-      const x = d.data();
-      const inicio = x.asistenciaInicio ? "SI" : "NO";
-      const cierre = x.asistenciaCierre ? "SI" : "NO";
-      const apto = (x.asistenciaInicio && x.asistenciaCierre) ? "SI" : "NO";
-      csv += `"${x.nombre || ""}","${x.correo || ""}","${x.sede || ""}","${x.matricula || ""}","${inicio}","${cierre}","${apto}"\n`;
-    });
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Asistencia_${activeLiveSessionTitle.replace(/\s+/g, "_")}.csv`;
-    link.click();
-  } catch (e) { alert("Error al generar archivo CSV."); }
-};
-
 document.getElementById("live-chat-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!activeLiveSessionId) return;
@@ -726,15 +794,22 @@ document.getElementById("cap-sesion-form").addEventListener("submit", async (e) 
   e.preventDefault();
   const st = document.getElementById("ses-status");
   const titulo = document.getElementById("ses-titulo").value.trim();
-  let link = document.getElementById("ses-link").value.trim();
-  if (!link) {
-    const slug = titulo.replace(/[^a-zA-Z0-9]/g, "").slice(0, 22) + "-" + Date.now().toString().slice(-4);
-    link = `https://meet.jit.si/RedMUSA-${slug}`;
+  const modalidad = document.getElementById("ses-modalidad").value;
+  const lugarInp = document.getElementById("ses-lugar").value.trim();
+  let link = "";
+  if (modalidad === "online") {
+    if (lugarInp.startsWith("http")) link = lugarInp;
+    else {
+      const slug = titulo.replace(/[^a-zA-Z0-9]/g, "").slice(0, 22) + "-" + Date.now().toString().slice(-4);
+      link = `https://meet.jit.si/RedMUSA-${slug}`;
+    }
   }
   try {
     await addDoc(collection(db, "nacional_capacitaciones"), {
       titulo,
+      modalidad,
       fecha: document.getElementById("ses-fecha").value.trim(),
+      lugar: modalidad === "presencial" ? (lugarInp || "Sede Presencial MUSA") : "Sala En Línea",
       link,
       descripcion: document.getElementById("ses-desc").value.trim(),
       inscritosCorreos: [],
@@ -742,12 +817,82 @@ document.getElementById("cap-sesion-form").addEventListener("submit", async (e) 
       paseListaExpira: 0,
       creadoEn: Date.now()
     });
-    st.textContent = "Sala creada y publicada."; st.className = "status-msg ok";
-    e.target.reset(); cargarCapacitaciones(); cargarActividadesRed();
-  } catch (err) { st.textContent = "Error al crear sala."; st.className = "status-msg err"; }
+    st.textContent = "Actividad publicada.";
+    st.className = "status-msg ok";
+    e.target.reset();
+    await cargarCapacitaciones();
+    poblarSelectorEventosConstancias();
+    cargarActividadesRed();
+  } catch (err) {
+    st.textContent = "Error al publicar.";
+    st.className = "status-msg err";
+  }
 });
 
-// ================= 5. MI PERFIL, CREDENCIALES POR CAPÍTULO Y QR VERIFICADOR =================
+// PASE DE LISTA PRESENCIAL POR QR DE CREDENCIAL (2 REGISTROS: INICIO Y CIERRE)
+window.abrirPasePresencialQR = (eventId, titulo) => {
+  activePresencialEventId = eventId;
+  document.getElementById("qrp-title").textContent = `PASE PRESENCIAL QR · ${titulo}`;
+  const resBox = document.getElementById("qr-presencial-result");
+  resBox.className = "verify-result-box";
+  resBox.innerHTML = "";
+  document.getElementById("qr-presencial-modal").classList.add("open");
+
+  if (qrPresencialScanner) {
+    try { qrPresencialScanner.clear(); } catch (e) {}
+  }
+  qrPresencialScanner = new Html5QrcodeScanner("qr-presencial-reader", { fps: 10, qrbox: 220 }, false);
+  qrPresencialScanner.render(async (decodedText) => {
+    const clean = decodedText.trim();
+    const emailEscaneado = clean.startsWith("MUSA_VERIFY:")
+      ? clean.replace("MUSA_VERIFY:", "").toLowerCase()
+      : clean.toLowerCase();
+    const fase = document.getElementById("qrp-fase").value; // "inicio" o "cierre"
+
+    try {
+      const attRef = doc(db, "nacional_capacitaciones", activePresencialEventId, "asistencia", emailEscaneado);
+      const attSnap = await getDoc(attRef);
+
+      if (!attSnap.exists()) {
+        resBox.className = "verify-result-box invalid";
+        resBox.innerHTML = `<h3 style="color:var(--danger);">NO FIGURA EN LA LISTA CONFIRMADA</h3><p style="font-size:0.86rem;">El correo <strong>${emailEscaneado}</strong> no confirmó registro previo para este evento.</p>`;
+        return;
+      }
+
+      const data = attSnap.data();
+      const campo = fase === "inicio" ? "asistenciaInicio" : "asistenciaCierre";
+      await setDoc(attRef, {
+        [campo]: true,
+        [`${campo}Hora`]: new Date().toLocaleTimeString("es-MX")
+      }, { merge: true });
+
+      const inicioOk = fase === "inicio" ? true : Boolean(data.asistenciaInicio);
+      const cierreOk = fase === "cierre" ? true : Boolean(data.asistenciaCierre);
+
+      resBox.className = "verify-result-box valid";
+      resBox.innerHTML = `
+        <span class="pill-tag ok" style="margin-bottom:0.5rem;">✓ ASISTENCIA (${fase.toUpperCase()}) REGISTRADA</span>
+        <h3 style="color:var(--musa-navy);">${data.nombre || emailEscaneado}</h3>
+        <p style="font-size:0.85rem; font-weight:700;">Inicio: ${inicioOk ? "✓" : "Pendiente"} · Cierre: ${cierreOk ? "✓" : "Pendiente"}</p>
+        <p style="font-size:0.8rem; color:var(--success); font-weight:800; margin-top:0.3rem;">${(inicioOk && cierreOk) ? "APTO PARA CONSTANCIA" : "Falta registro complementario (Inicio/Cierre)"}</p>
+      `;
+    } catch (err) {
+      resBox.className = "verify-result-box invalid";
+      resBox.innerHTML = `<p style="color:var(--danger); font-weight:700;">Error al verificar asistencia en Firestore.</p>`;
+    }
+  }, () => {});
+};
+
+window.cerrarPasePresencialQR = () => {
+  document.getElementById("qr-presencial-modal").classList.remove("open");
+  if (qrPresencialScanner) {
+    try { qrPresencialScanner.clear(); } catch (e) {}
+    qrPresencialScanner = null;
+  }
+  activePresencialEventId = null;
+};
+
+// ================= 5. MI PERFIL, CREDENCIALES Y QR VERIFICADOR =================
 async function cargarConfigCredencialesSedes() {
   try {
     const snap = await getDoc(doc(db, "nacional_sitio", "credenciales_sedes"));
@@ -800,6 +945,7 @@ function generarMatriculaMUSA(rol, fechaNac) {
   else if (r === "miembro_nacional") codRol = "02";
   else if (r === "alumni") codRol = "03";
   else if (r === "lider" || r === "sublider") codRol = "04";
+  else if (r === "externo") codRol = "09";
   return `MUSA${codRol}${yy}${dd}${mm}`;
 }
 
@@ -846,12 +992,11 @@ function renderCredencial() {
   }
 }
 
-async function cargarPerfilNacional() {
+async function cargarPerfilNacional(preloaded = null) {
   if (!currentUserData) return;
   try {
-    const snap = await getDoc(doc(db, "nacional_perfiles", currentUserData.email));
-    if (snap.exists()) {
-      const p = snap.data();
+    const p = preloaded || (await getDoc(doc(db, "nacional_perfiles", currentUserData.email))).data();
+    if (p) {
       if (p.nombre) currentUserData.nombre = p.nombre;
       if (p.sede) currentUserData.sede = p.sede;
       if (p.fechaNacimiento) currentUserData.fechaNacimiento = p.fechaNacimiento;
@@ -977,7 +1122,352 @@ window.cerrarVerificadorQR = () => {
   }
 };
 
-// ================= 6. SOLICITUDES POR CIUDAD, GENERADOR .ZIP Y GESTIÓN MASTER =================
+// ================= 6. CONSTANCIAS Y AGRADECIMIENTOS EDITABLES + QR PÚBLICO =================
+function poblarSelectorEventosConstancias() {
+  const sel = document.getElementById("cert-evento-select");
+  if (!sel) return;
+  sel.innerHTML = `<option value="">-- Modo libre / Agradecimiento individual --</option>` +
+    allNationalSessions.map(s => `<option value="${s.id}">${s.titulo} (${s.fecha || ""})</option>`).join("");
+}
+
+window.abrirConstanciasParaEvento = async (eventId) => {
+  activarPestanaPortal("constancias");
+  const sel = document.getElementById("cert-evento-select");
+  if (sel) {
+    sel.value = eventId || "";
+    await onCambioEventoConstancia();
+  }
+};
+
+async function onCambioEventoConstancia() {
+  const eventId = document.getElementById("cert-evento-select").value;
+  const tipo = document.getElementById("cert-tipo-doc").value;
+  const indBox = document.getElementById("cert-individual-box");
+  const astBox = document.getElementById("cert-asistentes-box");
+
+  if (tipo === "agradecimiento") {
+    indBox.style.display = "block";
+    astBox.style.display = "none";
+  } else {
+    indBox.style.display = "none";
+    astBox.style.display = "block";
+  }
+
+  if (eventId) {
+    const ev = allNationalSessions.find(x => x.id === eventId);
+    if (ev) {
+      document.getElementById("cert-actividad-nombre").value = ev.titulo || "";
+      document.getElementById("cert-fecha-txt").value = ev.fecha || "";
+    }
+    await cargarTablaAsistentesConstancia(eventId);
+  } else {
+    currentCertAttendees = [];
+    document.getElementById("btn-enviar-lote-constancias").style.display = "none";
+    document.getElementById("cert-asistentes-tabla").innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.5rem;">Selecciona un evento arriba para cargar la lista de asistencia.</p>`;
+  }
+  actualizarVistaPreviaConstancia();
+}
+
+async function cargarTablaAsistentesConstancia(eventId) {
+  const wrap = document.getElementById("cert-asistentes-tabla");
+  const loteBtn = document.getElementById("btn-enviar-lote-constancias");
+  wrap.innerHTML = `<p style="font-size:0.84rem;">Cargando asistentes...</p>`;
+  try {
+    const snap = await getDocs(collection(db, "nacional_capacitaciones", eventId, "asistencia"));
+    currentCertAttendees = [];
+    snap.forEach(d => currentCertAttendees.push({ id: d.id, ...d.data() }));
+
+    if (!currentCertAttendees.length) {
+      wrap.innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted);">No hay registros de asistencia en esta actividad.</p>`;
+      loteBtn.style.display = "none";
+      return;
+    }
+
+    const aptos = currentCertAttendees.filter(a => a.asistenciaInicio && a.asistenciaCierre);
+    loteBtn.style.display = aptos.length ? "inline-flex" : "none";
+
+    wrap.innerHTML = `
+      <table class="musa-table">
+        <thead>
+          <tr><th>Nombre</th><th>Correo</th><th>Inicio</th><th>Cierre</th><th>Estatus</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+          ${currentCertAttendees.map(a => {
+            const completo = Boolean(a.asistenciaInicio && a.asistenciaCierre);
+            return `
+              <tr>
+                <td><strong>${a.nombre || ""}</strong></td>
+                <td>${a.correo || ""}</td>
+                <td>${a.asistenciaInicio ? "✓" : "—"}</td>
+                <td>${a.asistenciaCierre ? "✓" : "—"}</td>
+                <td><span class="pill-tag ${completo ? "ok" : "warn"}">${completo ? "Apto (Inicio+Cierre)" : "Incompleto"}</span></td>
+                <td>
+                  <button type="button" class="btn small ${completo ? "success" : "outline"}" ${!completo ? "disabled" : ""} onclick="emitirConstanciaDestinatario('${(a.nombre || "").replace(/'/g, "")}', '${(a.correo || "").replace(/'/g, "")}')">
+                    Enviar Constancia
+                  </button>
+                </td>
+              </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+  } catch (e) {
+    wrap.innerHTML = `<p style="color:var(--danger);">Error al cargar lista de asistencia.</p>`;
+  }
+}
+
+function actualizarVistaPreviaConstancia() {
+  const tipo = document.getElementById("cert-tipo-doc")?.value || "constancia";
+  const act = document.getElementById("cert-actividad-nombre")?.value.trim() || "[Nombre de la actividad]";
+  const horas = document.getElementById("cert-horas")?.value || "0";
+  const fecha = document.getElementById("cert-fecha-txt")?.value.trim() || "";
+  const aval = document.getElementById("cert-aval")?.value.trim() || "";
+  const cuerpoInp = document.getElementById("cert-texto-cuerpo");
+
+  if (cuerpoInp && !cuerpoInp.dataset.touched) {
+    cuerpoInp.value = tipo === "agradecimiento"
+      ? `Por su valiosa participación y apoyo como ponente/colaborador en "${act}", impulsando la integración del arte y la salud.`
+      : `Por haber concluido satisfactoriamente su participación en "${act}", con una duración total de ${horas} horas.`;
+  }
+
+  document.getElementById("prev-cert-titulo").textContent = tipo === "agradecimiento"
+    ? "RECONOCIMIENTO Y AGRADECIMIENTO"
+    : "CONSTANCIA DE PARTICIPACIÓN";
+
+  const indNom = document.getElementById("cert-ind-nombre")?.value.trim();
+  document.getElementById("prev-cert-persona").textContent = (tipo === "agradecimiento" && indNom)
+    ? indNom
+    : "[Nombre del Participante / Ponente]";
+
+  document.getElementById("prev-cert-texto").textContent = cuerpoInp ? cuerpoInp.value : "";
+
+  const avalWrap = document.getElementById("prev-cert-aval-wrap");
+  const avalTxt = document.getElementById("prev-cert-aval");
+  if (aval) {
+    avalWrap.style.display = "block";
+    avalTxt.textContent = `AVAL ACADÉMICO: ${aval}`;
+  } else {
+    avalWrap.style.display = "none";
+    avalTxt.textContent = "";
+  }
+
+  document.getElementById("prev-cert-fecha").textContent = fecha;
+
+  const f1n = document.getElementById("cert-firma1-nom")?.value.trim();
+  const f1c = document.getElementById("cert-firma1-cargo")?.value.trim();
+  const f2n = document.getElementById("cert-firma2-nom")?.value.trim();
+  const f2c = document.getElementById("cert-firma2-cargo")?.value.trim();
+
+  const firmas = [];
+  if (f1n) firmas.push(`<div class="cert-sign-col"><div class="cert-sign-line">${f1n}</div><div>${f1c || ""}</div></div>`);
+  if (f2n) firmas.push(`<div class="cert-sign-col"><div class="cert-sign-line">${f2n}</div><div>${f2c || ""}</div></div>`);
+  document.getElementById("prev-cert-firmas").innerHTML = firmas.join("");
+}
+
+["cert-evento-select", "cert-tipo-doc"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", () => {
+    const c = document.getElementById("cert-texto-cuerpo");
+    if (c) delete c.dataset.touched;
+    onCambioEventoConstancia();
+  });
+});
+
+["cert-actividad-nombre", "cert-horas", "cert-fecha-txt", "cert-aval", "cert-firma1-nom", "cert-firma1-cargo", "cert-firma2-nom", "cert-firma2-cargo", "cert-ind-nombre"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", actualizarVistaPreviaConstancia);
+});
+
+const cuerpoCertEl = document.getElementById("cert-texto-cuerpo");
+if (cuerpoCertEl) {
+  cuerpoCertEl.addEventListener("input", () => {
+    cuerpoCertEl.dataset.touched = "1";
+    actualizarVistaPreviaConstancia();
+  });
+}
+
+async function enviarConstanciaRegistro(destNombre, destCorreo) {
+  const tipo = document.getElementById("cert-tipo-doc").value;
+  const actividad = document.getElementById("cert-actividad-nombre").value.trim();
+  const horas = document.getElementById("cert-horas").value || "0";
+  const fecha = document.getElementById("cert-fecha-txt").value.trim();
+  const avalAcademico = document.getElementById("cert-aval").value.trim();
+  const textoCuerpo = document.getElementById("cert-texto-cuerpo").value.trim();
+  const firma1 = {
+    nombre: document.getElementById("cert-firma1-nom").value.trim(),
+    cargo: document.getElementById("cert-firma1-cargo").value.trim()
+  };
+  const firma2 = {
+    nombre: document.getElementById("cert-firma2-nom").value.trim(),
+    cargo: document.getElementById("cert-firma2-cargo").value.trim()
+  };
+
+  const folioRef = await addDoc(collection(db, "nacional_constancias"), {
+    tipo,
+    destinatarioNombre: destNombre,
+    destinatarioCorreo: destCorreo.toLowerCase(),
+    actividad,
+    horas: Number(horas),
+    fecha,
+    avalAcademico,
+    textoCuerpo,
+    firmas: [firma1, firma2].filter(f => f.nombre),
+    emitidoPor: "enfermeria@somosmusa.com.mx",
+    emitidoEn: Date.now()
+  });
+
+  const folioId = folioRef.id;
+  const verifyUrl = `${window.location.origin}/constancia.html?id=${encodeURIComponent(folioId)}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(verifyUrl)}`;
+
+  await fetch(CREDENTIALS_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      modo: "constancia_musa",
+      remitente: "enfermeria@somosmusa.com.mx",
+      nombre: destNombre,
+      correo: destCorreo.toLowerCase(),
+      tipoDocumento: tipo,
+      actividad,
+      horas,
+      fecha,
+      avalAcademico,
+      textoCuerpo,
+      folioId,
+      verifyUrl,
+      qrUrl,
+      firmas: [firma1, firma2].filter(f => f.nombre)
+    })
+  }).catch(() => {});
+
+  return { folioId, verifyUrl };
+}
+
+window.emitirConstanciaDestinatario = async (nombre, correo) => {
+  const st = document.getElementById("cert-lote-status");
+  st.textContent = `Enviando a ${correo}...`;
+  st.className = "status-msg";
+  try {
+    const { folioId } = await enviarConstanciaRegistro(nombre, correo);
+    st.textContent = `Enviada a ${correo} (Folio: ${folioId}).`;
+    st.className = "status-msg ok";
+  } catch (err) {
+    st.textContent = `Error al emitir para ${correo}.`;
+    st.className = "status-msg err";
+  }
+};
+
+const loteConstBtn = document.getElementById("btn-enviar-lote-constancias");
+if (loteConstBtn) {
+  loteConstBtn.addEventListener("click", async () => {
+    const st = document.getElementById("cert-lote-status");
+    const aptos = currentCertAttendees.filter(a => a.asistenciaInicio && a.asistenciaCierre);
+    if (!aptos.length) return;
+    loteConstBtn.disabled = true;
+    st.textContent = `Enviando ${aptos.length} constancias desde enfermeria@somosmusa.com.mx...`;
+    st.className = "status-msg";
+    let enviados = 0;
+    for (const a of aptos) {
+      try {
+        await enviarConstanciaRegistro(a.nombre || a.correo, a.correo);
+        enviados++;
+      } catch (e) {}
+    }
+    loteConstBtn.disabled = false;
+    st.textContent = `Listo: ${enviados} de ${aptos.length} constancias emitidas y enviadas.`;
+    st.className = "status-msg ok";
+  });
+}
+
+const sendAgradBtn = document.getElementById("btn-enviar-agradecimiento");
+if (sendAgradBtn) {
+  sendAgradBtn.addEventListener("click", async () => {
+    const st = document.getElementById("cert-ind-status");
+    const nom = document.getElementById("cert-ind-nombre").value.trim();
+    const cor = document.getElementById("cert-ind-correo").value.trim();
+    if (!nom || !cor) {
+      st.textContent = "Completa nombre y correo del ponente o colaborador.";
+      st.className = "status-msg err";
+      return;
+    }
+    sendAgradBtn.disabled = true;
+    st.textContent = "Generando QR y enviando agradecimiento...";
+    st.className = "status-msg";
+    try {
+      const { folioId } = await enviarConstanciaRegistro(nom, cor);
+      st.textContent = `Agradecimiento enviado a ${cor} (Folio: ${folioId}).`;
+      st.className = "status-msg ok";
+    } catch (err) {
+      st.textContent = "Error al enviar agradecimiento.";
+      st.className = "status-msg err";
+    } finally {
+      sendAgradBtn.disabled = false;
+    }
+  });
+}
+
+// ================= 7. CUENTAS TEMPORALES PARA EXTERNOS + GENERADOR .ZIP + GESTIÓN MASTER =================
+const tempUserForm = document.getElementById("temp-user-form");
+if (tempUserForm) {
+  tempUserForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = document.getElementById("tmp-status");
+    const btn = document.getElementById("tmp-submit-btn");
+    btn.disabled = true;
+    st.textContent = "Creando acceso temporal y enviando correo...";
+    st.className = "status-msg";
+
+    const nombre = document.getElementById("tmp-nombre").value.trim();
+    const correo = document.getElementById("tmp-correo").value.trim().toLowerCase();
+    const fechaExp = document.getElementById("tmp-expira").value;
+    const motivo = document.getElementById("tmp-motivo").value.trim();
+    const passTemp = generarPasswordTemporal(10);
+    const expiraMs = new Date(`${fechaExp}T23:59:59`).getTime();
+
+    try {
+      try {
+        await createUserWithEmailAndPassword(secondaryAuth, correo, passTemp);
+        await secondaryAuth.signOut();
+      } catch (authErr) {
+        if (authErr.code !== "auth/email-already-in-use") throw authErr;
+      }
+
+      await setDoc(doc(db, "nacional_perfiles", correo), {
+        correo,
+        nombre,
+        rol: "externo",
+        sede: `Acceso Temporal (${motivo})`,
+        expiraEn: expiraMs,
+        expiraFechaTexto: fechaExp,
+        creadoEn: Date.now()
+      }, { merge: true });
+
+      await fetch(CREDENTIALS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre,
+          correo,
+          rol: "Acceso Temporal Red MUSA",
+          password: passTemp,
+          expiraFecha: fechaExp,
+          motivo,
+          panelUrl: window.location.href
+        })
+      }).catch(() => {});
+
+      tempUserForm.reset();
+      st.textContent = `Acceso temporal creado para ${correo} (vence el ${fechaExp}).`;
+      st.className = "status-msg ok";
+    } catch (err) {
+      st.textContent = `Error al crear acceso temporal: ${err.message}`;
+      st.className = "status-msg err";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
 const slugInputEl = document.getElementById("sede-slug");
 function normalizarSlug(val) {
   return (val || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]/g, "");
@@ -1028,8 +1518,8 @@ export const ORG_CONFIG = {
   sedeSlug: "${slug}",
   sedeNombre: "${nombre.replace(/"/g, '\\"')}",
   masterEmail: "${correoMaster}",
-  credentialsApiUrl: "${ORG_CONFIG.credentialsApiUrl}",
-  mailApiUrl: "${ORG_CONFIG.mailApiUrl}",
+  credentialsApiUrl: "${CREDENTIALS_API_URL}",
+  mailApiUrl: "${MAIL_API_URL}",
   modeloAcademico: {
     periodoTipo: "${periodoTipo}",
     maxPeriodos: ${maxPeriodo},
@@ -1364,6 +1854,10 @@ initEvento();
     `      </div>`,
     `    </div>`,
     `    <div class="card">`,
+    `      <h2 style="color:${accentHex}; margin-bottom:0.75rem;">Avisos de Red Nacional MUSA</h2>`,
+    `      <div id="nac-av-list">Cargando avisos nacionales...</div>`,
+    `    </div>`,
+    `    <div class="card">`,
     `      <h2 style="color:${accentHex}; margin-bottom:0.75rem;">Publicar Aviso Local</h2>`,
     `      <form id="av-form">`,
     `        <label>Título</label><input type="text" id="av-tit" required />`,
@@ -1436,8 +1930,18 @@ initEvento();
     `      document.getElementById("cfg-jef-nom").value = modelo.jefaturaNombre || "";`,
     `      document.getElementById("cfg-jef-act").checked = Boolean(modelo.tieneJefatura);`,
     `      document.getElementById("cfg-car").value = (modelo.carreras || []).join("\\n");`,
+    `      cargarAvisosNacionales(esMaster);`,
     `      cargarListas();`,
     `    });`,
+    `    async function cargarAvisosNacionales(esMaster) {`,
+    `      const box = document.getElementById("nac-av-list");`,
+    `      const snap = await getDocs(collection(db, "nacional_avisos")).catch(() => null);`,
+    `      if (!snap) return;`,
+    `      const arr = []; snap.forEach(d => arr.push(d.data()));`,
+    `      arr.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));`,
+    `      const filtrados = arr.filter(a => { const aud = a.audiencia || "ambos"; if (aud === "ambos") return true; if (aud === "lideres") return esMaster; return !esMaster; });`,
+    `      box.innerHTML = filtrados.length ? filtrados.map(a => \`<div class="item"><strong>\${a.titulo}</strong><p style="font-size:0.88rem;">\${a.texto}</p></div>\`).join("") : "<p style=\\"font-size:0.86rem; color:#4b3f54;\\">Sin avisos nacionales dirigidos a este perfil.</p>";`,
+    `    }`,
     `    async function cargarListas() {`,
     `      const avSnap = await getDocs(collection(db, ORG_CONFIG.cols.avisos));`,
     `      const avs = []; avSnap.forEach(d => avs.push(d.data()));`,
@@ -1629,10 +2133,12 @@ async function cargarDatosMaster() {
 document.getElementById("aviso-nacional-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const st = document.getElementById("av-status");
+  const audiencia = document.getElementById("av-audiencia")?.value || "ambos";
   try {
     await addDoc(collection(db, "nacional_avisos"), {
       titulo: document.getElementById("av-titulo").value.trim(),
       prioridad: document.getElementById("av-tipo").value,
+      audiencia,
       texto: document.getElementById("av-texto").value.trim(),
       creadoEn: Date.now()
     });
